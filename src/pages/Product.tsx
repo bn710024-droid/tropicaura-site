@@ -14,6 +14,8 @@ import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
 import { priceText, qtyLabel } from '../lib/format';
 import { pageVariants, springSnap } from '../lib/motion';
+import { ProductDesktop } from './ProductDesktop';
+import { useDesktop } from '../lib/useDesktop';
 
 export function ProductPage() {
   const { id = '' } = useParams();
@@ -23,6 +25,8 @@ export function ProductPage() {
     useStore();
 
   const product = catalog.byId[id];
+  // Ordinateur (≥ 1024 px) : la fiche en grand (arc, titre animé, dégradé de la teinte).
+  const desktop = useDesktop();
   const [formatId, setFormatId] = useState<string | null>(null);
   const [offerIndex, setOfferIndex] = useState(0);
   const [proQty, setProQty] = useState(0);
@@ -46,6 +50,7 @@ export function ProductPage() {
   const prevSibling = siblings.length > 1 ? siblings[(idx - 1 + siblings.length) % siblings.length] : null;
   const nextSibling = siblings.length > 1 ? siblings[(idx + 1) % siblings.length] : null;
 
+  if (desktop && product && isVisible(product)) return <ProductDesktop productId={product.id} />;
   if (!product || !isVisible(product)) {
     return (
       <>

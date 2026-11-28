@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Minus, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useStore } from '../../store/StoreContext';
+import { useToast } from '../../store/ToastContext';
+import { money, qtyLabel } from '../../lib/format';
+import { quantityText, resolveOffer } from '../../lib/rules';
+import type { Product, ProductFormat } from '../../lib/types';
+import { ProgrammeModal } from './ProgrammeModal';
+
+const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
+
+export function countdown(start: string | null | undefined, now = Date.now()) {
+  if (!start) return null;
+  const ms = new Date(`${start}T00:00:00`).getTime() - now;
+  if (!(ms > 0)) return null;
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  return d > 0 ? `${d} j ${h} h` : `${h} h`;
+}
+
+function Qty({ label, onMinus, onPlus, canMinus, canPlus }: { label: string; onMinus: () => void; onPlus: () => void; canMinus: boolean; canPlus: boolean }) {
+  return (
+    <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/25 p-1">
+      <button type="button" onClick={onMinus} disabled={!canMinus} aria-label={`Diminuer, ${label}`} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
+        <Minus size={17} />
+      </button>
+      <span className="min-w-[92px] text-center text-[15px] font-extrabold tabular-nums">{label}</span>
+      <button type="button" onClick={onPlus} disabled={!canPlus} aria-label={`Augmenter, ${label}`} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
+        <Plus size={17} />
+      </button>
+    </div>
+  );
+}
+
+/** Particulier : emballage choisi, prix, contenu, quantité, total, Ajouter, autres emballages. */
+function RetailCard({ product, format, formats, onFormat }: { product: Product; format: ProductFormat | null; formats: ProductFormat[]; onFormat: (id: string) => void }) {
+  const { addToCart } = useStore();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const min = format ? (format.min ?? 1) : (product.min ?? product.step);
+  const step = format ? (format.step ?? 1) : product.step;
+  const max = format ? (format.max ?? 999) : (product.max ?? 200);
+  const [qty, setQty] = useState(min);
+  useEffect(() => setQty(min), [product.id, format?.id, min]);
+  const price = format ? format.price : product.noPrice ? null : product.price;
+  const currency = format?.currency ?? product.currency;
+  const noun = format?.noun ?? product.noun;
+  const unit = format ? 'unit' : product.unit;
+  const total = price === null ? null : Math.round(price * qty * 100) / 100;
+  const lineId = format ? `${product.id}:${format.id}` : product.id;
+  const add = () => {
+    if (price === null) return;
+    addToCart(lineId, qty);
+    toast(`${product.name}${format ? ` · ${format.label}` : ''} ajouté au panier`, { icon: 'check', action: { label: 'Voir le panier', onPress: () => navigate('/panier') } });
+  };
+  return (
+    <>
+      <div className="flex items-center gap-4">
+        {format && <img src={format.image ?? product.image} alt="" className="h-16 w-16 rounded-2xl bg-white/10 object-contain p-1.5" />}
+        <div className="min-w-0">
+          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
+          <p className="font-display text-[40px] leading-none">{price === null ? 'Prix à confirmer' : money(price, currency)}</p>
+          {format?.grams ? <p className="mt-1 text-[13.5px] text-white/70">Contient {format.grams >= 1000 ? `${(format.grams / 1000).toLocaleString('fr-FR')} kg` : `${format.grams} g`}</p> : null}
+        </div>
+      </div>
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <Qty label={qtyLabel({ unit, noun }, qty)} onMinus={() => setQty((q) => Math.max(min, q - step))} onPlus={() => setQty((q) => Math.min(max, q + step))} canMinus={qty > min} canPlus={qty + step <= max} />
+        <div className="text-right">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
+          <p className="font-display text-[26px] tabular-nums leading-tight">{total === null ? '—' : money(total, currency)}</p>
+        </div>
+      </div>
+      <button type="button" onClick={add} disabled={price === null} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+        <Plus size={20} /> Ajouter au panier
+      </button>
+      {formats.length > 1 && (
+        <div className="mt-6">
+          <p className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-white/55">Autres emballages</p>
+          <div className="grid grid-cols-3 gap-2">
+            {formats.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={f.id === format?.id}
+                onClick={() => {
+                  onFormat(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`rounded-2xl border p-2 text-left transition hover:-translate-y-0.5 ${f.id === format?.id ? 'border-white/70 bg-white/15' : 'border-white/12 bg-black/20 hover:border-white/35'}`}
+              >
+                <img src={f.image ?? product.image} alt="" className="mx-auto h-12 w-12 object-contain" />
+                <span className="mt-1 block truncate text-[12.5px] font-bold">{f.label}</span>
+                <span className="block text-[12px] text-white/70">{f.price === null ? '—' : money(f.price, f.currency ?? currency)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Pro : statut, compte à rebours, GlobalG.A.P, avion / bateau, EXW / FOB, minimum, total, demande, programme. */
+function ProCard({ product }: { product: Product }) {
+  const { catalog, incoterm, setIncoterm, sendProRequest, account } = useStore();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const offers = product.wholesale ?? [];
+  const [i, setI] = useState(0);
+  const [programme, setProgramme] = useState(false);
+  const offer = offers[Math.min(i, offers.length - 1)];
+  const line = offer ? resolveOffer(offer, catalog.rules, incoterm) : null;
+  const [qty, setQty] = useState(line?.min ?? 0);
+  useEffect(() => setQty(line?.min ?? 0), [product.id, i, line?.min]);
+  const pro = product.pro;
+  const left = pro?.status === 'bientot' ? countdown(pro.campaign.start) : null;
+  if (!line) return null;
+  const total = line.noPrice ? null : Math.round(line.price * qty * 100) / 100;
+  const ask = () => {
+    if (!account) return navigate('/compte');
+    sendProRequest({ productId: product.id, mode: line.mode, incoterm, qty, qtyText: quantityText(line, qty), note: '' });
+    toast(`${product.name} : demande envoyée à notre équipe`, { icon: 'check' });
+  };
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        {pro && <span className="rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-extrabold">{STATUS[pro.status]}{left ? ` · ${left}` : ''}</span>}
+        {pro?.globalgap && <span className="rounded-full border border-[#9fdc84]/60 bg-[#5fb04a]/20 px-3 py-1 text-[12.5px] font-extrabold text-[#cdf0bd]">Certifié GlobalG.A.P</span>}
+      </div>
+      {offers.length > 1 && (
+        <div className="mt-4 flex gap-1 rounded-full bg-black/25 p-1" role="radiogroup" aria-label="Mode de transport">
+          {offers.map((o, k) => (
+            <button key={k} type="button" role="radio" aria-checked={k === i} onClick={() => setI(k)} className={`h-10 flex-1 rounded-full text-[14px] font-extrabold transition ${k === i ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
+              {o.mode === 'avion' ? 'Avion' : o.mode === 'bateau' ? 'Bateau' : 'Standard'}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mt-3 flex gap-1 rounded-full bg-black/25 p-1" role="radiogroup" aria-label="Incoterm">
+        {(['EXW', 'FOB'] as const).map((t) => (
+          <button key={t} type="button" role="radio" aria-checked={t === incoterm} onClick={() => setIncoterm(t)} className={`h-9 flex-1 rounded-full text-[13.5px] font-extrabold transition ${t === incoterm ? 'bg-white/90 text-black' : 'text-white/70'}`}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <p className="mt-5 font-display text-[40px] leading-none">{line.noPrice ? 'Prix sur demande' : `${money(line.shownPrice ?? line.price, product.currency)}`}</p>
+      {!line.noPrice && <p className="mt-1 text-[13.5px] text-white/70">{line.shownUnit} · {incoterm}</p>}
+      <p className="mt-2 text-[13.5px] text-white/70">Minimum {quantityText(line, line.min)} · palier {quantityText(line, line.step)}</p>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
+        <div className="text-right">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
+          <p className="font-display text-[24px] tabular-nums leading-tight">{total === null ? 'Sur demande' : money(total, product.currency)}</p>
+        </div>
+      </div>
+      <button type="button" onClick={ask} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
+        Ajouter à ma demande
+      </button>
+      {pro?.programmes !== false && (
+        <button type="button" onClick={() => (account ? setProgramme(true) : navigate('/compte'))} className="mt-2.5 flex h-12 w-full items-center justify-center rounded-full border border-white/30 text-[15px] font-extrabold transition hover:bg-white/10">
+          Faire un programme
+        </button>
+      )}
+      <ProgrammeModal open={programme} onClose={() => setProgramme(false)} product={product} />
+    </>
+  );
+}
+
+/** Carte d'information (droite) : fond sombre translucide + flou, rayon 28 px ; fondu au changement. */
+export function BuyCard({ product, format, formats, onFormat }: { product: Product; format: ProductFormat | null; formats: ProductFormat[]; onFormat: (id: string) => void }) {
+  const { isPro } = useStore();
+  return (
+    <div className="rounded-[28px] border border-white/15 bg-black/30 p-7 text-white shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl">
+      <AnimatePresence mode="wait">
+        <motion.div key={`${product.id}|${format?.id ?? ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          {isPro ? <ProCard product={product} /> : <RetailCard product={product} format={format} formats={formats} onFormat={onFormat} />}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}

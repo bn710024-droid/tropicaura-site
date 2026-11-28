@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Receipt, Search, ShoppingBag, User, FileText } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useStore } from '../store/StoreContext';
+import { useDesktop } from '../lib/useDesktop';
 
 export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
+  const desktop = useDesktop();
   const { cartCount, isPro, account } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
@@ -19,6 +21,8 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
     { to: '/profil', label: 'Profil', icon: User },
   ];
 
+  // Téléphone : comme l'application, aucune barre du haut (navigation en bas).
+  if (!desktop) return null;
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 lg:px-8">
