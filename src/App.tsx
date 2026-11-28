@@ -7,6 +7,8 @@ import { VisitorChoice } from './pages/VisitorChoice';
 import { ToastProvider } from './store/ToastContext';
 import { Pager } from './mobile/Pager';
 import { MobileHome } from './mobile/Home';
+import { HomeDesktop } from './pages/HomeDesktop';
+import { MobileProductScreen } from './mobile/ProductScreen';
 import { Backdrop } from './mobile/kit';
 import type { TabId } from './mobile/TabBar';
 import { useDesktop } from './lib/useDesktop';
@@ -38,7 +40,7 @@ function AnimatedRoutes() {
     <AnimatePresence mode="wait" initial={false}>
       {/* Fiches produit : une seule « page », pour que l'arc, le titre et la couleur s'animent d'un produit à l'autre. */}
       <Routes location={location} key={location.pathname.startsWith('/produit/') ? '/produit' : location.pathname}>
-        <Route path="/" element={<Page><Home /></Page>} />
+        <Route path="/" element={<Page><HomeDesktop /></Page>} />
         <Route path="/produit/:id" element={<ProductPage />} />
         <Route path="/favoris" element={<Page><Favorites /></Page>} />
         <Route path="/panier" element={<Page><Cart /></Page>} />
@@ -111,7 +113,7 @@ function MobileShell() {
             exit={{ x: '100%', transition: { duration: 0.25, ease: [0.4, 0, 1, 1] } }}
           >
             <Routes location={location}>
-              <Route path="/produit/:id" element={<ProductPage />} />
+              <Route path="/produit/:id" element={<MobileProductScreen />} />
               <Route path="/commander" element={<Checkout />} />
               <Route path="/commande/:reference" element={<Success />} />
               <Route path="/compte" element={<Auth />} />
