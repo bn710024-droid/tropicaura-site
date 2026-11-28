@@ -3,19 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/StoreContext';
-import { COUNTRIES, transportFee } from '../lib/countries';
+import { COUNTRIES } from '../lib/countries';
 import { money } from '../lib/format';
 
-const PAYMENTS = [
-  { id: 'orange', label: 'Orange Money' },
-  { id: 'wave', label: 'Wave' },
-  { id: 'virement', label: 'Virement bancaire' },
-  { id: 'carte', label: 'Carte bancaire' },
-];
-
 export function Checkout() {
-  const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account } =
+  const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account, doc } =
     useStore();
+  // Moyens de paiement réglés dans la tour (Réglages › Moyens de paiement).
+  const PAYMENTS = (doc?.payments ?? []).map((p) => ({ id: p.id, label: p.label }));
   const navigate = useNavigate();
 
   const [beneficiary, setBeneficiary] = useState<'moi' | 'proche' | null>(null);
@@ -25,7 +20,7 @@ export function Checkout() {
   const [phone, setPhone] = useState(account?.phone ?? '');
   const [email, setEmail] = useState(account?.email ?? '');
   const [transport, setTransport] = useState(true);
-  const [payment, setPayment] = useState(PAYMENTS[0].id);
+  const [payment, setPayment] = useState(() => PAYMENTS[0]?.id ?? '');
   const [locating, setLocating] = useState(false);
   const [location, setLocation] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [locationNote, setLocationNote] = useState<string | null>(null);
@@ -38,9 +33,13 @@ export function Checkout() {
   }
 
   const isSenegal = country === 'SN';
-  const fee = transport ? transportFee(country) : 0;
+  // Forfait calculé par la tour pour le pays du visiteur ; vers un autre pays : tarif à confirmer.
+  const t = doc?.resolved.transport ?? null;
+  const known = !!t && t.fee !== null && country === doc?.resolved.country;
+  const fee = transport && known ? (t!.fee as number) : 0;
   const multiCurrency = subtotalsByCurrency.length > 1;
-  const total = singleCurrencyTotal !== null ? Math.round((singleCurrencyTotal + fee) * 100) / 100 : null;
+  const cur = subtotalsByCurrency[0]?.currency ?? doc?.resolved.currency ?? 'EUR';
+  const total = singleCurrencyTotal !== null && (!transport || known) ? Math.round((singleCurrencyTotal + fee) * 100) / 100 : null;
 
   const requestLocation = () =>
     new Promise<void>((resolve) => {
@@ -198,9 +197,8 @@ export function Checkout() {
           <div className="mt-5 rounded-2xl border border-line bg-surface p-4 text-sm text-fg-dim">
             <p className="font-bold text-fg">Livraison internationale (GP)</p>
             <p className="mt-1">
-              Les modalités avec les GP (porte à porte ou jusqu'à l'aéroport) ne sont pas encore arrêtées pour
-              votre pays sur cette version de démonstration : aucun tarif ni délai n'est affiché tant qu'ils
-              ne sont pas publiés par la tour de contrôle.
+              Notre équipe vous contacte pour convenir de la livraison (porte à porte ou jusqu'à l'aéroport),
+              de son tarif et de son délai.
             </p>
           </div>
         )}
@@ -209,7 +207,7 @@ export function Checkout() {
           <div>
             <p className="font-bold text-fg">Transport</p>
             <p className="text-xs text-fg-faint">
-              {transport ? `Forfait de démonstration : ${money(fee)}` : 'Sans transport (retrait ou organisation personnelle)'}
+              {transport ? (known ? `${isSenegal ? 'Livraison à domicile (moto)' : 'Forfait'} : ${money(fee, cur)}` : 'Tarif à confirmer') : 'Sans transport (retrait ou organisation personnelle)'}
             </p>
           </div>
           <button
@@ -240,8 +238,8 @@ export function Checkout() {
             ))}
           </div>
           <p className="mt-2 flex items-start gap-2 text-xs text-fg-faint">
-            <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Démonstration : aucun prestataire de paiement n'est
-            connecté. Le paiement n'est pas réellement encaissé.
+            <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Rien n'est prélevé ici : notre équipe vous indique comment
+            régler, puis confirme votre commande dès réception du paiement.
           </p>
         </div>
 
@@ -256,7 +254,7 @@ export function Checkout() {
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-fg-dim">Total à payer</span>
               <span className="tabular-nums font-display text-2xl text-fg">
-                {total !== null ? money(total) : 'À confirmer'}
+                {total !== null ? money(total, cur) : 'À confirmer'}
               </span>
             </div>
           )}

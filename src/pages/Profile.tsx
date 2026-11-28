@@ -111,8 +111,8 @@ export function Profile() {
         </div>
 
         <p className="mt-6 flex items-start gap-2 text-xs text-fg-faint">
-          <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Démonstration : vos données (compte, favoris,
-          panier, commandes) restent stockées uniquement dans ce navigateur.
+          <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Votre compte et vos favoris sont enregistrés dans ce
+          navigateur ; vos commandes et demandes sont envoyées à notre équipe.
         </p>
       </main>
     </>

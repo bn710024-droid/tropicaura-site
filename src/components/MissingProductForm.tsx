@@ -19,10 +19,8 @@ export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: s
         <p className="mt-1 text-sm text-fg-dim">
           {sent.duplicate
             ? 'Vous aviez déjà demandé ce produit : nous l’avons bien en mémoire.'
-            : 'Votre demande a été enregistrée sur cet appareil.'}{' '}
-          Comme aucun service de transmission n'est connecté sur cette version de démonstration
-          (TEAM_ENDPOINT non configuré), elle n'est pas encore envoyée à une équipe réelle — c'est
-          la connexion à la tour de contrôle qui l'activera.
+            : 'Votre demande est envoyée à notre équipe.'}{' '}
+          Nous revenons vers vous dès que ce produit est disponible.
         </p>
       </div>
     );

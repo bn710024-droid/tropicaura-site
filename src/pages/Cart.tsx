@@ -126,7 +126,7 @@ export function Cart() {
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-sm font-extrabold text-on-leaf hover:brightness-110"
               >
                 Commander
-                {singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal)}</span>}
+                {singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
               </motion.button>
             </div>
           </>

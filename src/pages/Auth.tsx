@@ -144,9 +144,8 @@ export function Auth() {
           <div>
             <h1 className="font-display text-2xl text-fg">C'est prêt</h1>
             <p className="mt-2 text-sm text-fg-dim">
-              Votre compte de démonstration est enregistré sur cet appareil. Aucun service
-              d'authentification réel (Apple, Google, SMS) n'est connecté sur cette version :
-              CONTROL_ENDPOINT reste à `null`.
+              Votre compte est créé. Il est enregistré sur cet appareil : vos commandes et demandes
+              sont envoyées à notre équipe, qui en assure le suivi.
             </p>
           </div>
         )}

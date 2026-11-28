@@ -81,7 +81,7 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
         </div>
       ) : (
         <p className="tabular-nums text-sm font-bold text-fg">
-          {money(line.shownPrice ?? 0)} {line.shownUnit}
+          {line.noPrice ? 'Prix sur demande' : `${money(line.shownPrice ?? 0, product.currency)} ${line.shownUnit}`}
         </p>
       )}
 
@@ -124,7 +124,7 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
       <div className="flex items-center justify-between border-t border-line pt-3">
         <span className="text-sm text-fg-dim">Total estimé</span>
         <span className="tabular-nums text-xl font-extrabold text-fg">
-          {total === null ? 'À confirmer' : money(total)}
+          {total === null ? 'Prix sur demande' : money(total, product.currency)}
         </span>
       </div>
     </div>

@@ -4,6 +4,7 @@ import type { Product } from './types';
 
 const CURRENCY_SYMBOL: Record<string, string> = {
   EUR: '€',
+  USD: '$',
 };
 
 /** « 3,90 € », « 2 500 F CFA », ou le code ISO suivi du montant pour une autre devise. */
@@ -19,8 +20,10 @@ export function money(amount: number, currency = 'EUR'): string {
 
 export const euro = (n: number) => money(n, 'EUR');
 
+/** Prix d'une carte, dans la devise calculée par la tour ; « Prix sur demande » sans prix. */
 export function priceText(p: Product) {
-  return money(p.price, 'EUR');
+  if (p.noPrice) return 'Prix sur demande';
+  return money(p.price, p.currency);
 }
 
 export function unitTiny(p: Product) {
