@@ -1,0 +1,227 @@
+// Types du catalogue et du compte client — structure volontairement proche du schéma
+// `lib/catalog/schema.ts` de l'application de référence, pour qu'un futur branchement à
+// une vraie tour de contrôle ne demande pas de refonte des écrans.
+
+/** Rayon : identifiant publié par la tour. */
+export type CategoryId = string;
+
+export type FilterId = string;
+
+export type VisibilityMode = 'pays' | 'monde' | 'monde_sauf';
+export type Visibility = { mode: VisibilityMode; countries: string[] };
+
+export type FormatCountrySetting = {
+  mode: VisibilityMode;
+  countries: string[];
+  available?: boolean;
+  /** undefined = prix d'origine ; null = prix à compléter ; nombre = prix propre. */
+  price?: number | null;
+  currency?: string;
+  photo?: string;
+  preview?: string;
+};
+
+export type ProductFormat = {
+  id: string;
+  label: string;
+  detail: string;
+  grams: number | null;
+  /** Prix GLOBAL de l'emballage entier (jamais un prix au kilo). */
+  price: number | null;
+  noun: [string, string];
+  description?: string;
+  image?: string;
+  /** Photo du produit avec son emballage : habille l'aperçu de la fiche une fois choisi. */
+  preview?: string;
+  available?: boolean;
+  min?: number;
+  step?: number;
+  max?: number;
+  currency?: string;
+  visibility?: Visibility;
+  settings?: FormatCountrySetting[];
+};
+
+export type Mode = 'avion' | 'bateau';
+export type Incoterm = 'EXW' | 'FOB';
+
+export type WholesaleOffer = {
+  mode: Mode | null;
+  available?: boolean;
+  prices: { EXW: number | null; FOB: number | null };
+  priceUnit?: 'kg' | 'conteneur';
+  minQty?: number;
+  stepQty?: number;
+  maxQty?: number;
+  containerKg?: number | null;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  variety: string;
+  category: CategoryId;
+  origin: string;
+  price: number;
+  unit: 'kg' | 'unit';
+  unitLabel: string;
+  noun: [string, string];
+  step: number;
+  min?: number;
+  max?: number;
+  tint: string;
+  season: number[];
+  bio: boolean;
+  rating: number;
+  reviews: number;
+  kcal: number;
+  fibres: number;
+  vitC: number;
+  description: string;
+  tip: string;
+  image: string;
+  /** Vrai : donnée de démonstration, à remplacer par le catalogue réel. */
+  demo?: boolean;
+  visibility?: Visibility;
+  formats?: ProductFormat[];
+  wholesale?: WholesaleOffer[];
+  /** Devise des prix de ce produit pour le visiteur (calculée par la tour). */
+  currency: string;
+  /** Vrai : prix non communiqué (« Prix sur demande » pour un pro). */
+  noPrice?: boolean;
+  /** Produit emballé : vendu seulement par ses emballages. */
+  packed?: boolean;
+  /** Espace Pros : fiche pro (statut, compte à rebours, calibres, logistique, médias…). */
+  pro?: import('./tower').TowerPro;
+};
+
+export type QuantityRules = {
+  standard: { minKg: number; stepKg: number; maxKg: number };
+  avion: { minKg: number; stepKg: number; maxKg: number };
+  bateau: {
+    minContainers: number;
+    stepContainers: number;
+    maxContainers: number;
+    containerKg: number | null;
+    containerLabel: string;
+  };
+};
+
+export const DEFAULT_RULES: QuantityRules = {
+  standard: { minKg: 500, stepKg: 100, maxKg: 100000 },
+  avion: { minKg: 500, stepKg: 500, maxKg: 100000 },
+  bateau: {
+    minContainers: 1,
+    stepContainers: 1,
+    maxContainers: 99,
+    containerKg: 22000,
+    containerLabel: 'Europe',
+  },
+};
+
+export type GpDelivery = { country: string; options: ('domicile' | 'aéroport')[] };
+
+/** Profil du compte : chacun voit un catalogue et des parcours différents. */
+export type AccountType = 'particulier' | 'grossiste' | 'importateur';
+
+export type Account = {
+  id: string;
+  type: AccountType;
+  name: string;
+  company?: string;
+  phone: string;
+  email?: string;
+  whatsapp?: string;
+  /** Pays du compte : pilote la visibilité des produits et des emballages. */
+  country: string | null;
+  createdAt: string;
+};
+
+export type Address = {
+  label: string;
+  country: string;
+  city: string;
+  details: string;
+};
+
+export type CartLine = {
+  /** `produit` seul, ou `produit:emballage` — jamais mélangés. */
+  id: string;
+  qty: number;
+};
+
+export type OrderStatus =
+  | 'attente'
+  | 'confirmee'
+  | 'preparation'
+  | 'expediee'
+  | 'livree'
+  | 'annulee';
+
+export type OrderLine = {
+  id: string;
+  productId: string;
+  name: string;
+  formatLabel?: string;
+  qty: number;
+  qtyText: string;
+  unitPrice: number;
+  currency: string;
+  lineTotal: number;
+  image: string;
+};
+
+export type Order = {
+  reference: string;
+  createdAt: string;
+  lines: OrderLine[];
+  totalsByCurrency: { currency: string; amount: number }[];
+  transportCost: number;
+  status: OrderStatus;
+  statusAt: string;
+  forSelf: boolean;
+  address?: Address;
+  country: string;
+  payment: string;
+  location?: { lat: number; lng: number; accuracy: number } | null;
+  locationLink?: string;
+  delivery: 'domicile' | 'aeroport' | null;
+  demo: true;
+};
+
+export type ProRequestStatus =
+  | 'interet'
+  | 'contacte'
+  | 'discussion'
+  | 'contrat'
+  | 'preparation'
+  | 'livraison'
+  | 'livree'
+  | 'annulee';
+
+export type ProRequest = {
+  reference: string;
+  createdAt: string;
+  productId: string;
+  productName: string;
+  mode: Mode | null;
+  incoterm: Incoterm;
+  qty: number;
+  qtyText: string;
+  status: ProRequestStatus;
+  statusAt: string;
+  note: string;
+  demo: true;
+};
+
+export type MissingProductRequest = {
+  id: string;
+  product: string;
+  details: string;
+  name: string;
+  phone: string;
+  email: string;
+  country: string | null;
+  createdAt: string;
+  transmitted: boolean;
+};

@@ -1,0 +1,52 @@
+import { currentMonth } from '../lib/rules';
+
+const SHORT_MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+/**
+ * Calendrier de saison repris fidèlement de la fiche produit de référence : une pastille
+ * par mois (pleine si le produit y est de saison), le mois courant cerclé, et un statut
+ * à droite (« En pleine saison » / « Disponible toute l'année » / « Hors saison »).
+ */
+export function SeasonCalendar({ season, tint }: { season: number[]; tint: string }) {
+  const month = currentMonth();
+  const allYear = season.length >= 12;
+  const inSeason = season.includes(month);
+  const status = allYear ? 'Disponible toute l\u2019année' : inSeason ? 'En pleine saison' : 'Hors saison';
+
+  return (
+    <div className="rounded-card border border-line bg-surface p-5">
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-lg text-fg">Saison</h3>
+        <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: allYear || inSeason ? '#a8d54f' : undefined }}>
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: allYear || inSeason ? '#a8d54f' : '#8d927f' }}
+          />
+          <span className={allYear || inSeason ? 'text-leaf' : 'text-fg-faint'}>{status}</span>
+        </span>
+      </div>
+      <div className="mt-4 grid grid-cols-12 gap-1.5">
+        {SHORT_MONTHS.map((label, i) => {
+          const m = i + 1;
+          const on = season.includes(m);
+          const current = m === month;
+          return (
+            <div key={m} className="flex flex-col items-center gap-1.5">
+              <span
+                className={`flex h-8 w-full items-center justify-center rounded-lg text-[11px] font-bold ${
+                  current ? 'ring-2 ring-fg' : ''
+                }`}
+                style={{
+                  backgroundColor: on ? tint : 'rgba(255,255,255,0.06)',
+                  color: on ? '#11180a' : '#8d927f',
+                }}
+                aria-hidden
+              />
+              <span className={`text-[10px] font-semibold ${current ? 'text-fg' : 'text-fg-faint'}`}>{label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
