@@ -54,10 +54,15 @@
   --breakpoint-xl: 80rem;
 }
 
-html,
-body,
-#root {
+/* Ambiance de l'application sur toutes les pages : noir végétal, lueur olive au centre,
+   lueur mousse en haut à gauche (components/Backdrop.tsx de l'app). Posée sur <html> seul :
+   body et #root restent transparents, les calques de fond des pages restent visibles. */
+html {
   background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 50% 38%, rgba(94, 78, 31, 0.5), rgba(94, 78, 31, 0) 70%),
+    radial-gradient(circle 420px at 0% 0%, rgba(51, 80, 28, 0.42), rgba(51, 80, 28, 0) 70%);
+  background-attachment: fixed;
 }
 
 html {

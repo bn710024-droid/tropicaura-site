@@ -23,7 +23,7 @@ export function Cart() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 lg:pb-16">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 lg:max-w-[1280px] lg:px-8 lg:pb-16 lg:pt-10">
         <h1 className="font-display text-3xl text-fg">
           Mon <span className="text-leaf">panier</span>
         </h1>
@@ -38,7 +38,8 @@ export function Cart() {
             />
           </div>
         ) : (
-          <>
+          // Ordinateur : la liste à gauche (8 colonnes), le récapitulatif collant à droite (380 px).
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
             <div className="mt-6 space-y-3">
               <AnimatePresence initial={false}>
               {cartLines.map((line) => {
@@ -110,7 +111,7 @@ export function Cart() {
               </AnimatePresence>
             </div>
 
-            <div className="mt-6 rounded-card border border-line bg-surface p-5">
+            <div className="mt-6 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-[100px] lg:p-6 lg:backdrop-blur-xl">
               {subtotalsByCurrency.map((t) => (
                 <div key={t.currency} className="flex items-baseline justify-between">
                   <span className="text-sm font-semibold text-fg-dim">
@@ -129,7 +130,7 @@ export function Cart() {
                 {singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
               </motion.button>
             </div>
-          </>
+          </div>
         )}
       </main>
     </>

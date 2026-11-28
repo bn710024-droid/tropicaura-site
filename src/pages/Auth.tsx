@@ -13,7 +13,7 @@ const TYPES: { id: AccountType; label: string; help: string; icon: typeof User }
 ];
 
 export function Auth() {
-  const { createAccount } = useStore();
+  const { createAccount, catalog } = useStore();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [type, setType] = useState<AccountType | null>(null);
@@ -58,7 +58,16 @@ export function Auth() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-8 lg:pb-16">
+      {/* Ordinateur : visuel à gauche (50 %), formulaire de 440 px à droite. */}
+      <div className="lg:grid lg:min-h-[calc(100dvh-76px)] lg:grid-cols-2">
+      <div aria-hidden className="relative hidden overflow-hidden lg:block">
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(70% 60% at 40% 45%, rgba(168,213,79,0.28), transparent 70%), radial-gradient(60% 50% at 70% 70%, rgba(245,195,68,0.22), transparent 70%)' }} />
+        {catalog.products.slice(0, 5).map((p, i) => (
+          <img key={p.id} src={p.image} alt="" className="absolute object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]" style={{ width: [260, 180, 150, 130, 120][i], left: ['18%', '52%', '10%', '58%', '34%'][i], top: ['18%', '30%', '58%', '62%', '42%'][i], transform: `rotate(${[-8, 12, -14, 6, 0][i]}deg)` }} />
+        ))}
+        <p className="absolute bottom-12 left-12 font-label text-[56px] font-black leading-none tracking-[0.08em] text-fg">TROPICAURA</p>
+      </div>
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-8 lg:max-w-[440px] lg:self-center lg:pb-16">
         <div className="mb-6 flex items-center gap-1.5" aria-label={`Étape ${step} sur ${steps}`}>
           {Array.from({ length: steps }).map((_, i) => (
             <span key={i} className={`h-1.5 flex-1 rounded-full ${i < step ? 'bg-leaf' : 'bg-white/10'}`} />
@@ -169,6 +178,7 @@ export function Auth() {
           </button>
         </div>
       </main>
+      </div>
     </>
   );
 }

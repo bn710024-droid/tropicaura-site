@@ -103,7 +103,8 @@ export function Checkout() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:pb-16">
+      {/* Ordinateur : les étapes en colonne de 720 px, le récapitulatif collant à droite (380 px). */}
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:ml-[max(32px,calc(50vw-560px))] lg:mr-0 lg:max-w-[720px] lg:pb-16 lg:pt-10">
         <h1 className="font-display text-3xl text-fg">Finaliser la commande</h1>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -245,7 +246,7 @@ export function Checkout() {
 
         {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
-        <div className="sticky bottom-20 mt-6 rounded-card border border-line bg-sheet p-5 lg:static">
+        <div className="sticky bottom-20 mt-6 rounded-card border border-line bg-sheet p-5 lg:fixed lg:bottom-auto lg:right-[max(32px,calc(50vw-560px))] lg:top-[110px] lg:mt-0 lg:w-[380px] lg:p-6">
           {multiCurrency ? (
             <p className="text-sm text-star">
               Panier à plusieurs devises : total à confirmer, aucune commande à montant incertain.

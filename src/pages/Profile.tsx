@@ -33,7 +33,7 @@ export function Profile() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:pb-16">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:max-w-[720px] lg:pb-16 lg:pt-10">
         <h1 className="font-display text-3xl text-fg">Mon profil</h1>
 
         <div className="mt-6 rounded-card border border-line bg-surface p-5">
