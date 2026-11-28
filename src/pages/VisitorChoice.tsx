@@ -1,12 +1,19 @@
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store/StoreContext';
 import { BrandLogo } from '../components/BrandLogo';
 
 /** Écran plein écran de la première visite : particulier, ou grossiste / importateur. */
 export function VisitorChoice() {
   const { setVisitor } = useStore();
+  const navigate = useNavigate();
+  // Après le choix de l'espace, on arrive TOUJOURS sur le Marché.
+  const choose = (v: 'b2c' | 'b2b') => {
+    setVisitor(v);
+    navigate('/', { replace: true });
+  };
   const options = [
-    { id: 'b2c' as const, title: 'Je suis un particulier', detail: 'Fruits, légumes, séchés et transformés, livrés chez vous.', tone: 'bg-leaf text-on-leaf' },
+    { id: 'b2c' as const, title: 'Je suis un particulier', detail: 'Produits séchés et transformés, livrés chez vous.', tone: 'bg-leaf text-on-leaf' },
     { id: 'b2b' as const, title: 'Je suis grossiste ou importateur', detail: 'Offres avion et bateau, prix EXW / FOB, demandes et programmes.', tone: 'bg-star text-bg-deep' },
   ];
   return (
@@ -22,7 +29,7 @@ export function VisitorChoice() {
           <motion.button
             key={o.id}
             type="button"
-            onClick={() => setVisitor(o.id)}
+            onClick={() => choose(o.id)}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}

@@ -29,6 +29,11 @@ window.addEventListener("message",function(e){if(!e.data||typeof e.data.type!=="
 loadRrweb();
 })();</script>
   <script data-arena-views="true">(function(){var isTop=false;try{isTop=window.self===window.top;}catch(e){}if(!isTop)return;window.__ARENA_META={generationId:"kimi-k3.1-pro",tournamentId:"fffb8871-eb0a-447b-8296-38fbd573edf4"};var payload={tournamentId:"fffb8871-eb0a-447b-8296-38fbd573edf4",modelId:"kimi-k3.1-pro"};try{var r=document.referrer;if(r){var u=new URL(r);payload.referrerDomain=u.hostname;}}catch(e){}try{var vid=null;try{vid=localStorage.getItem('arena_vid');}catch(e){}if(!vid){vid=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,32);try{localStorage.setItem('arena_vid',vid);}catch(e){}}if(vid)payload.viewerId=vid;}catch(e){}try{fetch("https://www.designarena.ai/api/agon/page-views",{"method":"POST","headers":{"Content-Type":"application/json"},"body":JSON.stringify(payload),"keepalive":true});}catch(e){}})();</script>
+  <script>
+    // Téléphone (< 1024 px) : le site ouvre l'application web, qui est la version mobile.
+    // L'application n'a pas d'adresse par écran : on arrive sur son accueil.
+    if (window.innerWidth < 1024) window.location.replace('https://tropicaura-app.vercel.app/');
+  </script>
 </head>
   <body>
     <div id="root"></div>

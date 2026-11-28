@@ -1,16 +1,10 @@
 import { useEffect } from 'react';
-import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { StoreProvider, useStore } from './store/StoreContext';
 import { VisitorChoice } from './pages/VisitorChoice';
 import { ToastProvider } from './store/ToastContext';
-import { Pager } from './mobile/Pager';
-import { MobileHome } from './mobile/Home';
 import { HomeDesktop } from './pages/HomeDesktop';
-import { MobileProductScreen } from './mobile/ProductScreen';
-import { Backdrop } from './mobile/kit';
-import type { TabId } from './mobile/TabBar';
 import { useDesktop } from './lib/useDesktop';
 import { Home } from './pages/Home';
 import { ProductPage } from './pages/Product';
@@ -70,65 +64,24 @@ function VisitorGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const TAB_PATH: Record<TabId, string> = { home: '/', favorites: '/favoris', cart: '/panier', orders: '/commandes', profile: '/profil' };
-const tabOf = (path: string) => (Object.entries(TAB_PATH).find(([, p]) => p === path)?.[0] as TabId | undefined) ?? null;
+const APP_URL = 'https://tropicaura-app.vercel.app/';
 
-/**
- * Téléphone (< 1024 px) : l'application à l'identique. Les cinq onglets sont des pages côte à
- * côte (glisser au doigt), la barre flottante suit le geste ; fiche, validation et compte
- * s'empilent par-dessus, en glissant depuis la droite, comme les écrans de l'application.
- */
-function MobileShell() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { isPro, cartCount } = useStore();
-  const here = tabOf(location.pathname);
-  const [tab, setTab] = useState<TabId>(here ?? 'home');
-  if (here && here !== tab) setTab(here);
-  const onTab = (t: TabId) => {
-    setTab(t);
-    if (location.pathname !== TAB_PATH[t]) navigate(TAB_PATH[t], { replace: !!here });
-  };
-  const overlay = !here;
+/** Fenêtre réduite sous 1024 px après l'ouverture : le site renvoie vers l'application web. */
+function PhoneFallback() {
   return (
-    <>
-      <Backdrop />
-      <div style={overlay ? { visibility: 'hidden', pointerEvents: 'none' } : undefined} aria-hidden={overlay}>
-        <Pager
-          tab={tab}
-          onTab={onTab}
-          pro={isPro}
-          badges={{ cart: cartCount, favorites: 0 }}
-          pages={{ home: <MobileHome onCart={() => onTab('cart')} />, favorites: <Favorites />, cart: <Cart />, orders: <Orders />, profile: <Profile /> }}
-        />
+    <main className="grid min-h-dvh place-items-center px-6 text-center">
+      <div>
+        <p className="font-label text-[28px] font-black tracking-[0.1em]">TROPICAURA</p>
+        <p className="mt-3 text-[15px] text-fg-dim">Sur téléphone, TROPICAURA s’ouvre dans son application.</p>
+        <a href={APP_URL} className="mt-6 inline-flex h-12 items-center rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">Ouvrir l’application</a>
       </div>
-      <AnimatePresence>
-        {overlay && (
-          <motion.div
-            key={location.pathname.startsWith('/produit/') ? '/produit' : location.pathname}
-            className="relative z-50 min-h-dvh"
-            style={{ background: '#0B0E09' }}
-            initial={{ x: '100%' }}
-            animate={{ x: 0, transition: { type: 'spring', stiffness: 260, damping: 30 } }}
-            exit={{ x: '100%', transition: { duration: 0.25, ease: [0.4, 0, 1, 1] } }}
-          >
-            <Routes location={location}>
-              <Route path="/produit/:id" element={<MobileProductScreen />} />
-              <Route path="/commander" element={<Checkout />} />
-              <Route path="/commande/:reference" element={<Success />} />
-              <Route path="/compte" element={<Auth />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+    </main>
   );
 }
 
 function Screens() {
   const desktop = useDesktop();
-  if (!desktop) return <MobileShell />;
+  if (!desktop) return <PhoneFallback />;
   return (
     <>
       <ScrollToTop />

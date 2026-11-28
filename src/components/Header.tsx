@@ -6,10 +6,8 @@ import { useStore } from '../store/StoreContext';
 import { useDesktop } from '../lib/useDesktop';
 import { normalize } from '../lib/rules';
 import { priceText } from '../lib/format';
-import type { Lang } from '../lib/tower';
 
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
-const LANGS: Lang[] = ['fr', 'en', 'nl', 'ar'];
 
 /**
  * Barre du haut, ordinateur (≥ 1024 px) — dans l'esprit de la tour de contrôle : marque en
@@ -19,7 +17,7 @@ const LANGS: Lang[] = ['fr', 'en', 'nl', 'ar'];
  */
 export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const desktop = useDesktop();
-  const { cartCount, isPro, account, catalog, lang, setLang } = useStore();
+  const { cartCount, isPro, account, catalog } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
@@ -109,12 +107,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
           ))}
         </nav>
 
-        <label className="flex shrink-0 items-center">
-          <span className="sr-only">Langue</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-11 rounded-full border border-line bg-surface px-3 text-[13px] font-extrabold uppercase text-fg outline-none focus:border-leaf">
-            {LANGS.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
-          </select>
-        </label>
+        {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
 
         {!account ? (
           <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[13.5px] font-extrabold text-bg-deep">
