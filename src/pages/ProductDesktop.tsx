@@ -9,7 +9,7 @@ import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
 import { money } from '../lib/format';
-import { tintGradient } from '../lib/tint';
+import { tintGradient, tintInk } from '../lib/tint';
 import type { Product } from '../lib/types';
 
 // Grain léger (bruit à 3 % d'opacité) par-dessus le dégradé.
@@ -109,7 +109,8 @@ export function ProductDesktop({ productId }: { productId: string }) {
   return (
     <div className="relative min-h-dvh overflow-x-clip text-white">
       {/* Dégradé de la teinte (OKLCH, 4 arrêts), qui glisse vers la nouvelle teinte en 700 ms. */}
-      <div aria-hidden className="fixed inset-0 -z-10">
+      {/* z-index 0 (pas négatif) : le fond du body ne le recouvre pas. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
         <AnimatePresence initial={false}>
           <motion.div key={product.tint} className="absolute inset-0" style={{ backgroundImage: tintGradient(product.tint) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: 'easeInOut' }} />
         </AnimatePresence>
@@ -118,13 +119,13 @@ export function ProductDesktop({ productId }: { productId: string }) {
 
       <Header />
 
-      <section className="relative mx-auto grid h-[calc(100dvh-72px)] min-h-[640px] max-w-[1440px] grid-cols-[55%_45%] px-8">
+      <section className="relative z-10 mx-auto grid h-[calc(100dvh-76px)] min-h-[640px] max-w-[1440px] grid-cols-[55%_45%] px-8">
         <Leaves />
         <div className="relative">
           <ArcStage product={product} image={image} prev={prev} next={next} dir={dir} onStep={go} />
         </div>
         <div className="relative flex flex-col justify-center gap-7 py-10 pr-6">
-          <SplitTitle id={product.id} kicker={kicker} name={product.name} />
+          <SplitTitle id={product.id} kicker={kicker} name={product.name} ink={tintInk(product.tint)} />
           <BuyCard product={product} format={format} formats={formats} onFormat={setFormatId} />
         </div>
 
@@ -154,7 +155,7 @@ export function ProductDesktop({ productId }: { productId: string }) {
       </section>
 
       {/* En descendant : particulier (description, emballages, saison) ou pro (puces, logistique, galerie). */}
-      <section className="relative mx-auto max-w-[1280px] px-8 pb-24 pt-10">
+      <section className="relative z-10 mx-auto max-w-[1280px] px-8 pb-24 pt-10">
         <div className="grid grid-cols-[1.2fr_1fr] gap-10">
           <div>
             <h2 className="font-display text-[30px]">À propos</h2>

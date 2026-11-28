@@ -47,3 +47,12 @@ export function tintGlow(hex: string, alpha = 0.45): string {
   const t = hexToOklch(hex);
   return `0 18px 48px -12px ${css({ l: Math.max(0.5, t.l), c: Math.max(t.c, 0.08), h: t.h }).replace(')', ` / ${alpha})`)}`;
 }
+
+/**
+ * Encre du grand titre posé sur le haut du dégradé : blanc sur une teinte soutenue, encre très
+ * sombre de la même famille sur une teinte claire (jaune, crème) — jamais de blanc illisible.
+ */
+export function tintInk(hex: string): string {
+  const t = hexToOklch(hex);
+  return t.l > 0.66 ? css({ l: 0.2, c: Math.max(0.05, t.c * 0.6), h: t.h }) : '#ffffff';
+}

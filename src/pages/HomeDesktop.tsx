@@ -95,7 +95,7 @@ export function HomeDesktop() {
     <>
       <Backdrop />
       <Header onSearch={setQuery} />
-      <main className="mx-auto w-full max-w-[1280px] px-8 pb-24">
+      <main className="relative z-10 mx-auto w-full max-w-[1280px] px-8 pb-24">
         {banner && (
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="relative mt-8 flex min-h-[340px] items-center overflow-hidden rounded-[34px] border border-line" style={{ background: bannerProduct ? `radial-gradient(120% 140% at 85% 50%, ${bannerProduct.tint}66, transparent 60%), linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))` : 'linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))' }}>
             {banner.photo && <img src={photoUrl(banner.photo)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />}
@@ -160,7 +160,7 @@ export function HomeDesktop() {
             <h2 className="font-display text-[30px] text-fg">{query ? 'Résultats' : filter === 'tout' ? (isPro ? 'Catalogue professionnel' : 'Tout l’étal') : (shelves.find((s) => s.id === filter)?.label ?? '')}</h2>
             <span className="text-[14px] font-semibold text-fg-faint">{list.length} produit{list.length > 1 ? 's' : ''}</span>
           </div>
-          <div className="grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">
+          <div className="mt-6 grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">
             {list.map((p, i) => (
               <Card key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
             ))}

@@ -41,7 +41,7 @@ export function Glow({ color, width, height = width, opacity = 0.5, style }: { c
 /** Fond d'écran de l'app : noir végétal, lueur olive, lueur mousse en haut à gauche. */
 export function Backdrop({ tint }: { tint?: string }) {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" style={{ background: C.bg }}>
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden" style={{ background: C.bg }}>
       <Glow color={tint ?? C.olive} width={680} height={600} opacity={tint ? 0.3 : 0.62} style={{ left: '50%', top: '12%', transform: 'translateX(-50%)' }} />
       <Glow color={C.moss} width={470} opacity={0.42} style={{ left: -215, top: -200 }} />
     </div>
