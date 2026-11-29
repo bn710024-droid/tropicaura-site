@@ -34,13 +34,13 @@ function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; inde
           <img src={p.image} alt="" loading={index < 8 ? 'eager' : 'lazy'} className="absolute left-1/2 top-[-72px] h-[170px] w-[88%] -translate-x-1/2 object-contain transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.04]" />
         </div>
         <div className="px-5 pb-5 pt-2">
-          {status && <span className="mb-2 inline-block rounded-full bg-star-wash px-2.5 py-0.5 text-[12px] font-extrabold text-star">{status}</span>}
+          {status && <span className="mb-2 inline-block rounded-full bg-star-wash px-2.5 py-0.5 text-[14px] font-extrabold text-star">{status}</span>}
           <p className="truncate text-[17px] font-bold text-fg">{p.name}</p>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-fg-faint">{[p.variety, p.origin].filter(Boolean).join(' · ')}</p>
+          <p className="mt-0.5 truncate text-[14px] font-medium text-fg-faint">{[p.variety, p.origin].filter(Boolean).join(' · ')}</p>
           <div className="mt-4 flex items-end justify-between pr-[84px]">
             <div className="min-w-0">
               <p className={`truncate text-[18px] font-extrabold tabular-nums ${p.noPrice ? 'text-star' : 'text-fg'}`}>{priceText(p)}</p>
-              {!p.noPrice && <p className="text-[12px] font-medium text-fg-faint">{unitTiny(p)}</p>}
+              {!p.noPrice && <p className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</p>}
             </div>
           </div>
         </div>
@@ -95,7 +95,8 @@ export function HomeDesktop() {
     <>
       <Backdrop />
       <Header onSearch={setQuery} />
-      <main className="relative z-10 mx-auto w-full max-w-[1280px] px-8 pb-24">
+      <main className="relative z-10 mx-auto w-full max-w-[1280px] px-12 pb-24">
+        <h1 className="sr-only">{isPro ? 'Tropicaura — grossistes et importateurs' : 'Tropicaura — particuliers'}</h1>
         {banner && (
           <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="relative mt-8 flex min-h-[340px] items-center overflow-hidden rounded-[34px] border border-line" style={{ background: bannerProduct ? `radial-gradient(120% 140% at 85% 50%, ${bannerProduct.tint}66, transparent 60%), linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))` : 'linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))' }}>
             {banner.photo && <img src={photoUrl(banner.photo)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />}
@@ -119,7 +120,7 @@ export function HomeDesktop() {
                 <span className={`grid h-[72px] w-[72px] place-items-center rounded-full transition-colors ${on ? 'border-2 border-leaf bg-[rgba(168,213,79,0.2)]' : 'border border-line bg-surface hover:border-line-strong'}`}>
                   {f.image && <img src={f.image} alt="" className="h-11 w-11 object-contain" />}
                 </span>
-                <span className={`w-full truncate text-center text-[13px] ${on ? 'font-extrabold text-fg' : 'font-semibold text-fg-dim'}`}>{f.label}</span>
+                <span className={`w-full truncate text-center text-[14px] ${on ? 'font-extrabold text-fg' : 'font-semibold text-fg-dim'}`}>{f.label}</span>
               </motion.button>
             );
           })}
@@ -130,7 +131,7 @@ export function HomeDesktop() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <h2 className="font-display text-[30px] text-fg">En ce moment</h2>
-                <span className="flex h-7 items-center rounded-[14px] bg-leaf-wash px-3 text-[13px] font-bold capitalize text-leaf">{MONTHS[month - 1]}</span>
+                <span className="flex h-7 items-center rounded-[14px] bg-leaf-wash px-3 text-[14px] font-bold capitalize text-leaf">{MONTHS[month - 1]}</span>
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => scroll(-1)} aria-label="Précédents" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface transition hover:border-line-strong"><IoChevronBack size={19} /></button>
@@ -146,8 +147,8 @@ export function HomeDesktop() {
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-[17px] font-bold text-fg">{p.name}</span>
-                    <span className="block truncate text-[13px] text-fg-faint">{p.origin}</span>
-                    <span className="mt-2 block text-[16px] font-extrabold tabular-nums text-fg">{priceText(p)} <span className="text-[12.5px] font-medium text-fg-faint">{unitTiny(p)}</span></span>
+                    <span className="block truncate text-[14px] text-fg-faint">{p.origin}</span>
+                    <span className="mt-2 block text-[16px] font-extrabold tabular-nums text-fg">{priceText(p)} <span className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</span></span>
                   </span>
                 </motion.button>
               ))}

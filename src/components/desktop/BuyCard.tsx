@@ -75,7 +75,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
     <>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={format?.id ?? 'unite'} {...FADE}>
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
           <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à confirmer' : money(price, currency)}</p>
           <p className="mt-2 text-[16px] text-white/75">{format?.grams ? `Contient ${grams(format.grams)}` : format?.detail || (format ? '' : `Prix ${product.unitLabel}`)}</p>
         </motion.div>
@@ -98,7 +98,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10"><PackThumb format={f} size={36} /></span>
                   <span>
                     <span className="block whitespace-nowrap text-[14.5px] font-bold">{f.label}</span>
-                    <span className="block whitespace-nowrap text-[13.5px] tabular-nums text-white/75">{f.price === null ? '—' : money(f.price, f.currency ?? currency)}</span>
+                    <span className="block whitespace-nowrap text-[15px] tabular-nums text-white/75">{f.price === null ? '—' : money(f.price, f.currency ?? currency)}</span>
                   </span>
                 </button>
               );
@@ -110,7 +110,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
       <div className="mt-5 flex items-center justify-between gap-3">
         <Qty label={qtyLabel({ unit, noun }, qty)} onMinus={() => setQty((q) => Math.max(min, q - step))} onPlus={() => setQty((q) => Math.min(max, q + step))} canMinus={qty > min} canPlus={qty + step <= max} />
         <div className="text-right">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
           <p className="font-display text-[28px] tabular-nums leading-tight">{total === null ? '—' : money(total, currency)}</p>
         </div>
       </div>
@@ -145,8 +145,8 @@ function ProCard({ product }: { product: Product }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        {pro && <span className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-extrabold">{STATUS[pro.status]}{left ? ` · ${left}` : ''}</span>}
-        {pro?.globalgap && <span className="rounded-full border border-[#9fdc84]/60 bg-[#5fb04a]/20 px-3 py-1 text-[13px] font-extrabold text-[#cdf0bd]">Certifié GlobalG.A.P</span>}
+        {pro && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{STATUS[pro.status]}{left ? ` · ${left}` : ''}</span>}
+        {pro?.globalgap && <span className="rounded-full border border-[#9fdc84]/60 bg-[#5fb04a]/20 px-3 py-1 text-[14px] font-extrabold text-[#cdf0bd]">Certifié GlobalG.A.P</span>}
       </div>
       {offers.length > 1 && (
         <div className="mt-4 flex gap-1 rounded-full bg-black/25 p-1" role="radiogroup" aria-label="Mode de transport">
@@ -170,7 +170,7 @@ function ProCard({ product }: { product: Product }) {
       <div className="mt-5 flex items-center justify-between gap-3">
         <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
         <div className="text-right">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
           <p className="font-display text-[26px] tabular-nums leading-tight">{total === null ? 'Sur demande' : money(total, product.currency)}</p>
         </div>
       </div>

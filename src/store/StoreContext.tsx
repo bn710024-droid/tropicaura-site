@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { checkQuantity as checkQuantityRule, round2 } from '../lib/rules';
-import { browserCountry, browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, type Lang, type Space, type TowerCatalog } from '../lib/tower';
+import { browserCountry, browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
+import { fetchTracking, type Tracked } from '../lib/follow';
 import type {
   Account,
   AccountType,
@@ -192,7 +193,8 @@ type StoreValue = {
     transport: boolean;
   }) => Order;
   orders: Order[];
-  advanceOrderDemo: (reference: string) => void;
+  /** Suivi lu sur la tour, par référence (statut, dates, étape d'une demande pro). */
+  tracking: Record<string, Tracked>;
 
   proRequests: ProRequest[];
   sendProRequest: (opts: {
@@ -203,7 +205,6 @@ type StoreValue = {
     qtyText: string;
     note: string;
   }) => ProRequest;
-  advanceRequestDemo: (reference: string) => void;
 
   missingRequests: MissingProductRequest[];
   submitMissingProduct: (opts: { product: string; details: string; name: string; phone: string; email: string }) => {
@@ -216,16 +217,6 @@ type StoreValue = {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
-const PRO_STAGES: ProRequestStatus[] = [
-  'interet',
-  'contacte',
-  'discussion',
-  'contrat',
-  'preparation',
-  'livraison',
-  'livree',
-];
-const ORDER_STAGES: Order['status'][] = ['attente', 'confirmee', 'preparation', 'expediee', 'livree'];
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(loadPersisted, []);
@@ -271,6 +262,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [doc, setDoc] = useState<TowerCatalog | null>(null);
   useEffect(() => watchCatalog(space, country, lang, setDoc), [space, country, lang]);
   const catalog = useMemo(() => siteCatalog(doc), [doc]);
+  // Suivi des commandes et demandes du compte, réglé par l'équipe dans la tour (comme l'app).
+  const [tracking, setTracking] = useState<Record<string, Tracked>>({});
+  const accountId = account?.id ?? '';
+  useEffect(() => {
+    if (!accountId) {
+      setTracking({});
+      return;
+    }
+    let alive = true;
+    const load = () =>
+      fetchTracking(accountId).then((list) => {
+        if (alive && list) setTracking(Object.fromEntries(list.map((t) => [t.reference, t])));
+      });
+    load();
+    const timer = window.setInterval(load, REFRESH_MS);
+    const onVisible = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [accountId]);
   const setVisitor = useCallback((v: Space) => setVisitorState(v), []);
   const setCountry = useCallback((c: string) => setChosenCountry(c), []);
 
@@ -403,11 +417,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         locationLink: opts.locationLink,
         delivery: opts.address.country === 'SN' ? 'domicile' : null,
         demo: true,
+        sent: 'pending',
       };
       setOrders((o) => [order, ...o]);
       setCart({});
       // Même envoi que l'application (`type: 'commande'`) : la tour recalcule les totaux.
-      send({
+      void send({
         version: 1,
         type: 'commande',
         reference,
@@ -423,22 +438,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ...(opts.locationLink ? { locationLink: opts.locationLink } : null),
         ...(opts.location ? { location: opts.location } : null),
         customer: { accountId: account?.id ?? null, name: account?.name ?? '', email: email || account?.email || '', phone: phone || account?.phone || '' },
-      });
+      }).then((result) => setOrders((os) => os.map((o) => (o.reference === reference ? { ...o, sent: result } : o))));
       return order;
     },
     [cartLines, resolveLineBound, subtotalsByCurrency, doc, account, email, phone],
   );
 
-  const advanceOrderDemo = useCallback((reference: string) => {
-    setOrders((os) =>
-      os.map((o) => {
-        if (o.reference !== reference) return o;
-        const idx = ORDER_STAGES.indexOf(o.status);
-        const next = ORDER_STAGES[Math.min(idx + 1, ORDER_STAGES.length - 1)];
-        return { ...o, status: next, statusAt: new Date().toISOString() };
-      }),
-    );
-  }, []);
 
   const sendProRequest = useCallback(
     (opts: {
@@ -505,16 +510,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [account],
   );
 
-  const advanceRequestDemo = useCallback((reference: string) => {
-    setProRequests((rs) =>
-      rs.map((r) => {
-        if (r.reference !== reference) return r;
-        const idx = PRO_STAGES.indexOf(r.status);
-        const next = PRO_STAGES[Math.min(idx + 1, PRO_STAGES.length - 1)];
-        return { ...r, status: next, statusAt: new Date().toISOString() };
-      }),
-    );
-  }, []);
 
   const submitMissingProduct = useCallback(
     (opts: { product: string; details: string; name: string; phone: string; email: string }) => {
@@ -532,8 +527,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           email: opts.email,
           country,
           createdAt: new Date().toISOString(),
-          // TEAM_ENDPOINT est null (voir lib/control.ts) : la demande est enregistrée sur
-          // cet appareil, elle n'est PAS transmise à une équipe réelle.
+          // Envoyée à la tour juste en dessous (`type: 'produit_introuvable'`).
           transmitted: true,
         };
         setMissingRequests((r) => [req, ...r]);
@@ -589,10 +583,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     formatsFor,
     placeOrder,
     orders,
-    advanceOrderDemo,
+    tracking,
     proRequests,
     sendProRequest,
-    advanceRequestDemo,
     missingRequests,
     submitMissingProduct,
     checkQuantity: checkQuantityRule,

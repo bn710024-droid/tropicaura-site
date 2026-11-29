@@ -50,6 +50,12 @@
   --radius-card: 24px;
   --radius-card-xl: 30px;
 
+  /* Ordinateur seulement : texte courant à 16 px au moins, légendes à 14 px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
 }

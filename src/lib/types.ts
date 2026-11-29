@@ -134,6 +134,8 @@ export type Account = {
   whatsapp?: string;
   /** Pays du compte : pilote la visibilité des produits et des emballages. */
   country: string | null;
+  /** Identifiant choisi pour retrouver le compte (étape « Choix de connexion »). */
+  login?: 'tel' | 'email';
   createdAt: string;
 };
 
@@ -187,6 +189,8 @@ export type Order = {
   locationLink?: string;
   delivery: 'domicile' | 'aeroport' | null;
   demo: true;
+  /** Envoi à la tour : en cours, reçu, ou échoué (réseau). */
+  sent?: 'pending' | 'sent' | 'failed';
 };
 
 export type ProRequestStatus =

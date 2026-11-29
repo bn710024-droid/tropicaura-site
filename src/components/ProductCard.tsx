@@ -44,7 +44,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
         </motion.span>
       </motion.button>
       {p.bio && (
-        <span className="absolute left-3 top-3 z-10 rounded-full border border-leaf/40 bg-leaf-wash px-2 py-0.5 text-[10px] font-bold text-leaf">
+        <span className="absolute left-3 top-3 z-10 rounded-full border border-leaf/40 bg-leaf-wash px-2 py-0.5 text-[14px] font-bold text-leaf">
           Bio
         </span>
       )}

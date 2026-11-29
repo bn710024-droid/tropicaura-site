@@ -1,120 +1,82 @@
-import { useNavigate } from 'react-router-dom';
-import { LogOut, Radio, ShieldCheck, User } from 'lucide-react';
-import { Header } from '../components/Header';
+import { Link, useNavigate } from 'react-router-dom';
+import { IoDocumentTextOutline, IoHeartOutline, IoLogOutOutline, IoPersonOutline, IoReceiptOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
+import { PageShell } from '../components/PageShell';
+import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
 import { COUNTRIES } from '../lib/countries';
-import { CONTROL_LINKS } from '../lib/control';
 
 const TYPE_LABEL = { particulier: 'Particulier', grossiste: 'Grossiste', importateur: 'Importateur' } as const;
 
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-6 border-b border-line py-4 last:border-0">
+      <dt className="text-[16px] text-fg-faint">{label}</dt>
+      <dd className="text-right text-[16px] font-bold text-fg">{value || '—'}</dd>
+    </div>
+  );
+}
+
 export function Profile() {
-  const { account, logout, setAccountCountry } = useStore();
+  const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests } = useStore();
   const navigate = useNavigate();
 
   if (!account) {
     return (
-      <>
-        <Header />
-        <main className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center px-4 pb-28 pt-12 text-center lg:pb-16">
-          <User size={40} className="text-leaf" />
-          <h1 className="mt-3 font-display text-2xl text-fg">Vous n'êtes pas connecté</h1>
-          <p className="mt-2 text-sm text-fg-dim">Créez un compte pour suivre vos commandes et vos favoris.</p>
-          <button
-            onClick={() => navigate('/compte')}
-            className="press mt-6 rounded-full bg-leaf px-6 py-3 text-sm font-extrabold text-on-leaf"
-          >
-            Créer un compte / Me connecter
-          </button>
-        </main>
-      </>
+      <PageShell title="Profil">
+        <EmptyState icon={<IoPersonOutline size={40} />} title="Vous n'êtes pas connecté" body="Créez votre compte pour suivre vos commandes et retrouver vos favoris." cta="Créer mon compte" onPress={() => navigate('/compte')} />
+      </PageShell>
     );
   }
 
+  const country = COUNTRIES.find((c) => c.code === account.country)?.name ?? '';
+  const shortcuts = [
+    { to: '/favoris', label: 'Mes favoris', count: favorites.length, icon: IoHeartOutline },
+    isPro
+      ? { to: '/commandes', label: 'Mes demandes', count: proRequests.length, icon: IoDocumentTextOutline }
+      : { to: '/commandes', label: 'Mes commandes', count: orders.length, icon: IoReceiptOutline },
+  ];
+
   return (
-    <>
-      <Header />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:max-w-[720px] lg:pb-16 lg:pt-10">
-        <h1 className="font-display text-3xl text-fg">Mon profil</h1>
-
-        <div className="mt-6 rounded-card border border-line bg-surface p-5">
-          <p className="font-bold text-fg">{account.name}</p>
-          <p className="text-sm text-fg-dim">
-            {TYPE_LABEL[account.type]}
-            {account.company ? ` · ${account.company}` : ''}
-          </p>
-          <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <p className="text-fg-faint">Téléphone</p>
-              <p className="font-semibold text-fg">{account.phone || '—'}</p>
-            </div>
-            <div>
-              <p className="text-fg-faint">E-mail</p>
-              <p className="font-semibold text-fg">{account.email || '—'}</p>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="mb-1 block text-fg-faint" htmlFor="profile-country">
-                Pays (pilote les produits et offres visibles)
-              </label>
-              <select
-                id="profile-country"
-                value={account.country ?? ''}
-                onChange={(e) => setAccountCountry(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm text-fg focus:border-leaf focus:outline-none"
-              >
-                <option value="">Non renseigné</option>
-                {COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              logout();
-              navigate('/');
-            }}
-            className="press mt-5 flex items-center gap-2 text-sm font-bold text-danger"
-          >
-            <LogOut size={16} /> Se déconnecter
-          </button>
-        </div>
-
-        <div className="mt-6 rounded-card border border-line bg-surface p-5">
-          <div className="flex items-center gap-2">
-            <Radio size={17} className="text-leaf" />
-            <h2 className="font-display text-lg text-fg">Tour de contrôle</h2>
-          </div>
-          <p className="mt-1 text-sm text-fg-dim">
-            Raccordements préparés entre ce client et le futur logiciel d'administration de
-            l'équipe. Rien n'est connecté aujourd'hui : le catalogue, les commandes et les
-            profils restent sur cet appareil.
-          </p>
-          <div className="mt-4 space-y-2">
-            {CONTROL_LINKS.map((link) => (
-              <div key={link.id} className="flex items-start justify-between gap-3 rounded-xl border border-line bg-bg p-3">
-                <div className="min-w-0">
-                  <p className="font-bold text-fg">{link.label}</p>
-                  <p className="text-xs text-fg-faint">{link.scope}</p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                    link.connected ? 'bg-leaf-wash text-leaf' : 'bg-white/5 text-fg-faint'
-                  }`}
-                >
-                  {link.connected ? 'Connecté' : 'Non connecté'}
-                </span>
-              </div>
+    <PageShell title={account.name} lead={[TYPE_LABEL[account.type], account.company, country].filter(Boolean).join(' · ')}>
+      <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-10">
+        <section aria-labelledby="compte-titre" className="rounded-card border border-line bg-surface p-8">
+          <h2 id="compte-titre" className="font-display text-[26px] text-fg">Mon compte</h2>
+          <dl className="mt-4">
+            <Row label="Nom" value={account.name} />
+            {account.type !== 'particulier' && <Row label="Société" value={account.company ?? ''} />}
+            <Row label="Téléphone" value={account.phone} />
+            {account.type !== 'particulier' && <Row label="WhatsApp" value={account.whatsapp ?? ''} />}
+            <Row label="E-mail" value={account.email ?? ''} />
+          </dl>
+          <label className="mt-6 block text-[16px] font-bold text-fg" htmlFor="profile-country">
+            Pays
+            <span className="mt-1 block text-[14px] font-medium text-fg-faint">Il décide des produits, des prix et de la devise affichés.</span>
+          </label>
+          <select id="profile-country" value={account.country ?? ''} onChange={(e) => setAccountCountry(e.target.value)} className="mt-3 h-12 w-full max-w-[420px] rounded-xl border border-line bg-bg px-4 text-[16px] text-fg focus:border-leaf focus:outline-none">
+            <option value="">Non renseigné</option>
+            {COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.name}</option>
             ))}
-          </div>
-        </div>
+          </select>
+        </section>
 
-        <p className="mt-6 flex items-start gap-2 text-xs text-fg-faint">
-          <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Votre compte et vos favoris sont enregistrés dans ce
-          navigateur ; vos commandes et demandes sont envoyées à notre équipe.
-        </p>
-      </main>
-    </>
+        <aside className="space-y-4">
+          {shortcuts.map((s) => (
+            <Link key={s.label} to={s.to} className="card-hover flex items-center gap-4 rounded-card border border-line bg-surface p-5">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-leaf-wash text-leaf"><s.icon size={22} /></span>
+              <span className="flex-1 text-[17px] font-bold text-fg">{s.label}</span>
+              <span className="text-[17px] font-extrabold tabular-nums text-fg-dim">{s.count}</span>
+            </Link>
+          ))}
+          <button type="button" onClick={() => { logout(); navigate('/'); }} className="press flex w-full items-center justify-center gap-2 rounded-full border border-line px-6 py-3.5 text-[16px] font-bold text-danger hover:bg-danger-wash">
+            <IoLogOutOutline size={19} /> Se déconnecter
+          </button>
+          <p className="flex items-start gap-2 text-[14px] leading-[1.5] text-fg-faint">
+            <IoShieldCheckmarkOutline size={17} className="mt-0.5 shrink-0" />
+            Votre compte et vos favoris sont enregistrés dans ce navigateur ; vos commandes et demandes sont envoyées à notre équipe, qui en assure le suivi.
+          </p>
+        </aside>
+      </div>
+    </PageShell>
   );
 }

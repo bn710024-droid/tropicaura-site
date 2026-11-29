@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Header } from '../components/Header';
+import { PageShell } from '../components/PageShell';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/StoreContext';
 import { COUNTRIES } from '../lib/countries';
@@ -101,13 +101,11 @@ export function Checkout() {
   };
 
   return (
-    <>
-      <Header />
-      {/* Ordinateur : les étapes en colonne de 720 px, le récapitulatif collant à droite (380 px). */}
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-6 lg:ml-[max(32px,calc(50vw-560px))] lg:mr-0 lg:max-w-[720px] lg:pb-16 lg:pt-10">
-        <h1 className="font-display text-3xl text-fg">Finaliser la commande</h1>
-
-        <div className="mt-6 grid grid-cols-2 gap-3">
+    <PageShell title="Finaliser la commande">
+      {/* Les étapes à gauche (720 px au plus), le récapitulatif collant à droite (380 px). */}
+      <div className="grid grid-cols-[minmax(0,720px)_380px] items-start justify-between gap-10">
+      <div>
+        <div className="grid grid-cols-2 gap-3">
           {(['moi', 'proche'] as const).map((b) => (
             <button
               key={b}
@@ -246,7 +244,8 @@ export function Checkout() {
 
         {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
-        <div className="sticky bottom-20 mt-6 rounded-card border border-line bg-sheet p-5 lg:fixed lg:bottom-auto lg:right-[max(32px,calc(50vw-560px))] lg:top-[110px] lg:mt-0 lg:w-[380px] lg:p-6">
+      </div>
+        <aside aria-label="Total" className="sticky top-[100px] rounded-card border border-line bg-sheet p-7">
           {multiCurrency ? (
             <p className="text-sm text-star">
               Panier à plusieurs devises : total à confirmer, aucune commande à montant incertain.
@@ -262,12 +261,13 @@ export function Checkout() {
           <button
             onClick={submit}
             disabled={busy}
-            className="press mt-3 w-full rounded-full bg-leaf px-6 py-3.5 text-sm font-extrabold text-on-leaf disabled:opacity-50"
+            className="press mt-4 w-full rounded-full bg-leaf px-6 py-4 text-[16px] font-extrabold text-on-leaf disabled:opacity-50"
           >
-            {busy ? 'Validation…' : 'Payer et confirmer'}
+            {busy ? 'Envoi…' : 'Envoyer ma commande'}
           </button>
-        </div>
-      </main>
-    </>
+          <p className="mt-3 text-[14px] text-fg-faint">Rien n'est prélevé : notre équipe vous indique comment régler.</p>
+        </aside>
+      </div>
+    </PageShell>
   );
 }

@@ -1,64 +1,66 @@
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
-import { Header } from '../components/Header';
+import { IoAlertCircleOutline, IoCheckmarkCircle, IoTimeOutline } from 'react-icons/io5';
+import { PageShell } from '../components/PageShell';
 import { useStore } from '../store/StoreContext';
 import { money } from '../lib/format';
 
+/** Après « Commander » : la référence, le contenu, et l'état réel de l'envoi à notre équipe. */
 export function Success() {
   const { reference = '' } = useParams();
   const { orders } = useStore();
   const order = orders.find((o) => o.reference === reference);
 
+  if (!order) {
+    return (
+      <PageShell title="Commande introuvable" lead="Cette commande n'est pas enregistrée dans ce navigateur.">
+        <Link to="/commandes" className="press inline-flex rounded-full bg-leaf px-6 py-3.5 text-[16px] font-extrabold text-on-leaf">Voir mes commandes</Link>
+      </PageShell>
+    );
+  }
+
+  const state = order.sent ?? 'sent';
+  const banner =
+    state === 'failed'
+      ? { icon: IoAlertCircleOutline, cls: 'border-danger/40 bg-danger-wash text-danger', text: "L'envoi à notre équipe a échoué (connexion). Votre commande est gardée dans ce navigateur : contactez-nous en donnant sa référence." }
+      : state === 'pending'
+        ? { icon: IoTimeOutline, cls: 'border-line bg-surface text-fg-dim', text: 'Envoi à notre équipe en cours…' }
+        : { icon: IoCheckmarkCircle, cls: 'border-leaf/40 bg-leaf-wash text-leaf', text: "Notre équipe a bien reçu votre commande. Elle est confirmée à réception du paiement ; vous suivez chaque étape dans « Mes commandes »." };
+
   return (
-    <>
-      <Header />
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center px-4 pb-28 pt-12 text-center lg:pb-16">
-        <CheckCircle2 size={56} className="text-leaf" />
-        <h1 className="mt-4 font-display text-3xl text-fg">Commande enregistrée</h1>
-        {order ? (
-          <>
-            <p className="mt-2 text-fg-dim">
-              Référence <span className="font-bold text-fg">{order.reference}</span>
-            </p>
-            <div className="mt-6 w-full space-y-2 rounded-card border border-line bg-surface p-5 text-left">
-              {order.lines.map((l) => (
-                <div key={l.id} className="flex items-center justify-between text-sm">
-                  <span className="text-fg-dim">
-                    {l.qtyText} · {l.name}
-                    {l.formatLabel ? ` (${l.formatLabel})` : ''}
-                  </span>
-                  <span className="tabular-nums font-bold text-fg">{money(l.lineTotal, l.currency)}</span>
-                </div>
-              ))}
-              <div className="border-t border-line pt-2">
-                {order.totalsByCurrency.map((t) => (
-                  <div key={t.currency} className="flex items-baseline justify-between">
-                    <span className="text-sm font-semibold text-fg-dim">Total</span>
-                    <span className="tabular-nums text-xl font-extrabold text-fg">{money(t.amount, t.currency)}</span>
-                  </div>
-                ))}
+    <PageShell title="Commande enregistrée" lead={<>Référence <span className="font-bold text-fg">{order.reference}</span></>}>
+      <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-10">
+        <section className="rounded-card border border-line bg-surface p-8">
+          <h2 className="font-display text-[24px] text-fg">Votre commande</h2>
+          <ul className="mt-4 space-y-3">
+            {order.lines.map((l) => (
+              <li key={l.id} className="flex items-baseline justify-between gap-4 text-[16px]">
+                <span className="text-fg-dim">{l.qtyText} · {l.name}{l.formatLabel ? ` (${l.formatLabel})` : ''}</span>
+                <span className="shrink-0 font-bold tabular-nums text-fg">{money(l.lineTotal, l.currency)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-5 border-t border-line pt-4">
+            {order.totalsByCurrency.map((t) => (
+              <div key={t.currency} className="flex items-baseline justify-between">
+                <span className="text-[16px] font-bold text-fg-dim">Total</span>
+                <span className="text-[26px] font-extrabold tabular-nums text-fg">{money(t.amount, t.currency)}</span>
               </div>
-            </div>
-            {order.country === 'SN' && (
-              <p className="mt-4 rounded-xl border border-line bg-surface p-4 text-sm text-fg-dim">
-                {order.location
-                  ? 'Votre position a été enregistrée avec la commande pour le livreur.'
-                  : 'Votre adresse et votre numéro ont été enregistrés : le livreur vous appellera.'}
-                {' '}Pas de suivi en temps réel promis sur cette version de démonstration.
-              </p>
-            )}
-            <p className="mt-3 text-xs text-fg-faint">
-              Démonstration : cette commande reste enregistrée sur cet appareil ; aucun paiement n'a réellement été
-              encaissé et aucune équipe n'a reçu cette commande (TEAM_ENDPOINT non connecté).
+            ))}
+          </div>
+        </section>
+        <aside className="space-y-4">
+          <p className={`flex items-start gap-3 rounded-card border p-5 text-[16px] leading-[1.55] ${banner.cls}`} role="status">
+            <banner.icon size={22} className="mt-0.5 shrink-0" />
+            <span>{banner.text}</span>
+          </p>
+          {order.country === 'SN' && (
+            <p className="rounded-card border border-line bg-surface p-5 text-[16px] leading-[1.55] text-fg-dim">
+              {order.location ? 'Votre position a été jointe à la commande pour le livreur.' : 'Votre adresse et votre numéro ont été joints à la commande : le livreur vous appellera.'}
             </p>
-          </>
-        ) : (
-          <p className="mt-2 text-fg-dim">Commande introuvable sur cet appareil.</p>
-        )}
-        <Link to="/commandes" className="press mt-6 rounded-full bg-leaf px-6 py-3 text-sm font-extrabold text-on-leaf">
-          Voir mes commandes
-        </Link>
-      </main>
-    </>
+          )}
+          <Link to={`/commandes?ref=${encodeURIComponent(order.reference)}`} className="press flex w-full justify-center rounded-full bg-leaf px-6 py-4 text-[16px] font-extrabold text-on-leaf">Suivre ma commande</Link>
+        </aside>
+      </div>
+    </PageShell>
   );
 }

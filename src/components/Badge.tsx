@@ -17,7 +17,7 @@ export function Pill({ children, tone = 'default' }: { children: React.ReactNode
     danger: 'bg-danger-wash border-danger/40 text-danger',
   };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[14px] font-bold ${tones[tone]}`}>
       {children}
     </span>
   );

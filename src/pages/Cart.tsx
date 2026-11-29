@@ -1,7 +1,7 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ShoppingBag, Trash2 } from 'lucide-react';
-import { Header } from '../components/Header';
+import { PageShell } from '../components/PageShell';
 import { Stepper } from '../components/Stepper';
 import { EmptyState } from '../components/EmptyState';
 import { BumpText } from '../components/BumpText';
@@ -15,20 +15,13 @@ export function Cart() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  if (isPro) {
-    navigate('/commandes', { replace: true });
-    return null;
-  }
+  // Les pros n'ont pas de panier : leurs demandes se suivent dans « Mes demandes ».
+  if (isPro) return <Navigate to="/commandes" replace />;
 
   return (
-    <>
-      <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-6 lg:max-w-[1280px] lg:px-8 lg:pb-16 lg:pt-10">
-        <h1 className="font-display text-3xl text-fg">
-          Mon <span className="text-leaf">panier</span>
-        </h1>
+    <PageShell title="Mon panier">
         {cartLines.length === 0 ? (
-          <div className="mt-6">
+          <div>
             <EmptyState
               icon={<ShoppingBag size={40} />}
               title="Votre panier est vide"
@@ -38,9 +31,9 @@ export function Cart() {
             />
           </div>
         ) : (
-          // Ordinateur : la liste à gauche (8 colonnes), le récapitulatif collant à droite (380 px).
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-10">
-            <div className="mt-6 space-y-3">
+          // La liste à gauche, le récapitulatif collant à droite (380 px).
+          <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-10">
+            <div className="space-y-3">
               <AnimatePresence initial={false}>
               {cartLines.map((line) => {
                 const r = resolveLine(line.id);
@@ -54,17 +47,17 @@ export function Cart() {
                     initial="hidden"
                     animate="show"
                     exit="exit"
-                    className="flex items-center gap-4 rounded-card border border-line bg-surface p-3"
+                    className="flex items-center gap-5 rounded-card border border-line bg-surface p-4"
                   >
-                    <Link to={`/produit/${r.product.id}`} className="relative flex h-20 w-20 shrink-0 items-center justify-center">
-                      <div className="absolute h-14 w-14 rounded-full opacity-60 blur-xl" style={{ backgroundColor: r.product.tint }} />
-                      <img src={r.image} alt="" className="relative h-16 w-16 object-contain" />
+                    <Link to={`/produit/${r.product.id}`} aria-label={r.name} className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+                      <div className="absolute h-16 w-16 rounded-full opacity-60 blur-xl" style={{ backgroundColor: r.product.tint }} />
+                      <img src={r.image} alt="" className="relative h-20 w-20 object-contain" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-fg">{r.name}</p>
-                          <p className="truncate text-xs text-fg-faint">
+                          <p className="truncate text-[17px] font-bold text-fg">{r.name}</p>
+                          <p className="truncate text-[15px] text-fg-faint">
                             {r.formatLabel ? `${r.formatLabel} · ` : ''}
                             {r.price !== null ? money(r.price, r.currency) : 'Prix à compléter'}
                           </p>
@@ -111,7 +104,8 @@ export function Cart() {
               </AnimatePresence>
             </div>
 
-            <div className="mt-6 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-[100px] lg:p-6 lg:backdrop-blur-xl">
+            <aside aria-label="Récapitulatif" className="sticky top-[100px] rounded-card border border-line bg-surface p-7 backdrop-blur-xl">
+              <h2 className="mb-4 font-display text-[24px] text-fg">Récapitulatif</h2>
               {subtotalsByCurrency.map((t) => (
                 <div key={t.currency} className="flex items-baseline justify-between">
                   <span className="text-sm font-semibold text-fg-dim">
@@ -120,19 +114,18 @@ export function Cart() {
                   <BumpText className="tabular-nums text-2xl font-extrabold text-fg" value={money(t.amount, t.currency)} />
                 </div>
               ))}
-              <p className="mt-2 text-xs text-fg-faint">Avec ou sans transport : vous choisissez à l'étape suivante.</p>
+              <p className="mt-3 text-[15px] text-fg-faint">Avec ou sans transport : vous choisissez à l'étape suivante.</p>
               <motion.button
                 {...pressTap}
                 onClick={() => navigate('/commander')}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-sm font-extrabold text-on-leaf hover:brightness-110"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-4 text-[16px] font-extrabold text-on-leaf hover:brightness-110"
               >
                 Commander
                 {singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
               </motion.button>
-            </div>
+            </aside>
           </div>
         )}
-      </main>
-    </>
+    </PageShell>
   );
 }

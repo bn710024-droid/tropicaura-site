@@ -6,6 +6,7 @@ import { useStore } from '../store/StoreContext';
 import { useDesktop } from '../lib/useDesktop';
 import { normalize } from '../lib/rules';
 import { priceText } from '../lib/format';
+import { CONTAINER } from '../lib/layout';
 
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
@@ -27,20 +28,28 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   }, [q, catalog]);
   if (!desktop) return null;
 
-  const nav = [
-    { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-    isPro ? { to: '/panier', label: 'Demandes', icon: IoDocumentTextOutline, badge: cartCount } : { to: '/panier', label: 'Panier', icon: IoBagHandleOutline, badge: cartCount },
-    { to: '/commandes', label: 'Commandes', icon: IoReceiptOutline, badge: 0 },
-    { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
-  ];
+  // Les pros n'ont pas de panier : leurs demandes partent de la fiche et se suivent dans « Mes demandes ».
+  const nav = isPro
+    ? [
+        { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
+        { to: '/commandes', label: 'Mes demandes', icon: IoDocumentTextOutline, badge: 0 },
+        { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
+      ]
+    : [
+        { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
+        { to: '/panier', label: 'Panier', icon: IoBagHandleOutline, badge: cartCount },
+        { to: '/commandes', label: 'Commandes', icon: IoReceiptOutline, badge: 0 },
+        { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
+      ];
 
   return (
     <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.72)] backdrop-blur-xl">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center gap-6 px-8">
+      <div className={`${CONTAINER} flex h-full items-center gap-6`}>
         <NavLink to="/" className="flex shrink-0 items-center gap-3" aria-label="TROPICAURA, accueil">
           <span className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</span>
-          <span className="hidden h-px w-[22px] bg-line-strong xl:block" />
-          <span className="hidden font-label text-[13.5px] font-bold uppercase tracking-[0.08em] text-leaf xl:block">{isPro ? 'Grossistes et importateurs' : 'Marché'}</span>
+          <span className="h-px w-[22px] bg-line-strong" />
+          {/* Nom de l'espace, jamais « Marché ». */}
+          <span className={`font-label text-[15px] font-bold uppercase tracking-[0.08em] ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
         </NavLink>
 
         <form
@@ -65,7 +74,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
               type="search"
               placeholder="Mangue, melon, Sénégal…"
               aria-label="Rechercher un fruit ou un légume"
-              className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-fg outline-none placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
+              className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
             />
           </label>
           <AnimatePresence>
@@ -78,10 +87,10 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
                         <img src={p.image} alt="" className="h-9 w-9 object-contain" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14.5px] font-bold text-fg">{p.name}</span>
-                        <span className="block truncate text-[12.5px] text-fg-faint">{[p.variety, p.origin].filter(Boolean).join(' · ')}</span>
+                        <span className="block truncate text-[16px] font-bold text-fg">{p.name}</span>
+                        <span className="block truncate text-[14px] text-fg-faint">{[p.variety, p.origin].filter(Boolean).join(' · ')}</span>
                       </span>
-                      <span className="shrink-0 text-[13.5px] font-extrabold tabular-nums text-fg">{priceText(p)}</span>
+                      <span className="shrink-0 text-[15px] font-extrabold tabular-nums text-fg">{priceText(p)}</span>
                     </Link>
                   </li>
                 ))}
@@ -92,15 +101,16 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
 
         <nav aria-label="Navigation principale" className="flex shrink-0 items-center gap-1">
           {nav.map((item) => (
-            <NavLink key={item.to} to={item.to} className="relative flex h-11 items-center gap-2 rounded-full px-3">
+            <NavLink key={item.to} to={item.to} aria-label={item.badge > 0 ? `${item.label}, ${item.badge}` : item.label} className="group relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
               {({ isActive }) => (
                 <>
                   <span className="relative">
-                    <item.icon size={19} className={isActive ? 'text-fg' : 'text-fg-dim'} />
+                    <item.icon size={21} className={isActive ? 'text-fg' : 'text-fg-dim transition-colors group-hover:text-fg'} />
                     {item.badge > 0 && <span className="absolute -right-2 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{item.badge > 9 ? '9+' : item.badge}</span>}
                   </span>
-                  <span className={`hidden text-[14px] 2xl:inline ${isActive ? 'font-bold text-fg' : 'font-semibold text-fg-dim'}`}>{item.label}</span>
-                  {isActive && <motion.span layoutId="trait-actif" className="absolute inset-x-3 bottom-[3px] h-0.5 rounded-full bg-leaf" transition={spring} />}
+                  {/* Infobulle au survol et au focus clavier. */}
+                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-[calc(100%+8px)] z-50 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg border border-line-strong bg-sheet px-2.5 py-1.5 text-[14px] font-bold text-fg opacity-0 shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">{item.label}</span>
+                  {isActive && <motion.span layoutId="trait-actif" className="absolute inset-x-2.5 bottom-[2px] h-0.5 rounded-full bg-leaf" transition={spring} />}
                 </>
               )}
             </NavLink>
@@ -110,12 +120,12 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
         {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
 
         {!account ? (
-          <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[13.5px] font-extrabold text-bg-deep">
-            Se connecter <span aria-hidden>→</span>
+          <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
+            Créer mon compte <span aria-hidden>→</span>
           </Link>
         ) : (
-          <Link to="/panier" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[13.5px] font-extrabold text-bg-deep">
-            {isPro ? 'Ma demande' : 'Mon panier'} <span aria-hidden>→</span>
+          <Link to={isPro ? '/commandes' : '/panier'} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
+            {isPro ? 'Mes demandes' : 'Mon panier'} <span aria-hidden>→</span>
           </Link>
         )}
       </div>
