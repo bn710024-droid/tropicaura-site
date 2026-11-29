@@ -7,17 +7,17 @@ const SHORT_MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'
  * par mois (pleine si le produit y est de saison), le mois courant cerclé, et un statut
  * à droite (« En pleine saison » / « Disponible toute l'année » / « Hors saison »).
  */
-export function SeasonCalendar({ season, tint }: { season: number[]; tint: string }) {
+export function SeasonCalendar({ season, tint, bare = false }: { season: number[]; tint: string; bare?: boolean }) {
   const month = currentMonth();
   const allYear = season.length >= 12;
   const inSeason = season.includes(month);
   const status = allYear ? 'Disponible toute l\u2019année' : inSeason ? 'En pleine saison' : 'Hors saison';
 
   return (
-    <div className="rounded-card border border-line bg-surface p-5">
+    <div className={bare ? '' : 'rounded-card border border-line bg-surface p-5'}>
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-lg text-fg">Saison</h3>
-        <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: allYear || inSeason ? '#a8d54f' : undefined }}>
+        {!bare && <h3 className="font-display text-lg text-fg">Saison</h3>}
+        <span className={`flex items-center gap-1.5 font-bold ${bare ? 'text-[16px]' : 'text-xs'}`} style={{ color: allYear || inSeason ? '#a8d54f' : undefined }}>
           <span
             className="h-1.5 w-1.5 rounded-full"
             style={{ backgroundColor: allYear || inSeason ? '#a8d54f' : '#8d927f' }}

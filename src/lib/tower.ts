@@ -104,11 +104,25 @@ export type TowerCatalog = {
   productRequest?: { enabled: boolean; title: string; body: string; placeholder: string; button: string; thanks: string } | null;
 };
 
+/**
+ * Photos d'emballage embarquées, les mêmes que dans l'application (`format:<produit>:<emballage>`
+ * = l'emballage seul, `preview:<produit>:<emballage>` = le produit dans l'emballage). Une clé
+ * inconnue ne donne rien : l'interface montre alors une icône de boîte, jamais la photo du produit.
+ */
+const EMBEDDED_PACK_PHOTOS: Record<string, string> = Object.fromEntries([
+  ...['mangue-sechee', 'ananas-seche', 'baobab', 'bissap'].flatMap((p) => [
+    [`format:${p}:sachet`, '/formats/sachet.webp'],
+    [`format:${p}:pot`, '/formats/pot.webp'],
+  ]),
+  ['preview:baobab:sachet', '/formats/baobab-sachet-preview.webp'],
+  ['preview:baobab:pot', '/formats/baobab-pot-preview.webp'],
+]);
+
 /** Adresse d'une photo publiée par la tour : URL envoyée, ou photo fournie avec la tour. */
 export function photoUrl(photo: Photo | null | undefined, fallback = ''): string {
   if (!photo) return fallback;
   if ('url' in photo) return photo.url;
-  if (photo.asset.includes(':')) return fallback;
+  if (photo.asset.includes(':')) return EMBEDDED_PACK_PHOTOS[photo.asset] ?? fallback;
   return `${TOWER}/produce/${photo.asset}.webp`;
 }
 

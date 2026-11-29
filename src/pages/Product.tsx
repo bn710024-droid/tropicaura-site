@@ -21,7 +21,7 @@ export function ProductPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { isPro, favorites, toggleFavorite, formatsFor, isVisible, cart, setQty, addToCart, incoterm, setIncoterm, catalog } =
+  const { isPro, favorites, toggleFavorite, formatsFor, isVisible, cart, setQty, addToCart, incoterm, setIncoterm, catalog, loaded } =
     useStore();
 
   const product = catalog.byId[id];
@@ -50,6 +50,8 @@ export function ProductPage() {
   const prevSibling = siblings.length > 1 ? siblings[(idx - 1 + siblings.length) % siblings.length] : null;
   const nextSibling = siblings.length > 1 ? siblings[(idx + 1) % siblings.length] : null;
 
+  // Catalogue pas encore reçu de la tour : on attend, sans annoncer « introuvable ».
+  if (!loaded) return <div className="min-h-dvh" aria-busy="true" />;
   if (desktop && product && isVisible(product)) return <ProductDesktop productId={product.id} />;
   if (!product || !isVisible(product)) {
     return (
@@ -75,7 +77,7 @@ export function ProductPage() {
   const step = selectedFormat ? selectedFormat.step ?? 1 : product.step;
   const max = selectedFormat ? selectedFormat.max ?? 999 : product.max ?? (product.unit === 'kg' ? 200 : 60);
   const price = selectedFormat ? selectedFormat.price : product.price;
-  const image = selectedFormat?.preview ?? selectedFormat?.image ?? product.image;
+  const image = selectedFormat?.preview || selectedFormat?.image || product.image;
   const description = selectedFormat?.description || product.description;
   const total = price !== null ? Math.round(price * Math.max(qty, min) * 100) / 100 : null;
 

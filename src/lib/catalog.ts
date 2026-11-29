@@ -5,7 +5,7 @@
 import { photoUrl, type TowerCatalog, type TowerProduct } from './tower';
 import { DEFAULT_RULES, type Product, type ProductFormat, type QuantityRules, type WholesaleOffer } from './types';
 
-function formatsOf(p: TowerProduct, image: string): ProductFormat[] {
+function formatsOf(p: TowerProduct): ProductFormat[] {
   return (p.formats ?? []).map((f) => ({
     id: f.id,
     label: f.label,
@@ -15,7 +15,9 @@ function formatsOf(p: TowerProduct, image: string): ProductFormat[] {
     currency: f.currency,
     noun: f.noun,
     description: f.description,
-    image: photoUrl(f.photo, image),
+    // Photo « emballage seul » et « produit dans l'emballage » de la tour ; absentes : vides
+    // (jamais la photo du produit à la place de celle de l'emballage).
+    image: photoUrl(f.photo, '') || undefined,
     preview: photoUrl(f.preview, '') || undefined,
     min: f.min ?? f.step,
     step: f.step,
@@ -37,7 +39,7 @@ function offersOf(p: TowerProduct): WholesaleOffer[] {
 
 export function productOf(p: TowerProduct): Product {
   const image = photoUrl(p.photo);
-  const formats = formatsOf(p, image);
+  const formats = formatsOf(p);
   const first = formats[0];
   const retail = p.retail ?? null;
   const offers = p.offers ?? [];

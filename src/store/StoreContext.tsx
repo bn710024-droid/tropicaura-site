@@ -113,7 +113,7 @@ function resolveLine(lineId: string, byId: Record<string, Product>): ResolvedLin
       format,
       name: product.name,
       formatLabel: `${format.label}${format.detail ? ` · ${format.detail}` : ''}`,
-      image: format.preview ?? format.image ?? product.image,
+      image: format.preview || format.image || product.image,
       price: format.price,
       currency: format.currency ?? 'EUR',
       unitLabel: format.grams ? `${format.grams}\u00a0g` : format.noun[0],
