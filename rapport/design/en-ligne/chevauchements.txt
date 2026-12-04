@@ -1,0 +1,60 @@
+1366x768 /                   chevauchements  6  débordement 0 px  ex: 'Ananas séché, 2,90 €' / 'Ajouter Ananas séché aux favoris'
+1366x768 /produit/baobab     chevauchements  0  débordement 0 px
+1366x768 /produit/bissap     chevauchements  0  débordement 0 px
+1366x768 /favoris            chevauchements  4  débordement 0 px  ex: 'Poudre de Baobab, 3,90 €' / 'Retirer Poudre de Baobab des favoris'
+1366x768 /panier             chevauchements  0  débordement 0 px
+1366x768 /commandes          chevauchements  0  débordement 0 px
+1366x768 /profil             chevauchements  0  débordement 0 px
+1366x768 /compte             chevauchements  0  débordement 0 px
+1440x900 /                   chevauchements  6  débordement 0 px  ex: 'Ananas séché, 2,90 €' / 'Ajouter Ananas séché aux favoris'
+1440x900 /produit/baobab     chevauchements  0  débordement 0 px
+1440x900 /produit/bissap     chevauchements  0  débordement 0 px
+1440x900 /favoris            chevauchements  4  débordement 0 px  ex: 'Poudre de Baobab, 3,90 €' / 'Retirer Poudre de Baobab des favoris'
+1440x900 /panier             chevauchements  0  débordement 0 px
+1440x900 /commandes          chevauchements  0  débordement 0 px
+1440x900 /profil             chevauchements  0  débordement 0 px
+1440x900 /compte             chevauchements  0  débordement 0 px
+1280x800 /                   chevauchements  6  débordement 0 px  ex: 'Ananas séché, 2,90 €' / 'Ajouter Ananas séché aux favoris'
+1280x800 /produit/baobab     chevauchements  0  débordement 0 px
+1280x800 /produit/bissap     chevauchements  0  débordement 0 px
+1280x800 /favoris            chevauchements  4  débordement 0 px  ex: 'Poudre de Baobab, 3,90 €' / 'Retirer Poudre de Baobab des favoris'
+1280x800 /panier             chevauchements  0  débordement 0 px
+1280x800 /commandes          chevauchements  0  débordement 0 px
+1280x800 /profil             chevauchements  0  débordement 0 px
+1280x800 /compte             chevauchements  0  débordement 0 px
+1024x768 /                   chevauchements  6  débordement 0 px  ex: 'Ananas séché, 2,90 €' / 'Ajouter Ananas séché aux favoris'
+1024x768 /produit/baobab     chevauchements  0  débordement 0 px
+1024x768 /produit/bissap     chevauchements  0  débordement 0 px
+1024x768 /favoris            chevauchements  4  débordement 0 px  ex: 'Poudre de Baobab, 3,90 €' / 'Retirer Poudre de Baobab des favoris'
+1024x768 /panier             chevauchements  0  débordement 0 px
+1024x768 /commandes          chevauchements  0  débordement 0 px
+1024x768 /profil             chevauchements  0  débordement 0 px
+1024x768 /compte             chevauchements  0  débordement 0 px
+1366x768 /                   chevauchements 10  débordement 0 px  ex: 'Banane, 0,52 €' / 'Ajouter Banane aux favoris'
+1366x768 /produit/mangue-pro chevauchements  0  débordement 0 px
+1366x768 /produit/grenade-pro chevauchements  0  débordement 0 px
+1366x768 /produit/baobab-pro chevauchements  0  débordement 0 px
+1366x768 /demande            chevauchements  0  débordement 0 px
+1366x768 /commandes          chevauchements  0  débordement 0 px
+1366x768 /favoris            chevauchements  2  débordement 0 px  ex: 'Mangue, 1,35 €' / 'Retirer Mangue des favoris'
+1440x900 /                   chevauchements 10  débordement 0 px  ex: 'Banane, 0,52 €' / 'Ajouter Banane aux favoris'
+1440x900 /produit/mangue-pro chevauchements  0  débordement 0 px
+1440x900 /produit/grenade-pro chevauchements  0  débordement 0 px
+1440x900 /produit/baobab-pro chevauchements  0  débordement 0 px
+1440x900 /demande            chevauchements  0  débordement 0 px
+1440x900 /commandes          chevauchements  0  débordement 0 px
+1440x900 /favoris            chevauchements  2  débordement 0 px  ex: 'Mangue, 1,35 €' / 'Retirer Mangue des favoris'
+1280x800 /                   chevauchements 10  débordement 0 px  ex: 'Banane, 0,52 €' / 'Ajouter Banane aux favoris'
+1280x800 /produit/mangue-pro chevauchements  0  débordement 0 px
+1280x800 /produit/grenade-pro chevauchements  0  débordement 0 px
+1280x800 /produit/baobab-pro chevauchements  0  débordement 0 px
+1280x800 /demande            chevauchements  0  débordement 0 px
+1280x800 /commandes          chevauchements  0  débordement 0 px
+1280x800 /favoris            chevauchements  2  débordement 0 px  ex: 'Mangue, 1,35 €' / 'Retirer Mangue des favoris'
+1024x768 /                   chevauchements  8  débordement 0 px  ex: 'Banane, 0,52 €' / 'Ajouter Banane aux favoris'
+1024x768 /produit/mangue-pro chevauchements  0  débordement 0 px
+1024x768 /produit/grenade-pro chevauchements  0  débordement 0 px
+1024x768 /produit/baobab-pro chevauchements  0  débordement 0 px
+1024x768 /demande            chevauchements  0  débordement 0 px
+1024x768 /commandes          chevauchements  0  débordement 0 px
+1024x768 /favoris            chevauchements  2  débordement 0 px  ex: 'Mangue, 1,35 €' / 'Retirer Mangue des favoris'

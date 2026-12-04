@@ -1,0 +1,8 @@
+OK  geste court : la page suit les doigts puis revient — pendant '-147.98px', après '', https://tropicaura-site.vercel.app/
+OK  geste long vers la gauche : page suivante (Favoris) — https://tropicaura-site.vercel.app/favoris
+OK  geste vers la droite : page précédente (Accueil) — https://tropicaura-site.vercel.app/
+OK  élastique au bout de la liste (× 0,22), puis retour — tiré '132px' pour 600 px de geste
+OK  défilement vertical normal, sans décalage — scrollY 0 → 490
+OK  fiche : glisser change de produit, pas de page — https://tropicaura-site.vercel.app/produit/banane-pro
+
+6/6 vérifications réussies

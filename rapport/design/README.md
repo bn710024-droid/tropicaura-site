@@ -1,6 +1,16 @@
-# Réajustement du design — 04/12/2026 (branche `design-1`, pas encore en ligne)
+# Réajustement du design — 04/12/2026 (en ligne, `main` = `bfaee29`)
 
-Pour voir le résultat sur ce poste : http://127.0.0.1:4180 (build de production servi en local).
+**Vérifié sur https://tropicaura-site.vercel.app** (`en-ligne/`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Chevauchements | aucun, à part le cœur et le « + » posés sur les cartes, ce qui est voulu |
+| Débordement en 1024 px | aucun |
+| Glisser entre les pages | 6/6 |
+| Animations | 13/13 (une passe à 12/13, image sautée par le navigateur sans écran, puis deux passes à 13/13) |
+| Adresses directes et redirections | 16/16 |
+
+La demande pro a été vérifiée contre la tour locale seulement, car tes règles interdisent les envois de test vers la tour en ligne.
 
 ## Ce qui change
 
