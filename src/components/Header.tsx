@@ -47,12 +47,13 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
 
   return (
     <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.72)] backdrop-blur-xl">
-      <div className={`${CONTAINER} flex h-full items-center gap-6`}>
+      <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
         <NavLink to="/" className="flex shrink-0 items-center gap-3" aria-label="TROPICAURA, accueil">
           <span className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</span>
-          <span className="h-px w-[22px] bg-line-strong" />
+          <span className="hidden h-px w-[22px] bg-line-strong xl:block" />
           {/* Nom de l'espace, jamais « Marché ». */}
-          <span className={`font-label text-[15px] font-bold uppercase tracking-[0.08em] ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
+          {/* Sous 1280 px, le nom de l'espace laisse la place à la recherche (sinon la barre déborde en 1024 px). */}
+          <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] xl:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
         </NavLink>
 
         <form
@@ -62,7 +63,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
             if (found[0]) navigate(`/produit/${found[0].id}`);
             else onSearch?.(q);
           }}
-          className="relative mx-auto w-full max-w-[560px]"
+          className="relative mx-auto w-full min-w-[180px] max-w-[560px]"
         >
           <label className={`flex h-12 items-center gap-2.5 rounded-full border px-4 transition-colors ${focus ? 'border-leaf bg-white/[0.08]' : 'border-line bg-surface'}`}>
             <IoSearch size={19} className="shrink-0 text-fg-faint" />

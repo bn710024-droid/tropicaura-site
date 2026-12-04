@@ -422,7 +422,8 @@ export function ProductDesktop({ productId }: { productId: string }) {
         </div>
 
         {/* Colonnes 8 à 12 : variété · origine, NOM, puis la carte d'achat 32 px dessous. */}
-        <div ref={infoRef} className="relative col-span-5 flex flex-col justify-center pb-8">
+        {/* Jamais sous la barre fixe (retour, cœur, panier) : 72 px réservés en haut, même en 768 px de haut. */}
+        <div ref={infoRef} className="relative col-span-5 flex flex-col justify-center pb-8" style={{ paddingTop: BAR }}>
           <SplitTitle id={product.id} kicker={kicker} name={product.name} ink={theme.ink} contrast={theme.contrast} width={info.w} />
           <div className="mt-8">
             <AnimatePresence mode="wait" initial={false}>

@@ -1,0 +1,245 @@
+{
+ "1366x768 /": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /produit/mangue-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /produit/grenade-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /produit/baobab-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /demande": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /commandes": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1366x768 /favoris": {
+  "chevauchements": [
+   {
+    "a": "Retirer Mangue des favoris",
+    "b": "Voir la fiche Mangue Kent",
+    "aire": 840,
+    "at": [
+     267,
+     235
+    ]
+   }
+  ],
+  "debord": 0
+ },
+ "1440x900 /": {
+  "chevauchements": [
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane aux favoris",
+    "aire": 1600,
+    "at": [
+     244,
+     848
+    ]
+   },
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane",
+    "aire": 1600,
+    "at": [
+     288,
+     848
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange aux favoris",
+    "aire": 1600,
+    "at": [
+     485,
+     848
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange",
+    "aire": 1600,
+    "at": [
+     529,
+     848
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas aux favoris",
+    "aire": 1600,
+    "at": [
+     725,
+     848
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas",
+    "aire": 1600,
+    "at": [
+     769,
+     848
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade aux favoris",
+    "aire": 1600,
+    "at": [
+     966,
+     848
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade",
+    "aire": 1600,
+    "at": [
+     1010,
+     848
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée aux favoris",
+    "aire": 1600,
+    "at": [
+     1207,
+     848
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée",
+    "aire": 1600,
+    "at": [
+     1251,
+     848
+    ]
+   }
+  ],
+  "debord": 0
+ },
+ "1440x900 /produit/mangue-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1440x900 /produit/grenade-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1440x900 /produit/baobab-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1440x900 /demande": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1440x900 /commandes": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1440x900 /favoris": {
+  "chevauchements": [
+   {
+    "a": "Retirer Mangue des favoris",
+    "b": "Voir la fiche Mangue Kent",
+    "aire": 840,
+    "at": [
+     304,
+     235
+    ]
+   }
+  ],
+  "debord": 0
+ },
+ "1280x800 /": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /produit/mangue-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /produit/grenade-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /produit/baobab-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /demande": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /commandes": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1280x800 /favoris": {
+  "chevauchements": [
+   {
+    "a": "Retirer Mangue des favoris",
+    "b": "Voir la fiche Mangue Kent",
+    "aire": 840,
+    "at": [
+     224,
+     235
+    ]
+   }
+  ],
+  "debord": 0
+ },
+ "1024x768 /": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /produit/mangue-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /produit/grenade-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /produit/baobab-pro": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /demande": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /commandes": {
+  "chevauchements": [],
+  "debord": 0
+ },
+ "1024x768 /favoris": {
+  "chevauchements": [
+   {
+    "a": "Retirer Mangue des favoris",
+    "b": "Voir la fiche Mangue Kent",
+    "aire": 840,
+    "at": [
+     220,
+     235
+    ]
+   }
+  ],
+  "debord": 0
+ }
+}
