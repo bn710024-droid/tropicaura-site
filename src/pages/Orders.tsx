@@ -164,11 +164,23 @@ function RequestDetail({ req, tracked }: { req: ProRequest; tracked?: Tracked })
         </div>
         <StatusPill text={label} tone={toneOf(tracked?.status)} />
       </div>
-      <dl className="mt-6 grid grid-cols-3 gap-4">
-        {facts.map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-line bg-bg/60 p-4"><dt className="text-[14px] text-fg-faint">{k}</dt><dd className="mt-1 text-[17px] font-extrabold text-fg">{v}</dd></div>
-        ))}
-      </dl>
+      {req.lines && req.lines.length > 0 ? (
+        // Demande de plusieurs produits : chaque ligne, telle qu'envoyée.
+        <ul className="mt-6 space-y-2">
+          {req.lines.map((l, i) => (
+            <li key={i} className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-bg/60 px-4 py-3">
+              <span className="min-w-0 truncate text-[16px] font-bold text-fg">{l.name} <span className="font-medium text-fg-faint">· {l.mode === 'avion' ? 'Avion' : l.mode === 'bateau' ? 'Bateau' : 'Standard'} · {l.qtyText} · {req.incoterm}</span></span>
+              <span className="shrink-0 tabular-nums text-[16px] font-extrabold text-fg">{l.total === null ? 'Prix à confirmer' : money(l.total, req.currency ?? 'EUR')}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <dl className="mt-6 grid grid-cols-3 gap-4">
+          {facts.map(([k, v]) => (
+            <div key={k} className="rounded-2xl border border-line bg-bg/60 p-4"><dt className="text-[14px] text-fg-faint">{k}</dt><dd className="mt-1 text-[17px] font-extrabold text-fg">{v}</dd></div>
+          ))}
+        </dl>
+      )}
       {req.note && <p className="mt-4 text-[16px] text-fg-dim">« {req.note} »</p>}
       <h3 className="mt-7 text-[16px] font-extrabold text-fg">Échanges avec l'équipe</h3>
       <ol className="mt-3 space-y-4">

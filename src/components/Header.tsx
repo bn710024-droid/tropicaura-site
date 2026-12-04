@@ -29,11 +29,13 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   }, [q, catalog]);
   if (!desktop) return null;
 
-  // Les pros n'ont pas de panier : leurs demandes partent de la fiche et se suivent dans « Mes demandes ».
+  // Pros : « Ma demande » rassemble les offres ajoutées (compteur), envoyées ensemble ; le suivi des
+  // demandes envoyées est dans « Mes demandes envoyées ».
   const nav = isPro
     ? [
         { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-        { to: '/commandes', label: 'Mes demandes', icon: IoDocumentTextOutline, badge: 0 },
+        { to: '/demande', label: 'Ma demande', icon: IoDocumentTextOutline, badge: cartCount },
+        { to: '/commandes', label: 'Mes demandes envoyées', icon: IoReceiptOutline, badge: 0 },
         { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
       ]
     : [
@@ -122,13 +124,11 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
 
         {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
 
-        {!account ? (
+        {/* Sans compte : l'invitation à en créer un. Avec un compte, rien : l'icône panier / demande
+            (avec son compteur) mène déjà au même endroit. */}
+        {!account && (
           <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
             Créer mon compte <span aria-hidden>→</span>
-          </Link>
-        ) : (
-          <Link to={isPro ? '/commandes' : '/panier'} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
-            {isPro ? 'Mes demandes' : 'Mon panier'} <span aria-hidden>→</span>
           </Link>
         )}
       </div>

@@ -1,0 +1,13 @@
+OK  « Ajouter à ma demande » n’envoie rien — []
+OK  barre du haut : « Ma demande » affiche 2 — Ma demande, 2
+OK  page : les 2 lignes ajoutées — 2
+OK  quantité corrigée (avion 500 → 1 000 kg) — {"test-site-pro@avion": 1000, "test-site-pro@bateau": 1}
+OK  ligne retirée puis rétablie avec « Annuler » — 1 → 3
+OK  « Modifier » referme sans rien envoyer — []
+OK  une seule demande reçue par la tour — 1
+OK  demande : 2 lignes chiffrées (avion 1 000 kg à 2 € ; bateau 1 conteneur) — [["avion", 1000, "kg", 2, 2000], ["bateau", 1, "conteneur", 26400, 26400]]
+OK  demande : message joint — Calibres 10 et 12, livraison semaine 6 (TEST)
+OK  après l’envoi : page « Mes demandes envoyées », demande vidée — http://127.0.0.1:5183/commandes
+OK  aucune erreur dans la console
+
+11/11 vérifications réussies

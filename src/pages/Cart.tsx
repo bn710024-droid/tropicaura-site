@@ -1,6 +1,6 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, Trash2 } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Stepper } from '../components/Stepper';
 import { EmptyState } from '../components/EmptyState';
@@ -90,14 +90,7 @@ export function Cart() {
                         />
                       </div>
                     </div>
-                    <motion.button
-                      {...pressTap}
-                      onClick={() => setQty(line.id, 0)}
-                      aria-label={`Retirer ${r.name} du panier`}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-fg-faint hover:text-danger"
-                    >
-                      <Trash2 size={16} />
-                    </motion.button>
+                    {/* Une seule façon de retirer une ligne : « − » au minimum devient une corbeille, avec « Annuler ». */}
                   </motion.div>
                 );
               })}

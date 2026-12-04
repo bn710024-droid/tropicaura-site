@@ -93,7 +93,7 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
           <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
-          <button type="button" onClick={() => navigate(isPro ? '/commandes' : '/panier')} aria-label={isPro ? 'Mes demandes' : 'Mon panier'} title={isPro ? 'Mes demandes' : 'Mon panier'} className={button} style={glass}>
+          <button type="button" onClick={() => navigate(isPro ? '/demande' : '/panier')} aria-label={isPro ? 'Ma demande' : 'Mon panier'} title={isPro ? 'Ma demande' : 'Mon panier'} className={button} style={glass}>
             {isPro ? <IoDocumentTextOutline size={20} /> : <IoBagHandleOutline size={20} />}
             {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{cartCount}</span>}
           </button>

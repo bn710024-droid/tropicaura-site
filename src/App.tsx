@@ -15,6 +15,7 @@ import { Favorites } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { Auth } from './pages/Auth';
 import { Success } from './pages/Success';
+import { RequestPage } from './pages/RequestPage';
 import { pageVariants } from './lib/motion';
 import { installPress } from './lib/press';
 
@@ -48,6 +49,7 @@ function AnimatedRoutes() {
         <Route path="/commander" element={<Page><Checkout /></Page>} />
         <Route path="/commande/:reference" element={<Page><Success /></Page>} />
         <Route path="/commandes" element={<Page><Orders /></Page>} />
+        <Route path="/demande" element={<Page><RequestPage /></Page>} />
         <Route path="/profil" element={<Page><Profile /></Page>} />
         <Route path="/compte" element={<Page><Auth /></Page>} />
         <Route path="*" element={<Navigate to="/" replace />} />

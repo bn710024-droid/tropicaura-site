@@ -219,7 +219,31 @@ export type ProRequest = {
   status: ProRequestStatus;
   statusAt: string;
   note: string;
+  /** Demande de plusieurs produits (page « Ma demande ») ; absente sur les anciennes demandes. */
+  lines?: { productId: string; name: string; mode: Mode | null; qtyText: string; unitPrice: number | null; total: number | null }[];
+  currency?: string;
   demo: true;
+};
+
+/** Mode d'une offre pro : avion, bateau, ou standard (offre sans mode). */
+export type OfferMode = 'avion' | 'bateau' | 'standard';
+
+/** Ligne de la demande pro en cours, prix recalculé selon l'incoterm. */
+export type RequestLine = {
+  lineId: string;
+  product: Product;
+  mode: OfferMode;
+  /** Prix d'une unité commandée (kg, ou conteneur au bateau) ; null = prix sur demande. */
+  unitPrice: number | null;
+  currency: string;
+  unit: 'kg' | 'conteneur';
+  noun: [string, string];
+  min: number;
+  step: number;
+  max: number;
+  containerKg: number | null;
+  shownPrice: number | null;
+  shownUnit: string;
 };
 
 export type MissingProductRequest = {

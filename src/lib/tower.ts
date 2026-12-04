@@ -113,11 +113,11 @@ export type TowerCatalog = {
  * = l'emballage seul, `preview:<produit>:<emballage>` = le produit dans l'emballage). Une clé
  * inconnue ne donne rien : l'interface montre alors une icône de boîte, jamais la photo du produit.
  */
+// Les photos génériques « sachet » et « pot » (format:<produit>:sachet|pot) montrent des oranges
+// séchées : affichées pour le bissap ou le baobab, elles mentaient sur le contenu. Retirées :
+// sans photo propre au produit, l'emballage s'affiche avec une icône (et la ligne de panier avec
+// la photo du produit). Seuls les aperçus du baobab, propres à ce produit, restent.
 const EMBEDDED_PACK_PHOTOS: Record<string, string> = Object.fromEntries([
-  ...['mangue-sechee', 'ananas-seche', 'baobab', 'bissap'].flatMap((p) => [
-    [`format:${p}:sachet`, '/formats/sachet.webp'],
-    [`format:${p}:pot`, '/formats/pot.webp'],
-  ]),
   ['preview:baobab:sachet', '/formats/baobab-sachet-preview.webp'],
   ['preview:baobab:pot', '/formats/baobab-pot-preview.webp'],
 ]);

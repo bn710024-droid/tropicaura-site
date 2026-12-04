@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { checkQuantity as checkQuantityRule, round2 } from '../lib/rules';
+import { checkQuantity as checkQuantityRule, quantityText, resolveOffer, round2 } from '../lib/rules';
 import { browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
 import { buildCartPayload, useCartSync, type CartTime } from '../lib/cartSync';
@@ -14,6 +14,8 @@ import type {
   Order,
   OrderLine,
   ProRequest,
+  OfferMode,
+  RequestLine,
   ProRequestStatus,
   Product,
   ProductFormat,
@@ -227,18 +229,12 @@ type StoreValue = {
   tracking: Record<string, Tracked>;
 
   proRequests: ProRequest[];
-  sendProRequest: (opts: {
-    productId: string;
-    mode: 'avion' | 'bateau' | null;
-    incoterm: Incoterm;
-    qty: number;
-    qtyText: string;
-    note: string;
-    /** Prix d'une unité commandée (kg, ou conteneur au bateau) ; `null` = prix sur demande. */
-    unitPrice: number | null;
-    /** Poids d'un conteneur (bateau), pour l'équivalent en kilos ; `null` s'il n'est pas défini. */
-    containerKg: number | null;
-  }) => ProRequest;
+  /** Pros : ajoute une offre (mode) à la demande en cours — rien n'est envoyé. */
+  addToRequest: (productId: string, mode: OfferMode, qty: number) => void;
+  /** Pros : une ligne de la demande en cours, prix recalculé selon l'incoterm choisi. */
+  resolveRequestLine: (lineId: string) => RequestLine | null;
+  /** Pros : envoie toute la demande en cours (message facultatif). Compte obligatoire. */
+  sendRequest: (note: string) => Promise<{ ok: boolean; reference: string }>;
 
   missingRequests: MissingProductRequest[];
   submitMissingProduct: (opts: { product: string; details: string; name: string; phone: string; email: string }) => {
@@ -556,55 +552,98 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
 
-  const sendProRequest = useCallback(
-    (opts: {
-      productId: string;
-      mode: 'avion' | 'bateau' | null;
-      incoterm: Incoterm;
-      qty: number;
-      qtyText: string;
-      note: string;
-      unitPrice: number | null;
-      containerKg: number | null;
-    }): ProRequest => {
-      const product = catalog.byId[opts.productId];
+  // ── Demande pro en cours : lignes `produit@mode` dans le panier de l'espace Pros.
+  const resolveRequestLine = useCallback(
+    (lineId: string): RequestLine | null => {
+      const at = lineId.lastIndexOf('@');
+      if (at < 0) return null;
+      const productId = lineId.slice(0, at);
+      const mode = lineId.slice(at + 1) as OfferMode;
+      const product = catalog.byId[productId];
+      const offer = product?.wholesale?.find((o) => (o.mode ?? 'standard') === mode);
+      if (!product || !offer) return null;
+      const o = resolveOffer(offer, catalog.rules, incoterm);
+      return {
+        lineId,
+        product,
+        mode,
+        unitPrice: o.noPrice ? null : o.price,
+        currency: product.currency,
+        unit: o.unit === 'unit' ? 'conteneur' : 'kg',
+        noun: o.noun,
+        min: o.min,
+        step: o.step,
+        max: o.max,
+        containerKg: o.containerKg ?? null,
+        shownPrice: o.shownPrice ?? null,
+        shownUnit: o.shownUnit,
+      };
+    },
+    [catalog, incoterm],
+  );
+  const addToRequest = useCallback(
+    (productId: string, mode: OfferMode, qty: number) => {
+      const lineId = `${productId}@${mode}`;
+      setCart((c) => ({ ...c, [lineId]: round2((c[lineId] ?? 0) + qty) }));
+    },
+    [setCart],
+  );
+  const sendRequest = useCallback(
+    async (note: string) => {
       const reference = `PRO-${Date.now().toString(36).toUpperCase()}`;
+      const lines = cartLines.map((l) => ({ l, r: resolveRequestLine(l.id) })).filter((x): x is { l: CartLine; r: RequestLine } => !!x.r);
+      if (!account || lines.length === 0) return { ok: false, reference };
+      const sent = lines.map(({ l, r }) => ({
+        productId: r.product.id,
+        product: r.product.name,
+        mode: r.mode === 'standard' ? null : r.mode,
+        quantity: l.qty,
+        unit: r.unit,
+        quantityKg: r.unit === 'kg' ? l.qty : r.containerKg ? l.qty * r.containerKg : null,
+        unitPrice: r.unitPrice,
+        total: r.unitPrice === null ? null : round2(l.qty * r.unitPrice),
+        qtyText: quantityText({ unit: r.unit === 'kg' ? 'kg' : 'unit', noun: r.noun }, l.qty),
+      }));
+      const priced = sent.filter((x) => x.total !== null);
+      const currency = lines[0].r.currency;
+      // Même envoi que l'application (`type: 'demande_professionnelle'`, version 2) : une demande, plusieurs lignes.
+      const result = await send({
+        version: 2,
+        type: 'demande_professionnelle',
+        reference,
+        createdAt: new Date().toISOString(),
+        incoterm,
+        currency,
+        lines: sent.map((x) => ({ productId: x.productId, product: x.product, mode: x.mode, quantity: x.quantity, unit: x.unit, quantityKg: x.quantityKg, unitPrice: x.unitPrice, total: x.total })),
+        estimatedTotal: round2(priced.reduce((sum, x) => sum + (x.total ?? 0), 0)),
+        unpricedLines: sent.length - priced.length,
+        customer: { accountId: account.id, activity: account.type, company: account.company ?? '', contact: account.name, phone: account.phone ?? '', email: account.email ?? '', whatsapp: account.whatsapp ?? '' },
+        destination: account.country ?? '',
+        note: note.trim().slice(0, 600),
+      });
+      if (result !== 'sent') return { ok: false, reference };
+      const first = sent[0];
       const req: ProRequest = {
         reference,
         createdAt: new Date().toISOString(),
-        productId: opts.productId,
-        productName: product?.name ?? opts.productId,
-        mode: opts.mode,
-        incoterm: opts.incoterm,
-        qty: opts.qty,
-        qtyText: opts.qtyText,
+        productId: first.productId,
+        productName: sent.length > 1 ? `${first.product} + ${sent.length - 1} autre${sent.length > 2 ? 's' : ''}` : first.product,
+        mode: sent.every((x) => x.mode === first.mode) ? first.mode : null,
+        incoterm,
+        qty: first.quantity,
+        qtyText: sent.length > 1 ? `${sent.length} produits` : first.qtyText,
         status: 'interet',
         statusAt: new Date().toISOString(),
-        note: opts.note,
+        note: note.trim(),
+        lines: sent.map((x) => ({ productId: x.productId, name: x.product, mode: x.mode, qtyText: x.qtyText, unitPrice: x.unitPrice, total: x.total })),
+        currency,
         demo: true,
       };
       setProRequests((r) => [req, ...r]);
       setCart({});
-      // Même envoi que l'application (`type: 'demande_professionnelle'`), dans la devise du pays.
-      send({
-        version: 2,
-        type: 'demande_professionnelle',
-        reference,
-        createdAt: req.createdAt,
-        incoterm: opts.incoterm,
-        currency: product?.currency ?? 'EUR',
-        // Même ligne que l'application : prix de l'unité commandée (kg, ou conteneur au bateau),
-        // total chiffré seulement si le prix est connu ; la tour recalcule le total.
-        lines: [{ productId: opts.productId, product: product?.name ?? opts.productId, mode: opts.mode, quantity: opts.qty, unit: opts.mode === 'bateau' ? 'conteneur' : 'kg', quantityKg: opts.mode === 'bateau' ? (opts.containerKg ? opts.qty * opts.containerKg : null) : opts.qty, unitPrice: opts.unitPrice, total: opts.unitPrice === null ? null : round2(opts.qty * opts.unitPrice) }],
-        estimatedTotal: opts.unitPrice === null ? 0 : round2(opts.qty * opts.unitPrice),
-        unpricedLines: opts.unitPrice === null ? 1 : 0,
-        customer: { accountId: account?.id ?? null, activity: account?.type ?? null, company: account?.company ?? '', contact: account?.name ?? '', phone: account?.phone ?? '', email: account?.email ?? '', whatsapp: account?.whatsapp ?? '' },
-        destination: account?.country ?? '',
-        note: opts.note,
-      });
-      return req;
+      return { ok: true, reference };
     },
-    [catalog, account, setCart],
+    [cartLines, resolveRequestLine, account, incoterm, setCart],
   );
 
   const sendProgramme = useCallback(
@@ -700,7 +739,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     orders,
     tracking,
     proRequests,
-    sendProRequest,
+    addToRequest,
+    resolveRequestLine,
+    sendRequest,
     missingRequests,
     submitMissingProduct,
     checkQuantity: checkQuantityRule,

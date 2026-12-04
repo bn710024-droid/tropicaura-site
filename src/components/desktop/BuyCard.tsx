@@ -144,7 +144,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
 
 /** Pro : statut, compte à rebours, GlobalG.A.P, avion / bateau, EXW / FOB, minimum, total, demande, programme. */
 function ProCard({ product }: { product: Product }) {
-  const { catalog, incoterm, setIncoterm, sendProRequest, account } = useStore();
+  const { catalog, incoterm, setIncoterm, addToRequest, account } = useStore();
   const toast = useToast();
   const navigate = useNavigate();
   const offers = product.wholesale ?? [];
@@ -159,11 +159,11 @@ function ProCard({ product }: { product: Product }) {
   const left = pro?.status === 'bientot' ? countdown(pro.campaign.start) : null;
   if (!line) return null;
   const total = line.noPrice ? null : Math.round(line.price * qty * 100) / 100;
+  // Ajout à la demande en cours : rien n'est envoyé. Le pro relit, corrige et envoie depuis « Ma demande ».
   const ask = () => {
-    if (!account) return navigate('/compte');
-    sendProRequest({ productId: product.id, mode: line.mode, incoterm, qty, qtyText: quantityText(line, qty), note: '', unitPrice: line.noPrice ? null : line.price, containerKg: line.containerKg });
+    addToRequest(product.id, line.mode ?? 'standard', qty);
     added.show();
-    toast(`${product.name} : demande envoyée à notre équipe`, { icon: 'check' });
+    toast(`${product.name} ajouté à votre demande`, { icon: 'check', action: { label: 'Voir ma demande', onPress: () => navigate('/demande') } });
   };
   return (
     <>
