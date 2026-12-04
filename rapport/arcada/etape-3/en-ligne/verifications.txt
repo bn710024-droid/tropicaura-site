@@ -1,0 +1,15 @@
+OK  carte : entre en fondu depuis 25 px plus bas, en ~420 ms — départ y 25 opacité 0 ; 87 images en 2 s (résolution ≈ 23 ms) ; en place 338 ms après le premier mouvement
+OK  carte : s’enfonce à 0,97, rebondit, revient à 1 — {"min": 0.97, "t_min": 123, "max": 1.0018, "fin": 1, "bulle_max": 1, "bulle_fin": 0}
+OK  bulle : apparaît au clic puis disparaît — bulles max 1, à la fin 0
+OK  cœur : bouton à 0,84 — {"min": 0.84, "t_min": 115, "max": 1.0444, "fin": 1, "bulle_max": 1, "bulle_fin": 0}
+OK  cœur : icône à 0,72 puis rebond au-delà de 1, retour à 1 — {"min": 0.72, "t_min": 339, "max": 1.1492, "fin": 1, "bulle_max": 1, "bulle_fin": 0}
+OK  « + » : bouton à 0,86, icône à 0,8 puis rebond — {"bouton": {"min": 0.86, "t_min": 115, "max": 1.0029, "fin": 1, "bulle_max": 1, "bulle_fin": 0}, "ic\u00f4ne": {"min": 0.8, "t_min": 369, "max": 1.0931, "fin": 1, "bulle_max": 1, "bulle_fin": 0}}
+OK  bouton ordinaire : 0,97 puis rebond (≈ 1,008) et retour à 1 — {"min": 0.97, "t_min": 102, "max": 1.0079, "fin": 1, "bulle_max": 1, "bulle_fin": 0}
+OK  page : l’ancienne sort (140 ms), la nouvelle entre en fondu depuis 14 px plus bas (320 ms) — y max 14 ; en place 492 ms entre le début de la sortie et la nouvelle page en place (140 + 320 ms + délai de montage)
+OK  fiche : « Ajouter » s’enfonce à 0,94 — {"min": 0.94, "t_min": 148, "max": 1.0131, "fin": 1, "bulle_max": 1, "bulle_fin": 0}
+OK  fiche : « Ajouté » puis retour à « Ajouter au panier » (1,6 s) — 'Ajouté' → 'Ajouter au panier'
+OK  fiche : le total saute à 1,08 puis revient avec rebond (ressort 11/260) — max 1.08, creux 0.977
+OK  aucun envoi vers la tour pendant ces mesures
+OK  aucune erreur dans la console
+
+13/13 vérifications réussies
