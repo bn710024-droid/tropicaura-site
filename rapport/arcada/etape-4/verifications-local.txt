@@ -1,0 +1,18 @@
+OK  ordinateur /produit/baobab : 200, page affichée — url finale /produit/baobab | 'Pulpe de fruit séchée · Sénégal\n\nPoudre de Baobab\n\nP\nO\nU\nD\nR\nE\nD\nE\nB\nA'
+OK  ordinateur /produit/mangue-pro : 200, page affichée — url finale /produit/mangue-pro | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur /panier : 200, page affichée — url finale /panier | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur /favoris : 200, page affichée — url finale /favoris | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur /commandes : 200, page affichée — url finale /commandes | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur /profil : 200, page affichée — url finale /profil | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur /compte : 200, page affichée — url finale /compte | 'TROPICAURA\nPARTICULIERS\nFavoris\nPanier\nCommandes\nProfil\nFR\n€\nCréer mon'
+OK  ordinateur : adresse inconnue → accueil, jamais de 404 — http://127.0.0.1:4180/
+OK  première visite sur une adresse inconnue : écran de choix, pas de 404 — TROPICAURA Bienvenue chez TROPICAURA  Dites-nous qui vous êt
+OK  375 px /produit/baobab → app/produit/baobab — https://tropicaura-app.vercel.app/produit/baobab
+OK  375 px /produit/mangue-pro → app/produit/mangue-pro — https://tropicaura-app.vercel.app/produit/mangue-pro
+OK  375 px /panier → app/ — https://tropicaura-app.vercel.app/
+OK  375 px / → app/ — https://tropicaura-app.vercel.app/
+OK  768 px /produit/bissap?x=1 → app/produit/bissap — https://tropicaura-app.vercel.app/produit/bissap
+OK  1023 px /produit/baobab → app/produit/baobab — https://tropicaura-app.vercel.app/produit/baobab
+OK  1024 px : le site reste affiché — http://127.0.0.1:4180/produit/baobab
+
+16/16 vérifications réussies
