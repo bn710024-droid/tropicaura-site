@@ -11,7 +11,7 @@ import { money, qtyLabel } from '../lib/format';
 import { cartLineVariants, pressTap } from '../lib/motion';
 
 export function Cart() {
-  const { cartLines, resolveLine, setQty, subtotalsByCurrency, singleCurrencyTotal, isPro } = useStore();
+  const { cartLines, resolveLine, setQty, subtotalsByCurrency, singleCurrencyTotal, isPro, account } = useStore();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -110,11 +110,12 @@ export function Cart() {
               <p className="mt-3 text-[15px] text-fg-faint">Avec ou sans transport : vous choisissez à l'étape suivante.</p>
               <motion.button
                 {...pressTap}
-                onClick={() => navigate('/commander')}
+                // Commander demande un compte, comme dans l'application : c'est lui qui permet de suivre la commande.
+                onClick={() => navigate(account ? '/commander' : '/compte')}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-4 text-[16px] font-extrabold text-on-leaf hover:brightness-110"
               >
-                Commander
-                {singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
+                {account ? 'Commander' : 'Créer mon compte pour commander'}
+                {account && singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
               </motion.button>
             </aside>
           </div>

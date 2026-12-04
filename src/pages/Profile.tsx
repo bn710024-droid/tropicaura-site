@@ -17,13 +17,20 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function Profile() {
-  const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests, catalog } = useStore();
+  const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
 
   if (!account) {
     return (
       <PageShell title="Profil">
         <EmptyState icon={<IoPersonOutline size={40} />} title="Vous n'êtes pas connecté" body="Créez votre compte pour suivre vos commandes et retrouver vos favoris." cta="Créer mon compte" onPress={() => navigate('/compte')} />
+        {/* Sans compte : changer d'espace (le choix de la première visite n'est pas définitif). */}
+        <p className="mt-2 text-center text-[15px] text-fg-dim">
+          Vous êtes dans l'espace {isPro ? 'grossistes et importateurs' : 'particuliers'}.{' '}
+          <button type="button" onClick={() => { setVisitor(isPro ? 'b2c' : 'b2b'); navigate('/'); }} className="font-bold text-leaf underline-offset-4 hover:underline">
+            Passer à l'espace {isPro ? 'particuliers' : 'professionnels'}
+          </button>
+        </p>
       </PageShell>
     );
   }

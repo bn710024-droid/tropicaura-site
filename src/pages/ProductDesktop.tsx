@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimation, useMotionValue, useSpring } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { IoBagHandleOutline, IoChevronBack, IoChevronForward, IoClose, IoDocumentTextOutline, IoHeart, IoHeartOutline, IoPlay } from 'react-icons/io5';
+import { IoBagHandleOutline, IoChevronBack, IoChevronForward, IoDocumentTextOutline, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { SplitTitle } from '../components/desktop/SplitTitle';
 import { BoundedImage } from '../components/desktop/BoundedImage';
+import { MediaGallery } from '../components/desktop/MediaGallery';
 import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
@@ -83,7 +84,9 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
   const button = 'relative grid h-11 w-11 place-items-center rounded-full border transition-colors';
   const glass = { borderColor: scrolled ? 'rgba(255,255,255,0.16)' : 'color-mix(in oklch, currentColor 22%, transparent)', background: scrolled ? 'rgba(255,255,255,0.08)' : 'color-mix(in oklch, currentColor 8%, transparent)' };
   return (
-    <header className="fixed inset-x-0 top-0 z-40 transition-colors duration-300 pointer-events-none" style={{ height: BAR, color }}>
+    // Une fois la page défilée, la barre prend un fond de verre sombre : sans lui, ses boutons
+    // passaient par-dessus les titres des panneaux (À propos, Conditions de paiement…).
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-300" style={{ height: BAR, color, backgroundColor: scrolled ? 'rgba(10,12,8,0.86)' : 'transparent', backdropFilter: scrolled ? 'blur(18px)' : 'none' }}>
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-12">
         <div className="pointer-events-auto">
           <button type="button" onClick={back} aria-label="Retour" title="Retour" className={button} style={glass}><IoChevronBack size={21} /></button>
@@ -100,38 +103,6 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
         </div>
       </div>
     </header>
-  );
-}
-
-function Gallery({ media }: { media: NonNullable<Product['pro']>['media'] }) {
-  const [open, setOpen] = useState<number | null>(null);
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-  const m = open === null ? null : media[open];
-  return (
-    <>
-      <div className="grid grid-cols-3 gap-5">
-        {media.map((item, i) => (
-          <button key={i} type="button" onClick={() => setOpen(i)} className="group relative aspect-[4/3] overflow-hidden rounded-[22px] bg-black/30" aria-label={`${item.kind === 'video' ? 'Vidéo' : 'Photo'}${item.caption ? ` : ${item.caption}` : ''}, ouvrir en grand`}>
-            {item.kind === 'video' ? <video src={item.url} muted preload="metadata" className="h-full w-full object-cover" /> : <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
-            {item.kind === 'video' && <span className="absolute inset-0 grid place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-white/85 text-black"><IoPlay size={26} /></span></span>}
-            {item.caption && <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-left text-[15px] font-bold">{item.caption}</span>}
-          </button>
-        ))}
-      </div>
-      <AnimatePresence>
-        {m && (
-          <motion.div className="fixed inset-0 z-[90] grid place-items-center bg-black/90 p-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label={m.caption || 'Média'}>
-            <button type="button" onClick={() => setOpen(null)} aria-label="Fermer" className="absolute right-8 top-8 grid h-12 w-12 place-items-center rounded-full bg-white/15"><IoClose size={22} /></button>
-            {m.kind === 'video' ? <video src={m.url} controls autoPlay className="max-h-full max-w-full rounded-2xl" /> : <img src={m.url} alt={m.caption} className="max-h-full max-w-full rounded-2xl object-contain" />}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
   );
 }
 
@@ -480,7 +451,7 @@ export function ProductDesktop({ productId }: { productId: string }) {
                 )}
               </div>
               {pro && pro.media.length > 0 && (
-                <Panel title="Galerie" className="mt-6"><Gallery media={pro.media} /></Panel>
+                <Panel title="Galerie" className="mt-6"><MediaGallery media={pro.media} /></Panel>
               )}
             </>
           )}

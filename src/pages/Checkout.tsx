@@ -35,8 +35,10 @@ export function Checkout() {
   const empty = cartLines.length === 0;
   useEffect(() => {
     if (empty && !placed.current) navigate('/panier', { replace: true });
-  }, [empty, navigate]);
-  if (empty) return null;
+    // Sans compte, pas de commande : le suivi passe par le compte (adresse tapée directement).
+    else if (!account && !placed.current) navigate('/compte', { replace: true });
+  }, [empty, account, navigate]);
+  if (empty || !account) return null;
 
   const isSenegal = country === 'SN';
   // Forfait calculé par la tour pour le pays du visiteur ; vers un autre pays : tarif à confirmer.

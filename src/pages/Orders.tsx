@@ -203,7 +203,7 @@ export function Orders() {
   const { isPro, orders, proRequests, tracking } = useStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const title = isPro ? 'Mes demandes' : 'Mes commandes';
+  const title = isPro ? 'Mes demandes envoyées' : 'Mes commandes';
   const count = isPro ? proRequests.length : orders.length;
 
   if (count === 0) {

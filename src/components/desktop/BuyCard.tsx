@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { IoAdd, IoCheckmark, IoCubeOutline, IoRemove } from 'react-icons/io5';
+import { IoAdd, IoCheckmark, IoRemove } from 'react-icons/io5';
 import { useStore } from '../../store/StoreContext';
 import { useToast } from '../../store/ToastContext';
 import { money, qtyLabel } from '../../lib/format';
@@ -41,13 +41,15 @@ export function countdown(start: string | null | undefined, now = Date.now()) {
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR')} kg` : `${g} g`);
 
-/** Photo « emballage seul » de la tour ; sans photo, une icône de boîte (jamais la photo du produit). */
-function PackThumb({ format, size }: { format: ProductFormat; size: number }) {
-  return format.image ? (
-    <img src={format.image} alt="" className="object-contain" style={{ width: size, height: size }} />
-  ) : (
-    <span className="grid place-items-center text-white/70" style={{ width: size, height: size }}>
-      <IoCubeOutline size={Math.round(size * 0.62)} />
+/**
+ * Photo « emballage seul » envoyée par la tour. Sans photo, rien : ni icône générique, ni photo
+ * du produit à la place (la pastille garde son nom et son prix).
+ */
+function PackThumb({ format }: { format: ProductFormat }) {
+  if (!format.image) return null;
+  return (
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10">
+      <img src={format.image} alt="" className="object-contain" style={{ width: 36, height: 36 }} />
     </span>
   );
 }
@@ -115,7 +117,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
                   onClick={() => onFormat(f.id)}
                   className={`flex shrink-0 items-center gap-2.5 rounded-2xl border py-2 pl-2 pr-3.5 text-left transition ${on ? 'border-white/80 bg-white/[0.16]' : 'border-white/15 bg-black/20 hover:border-white/40'}`}
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10"><PackThumb format={f} size={36} /></span>
+                  <PackThumb format={f} />
                   <span>
                     <span className="block whitespace-nowrap text-[14.5px] font-bold">{f.label}</span>
                     <span className="block whitespace-nowrap text-[15px] tabular-nums text-white/75">{f.price === null ? '—' : money(f.price, f.currency ?? currency)}</span>

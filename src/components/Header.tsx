@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { IoBagHandleOutline, IoDocumentTextOutline, IoHeartOutline, IoPersonOutline, IoReceiptOutline, IoSearch } from 'react-icons/io5';
+import { IoSwapHorizontal, IoBagHandleOutline, IoDocumentTextOutline, IoHeartOutline, IoPersonOutline, IoReceiptOutline, IoSearch } from 'react-icons/io5';
 import { useStore } from '../store/StoreContext';
 import { useDesktop } from '../lib/useDesktop';
 import { normalize } from '../lib/rules';
@@ -19,7 +19,7 @@ const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
  */
 export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const desktop = useDesktop();
-  const { cartCount, isPro, account, catalog } = useStore();
+  const { cartCount, isPro, account, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
@@ -48,13 +48,30 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   return (
     <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.72)] backdrop-blur-xl">
       <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
-        <NavLink to="/" className="flex shrink-0 items-center gap-3" aria-label="TROPICAURA, accueil">
-          <span className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</span>
+        <div className="flex shrink-0 items-center gap-3">
+          <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</NavLink>
           <span className="hidden h-px w-[22px] bg-line-strong xl:block" />
-          {/* Nom de l'espace, jamais « Marché ». */}
-          {/* Sous 1280 px, le nom de l'espace laisse la place à la recherche (sinon la barre déborde en 1024 px). */}
-          <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] xl:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
-        </NavLink>
+          {/* Nom de l'espace (jamais « Marché »), masqué sous 1280 px pour laisser la place à la recherche.
+              Sans compte, c'est aussi le bouton pour changer d'espace ; avec un compte, son type décide. */}
+          {account ? (
+            <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] xl:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setVisitor(isPro ? 'b2c' : 'b2b');
+                navigate('/');
+              }}
+              title={isPro ? "Passer à l'espace particuliers" : "Passer à l'espace grossistes et importateurs"}
+              aria-label={`${isPro ? 'Grossistes et importateurs' : 'Particuliers'} — passer à l'espace ${isPro ? 'particuliers' : 'grossistes et importateurs'}`}
+              className={`hidden items-center gap-1.5 rounded-full px-2 py-1 font-label text-[15px] font-bold uppercase tracking-[0.08em] transition hover:bg-white/[0.06] xl:inline-flex ${isPro ? 'text-star' : 'text-leaf'}`}
+            >
+              {isPro ? 'Grossistes et importateurs' : 'Particuliers'}
+              <IoSwapHorizontal size={15} className="opacity-70" />
+            </button>
+          )}
+        </div>
+
 
         <form
           role="search"
@@ -76,7 +93,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
               onFocus={() => setFocus(true)}
               onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               type="search"
-              placeholder="Rechercher un produit"
+              placeholder="Rechercher"
               aria-label="Rechercher un fruit ou un légume"
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
             />

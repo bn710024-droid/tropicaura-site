@@ -44,17 +44,19 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
 const input = (bad?: string) => `h-12 w-full rounded-xl border bg-bg px-4 text-[16px] text-fg placeholder:text-fg-faint focus:outline-none ${bad ? 'border-danger' : 'border-line focus:border-leaf'}`;
 
 export function Auth() {
-  const { createAccount, catalog } = useStore();
+  const { createAccount, catalog, isPro, country: shownCountry } = useStore();
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>(1);
-  const [kind, setKind] = useState<'particulier' | 'pro'>('particulier');
+  // Par défaut : l'espace où l'on est (un pro qui envoie sa demande ne bascule pas chez les particuliers).
+  const [kind, setKind] = useState<'particulier' | 'pro'>(isPro ? 'pro' : 'particulier');
   const [activity, setActivity] = useState<Exclude<AccountType, 'particulier'>>('grossiste');
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('');
+  // Par défaut : le pays déjà choisi en haut à droite (celui des prix affichés).
+  const [country, setCountry] = useState(shownCountry ?? '');
   const [login, setLogin] = useState<'tel' | 'email'>('tel');
   const [errors, setErrors] = useState<Errors>({});
   const pro = kind === 'pro';
@@ -82,10 +84,11 @@ export function Auth() {
       country,
       login,
     });
-    // Retour là où l'inscription a été demandée (une fiche produit, par exemple), sinon l'étal.
+    // Retour là où l'inscription a été demandée (une fiche, « Ma demande »…), sinon l'étal. Compte
+    // de l'autre espace : la page d'avant n'existe pas dans ce catalogue, on ouvre son étal.
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate('/');
+    if (idx > 0 && pro === isPro) navigate(-1);
+    else navigate('/', { replace: true });
   };
 
   const next = () => {
