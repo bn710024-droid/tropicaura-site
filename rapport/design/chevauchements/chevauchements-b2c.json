@@ -1,61 +1,6 @@
 {
  "1366x768 /": {
-  "chevauchements": [
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché aux favoris",
-    "aire": 1600,
-    "at": [
-     207,
-     584
-    ]
-   },
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché",
-    "aire": 1600,
-    "at": [
-     251,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     448,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     492,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     688,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     732,
-     584
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1366x768 /produit/baobab": {
@@ -67,44 +12,7 @@
   "debord": 0
  },
  "1366x768 /favoris": {
-  "chevauchements": [
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     207,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     251,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     448,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     492,
-     467
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1366x768 /panier": {
@@ -124,62 +32,7 @@
   "debord": 0
  },
  "1440x900 /": {
-  "chevauchements": [
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché aux favoris",
-    "aire": 1600,
-    "at": [
-     244,
-     584
-    ]
-   },
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché",
-    "aire": 1600,
-    "at": [
-     288,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     485,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     529,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     725,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     769,
-     584
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1440x900 /produit/baobab": {
@@ -211,62 +64,7 @@
   "debord": 0
  },
  "1280x800 /": {
-  "chevauchements": [
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché aux favoris",
-    "aire": 1600,
-    "at": [
-     164,
-     584
-    ]
-   },
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché",
-    "aire": 1600,
-    "at": [
-     208,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     405,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     449,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     645,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     689,
-     584
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1280x800 /produit/baobab": {
@@ -298,62 +96,7 @@
   "debord": 0
  },
  "1024x768 /": {
-  "chevauchements": [
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché aux favoris",
-    "aire": 1600,
-    "at": [
-     160,
-     584
-    ]
-   },
-   {
-    "a": "Ananas séché, 2,90 €",
-    "b": "Ajouter Ananas séché",
-    "aire": 1600,
-    "at": [
-     204,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     397,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     441,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     634,
-     584
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     678,
-     584
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1024x768 /produit/baobab": {
@@ -365,44 +108,7 @@
   "debord": 0
  },
  "1024x768 /favoris": {
-  "chevauchements": [
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Retirer Poudre de Baobab des favoris",
-    "aire": 1600,
-    "at": [
-     160,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Baobab, 3,90 €",
-    "b": "Ajouter Poudre de Baobab",
-    "aire": 1600,
-    "at": [
-     204,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Retirer Poudre de Bissap des favoris",
-    "aire": 1600,
-    "at": [
-     397,
-     467
-    ]
-   },
-   {
-    "a": "Poudre de Bissap, 3,50 €",
-    "b": "Ajouter Poudre de Bissap",
-    "aire": 1600,
-    "at": [
-     441,
-     467
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1024x768 /panier": {

@@ -62,3 +62,33 @@ La demande pro a été vérifiée contre la tour locale seulement, car tes règl
 - **L'image ajoutée depuis la tour.** La seule photo envoyée depuis la tour est celle du bissap (1er décembre). Elle s'affiche correctement. Si tu parlais d'une autre image, il me faut une capture.
 - **L'app mobile.** Mêmes photos d'oranges, mêmes répétitions : rien n'est modifié dans l'app sans ton accord.
 - **Lenteur de la tour.** Elle met parfois plus de 5 s à répondre (démarrage à froid). L'écran affiche « Chargement du catalogue… ». Une copie du dernier catalogue gardée dans le navigateur le rendrait instantané : c'est à décider, car pendant une seconde le client verrait les prix de sa visite précédente.
+
+## Lot 2 — galerie, cohérence (04/12/2026, commit `83fd248`, pas encore en ligne)
+
+**Galerie des fiches pros (l'image « superposée »)**
+- **Cause.** La visionneuse était rendue à l'intérieur d'un bloc animé de la fiche. Elle se calait sur ce bloc au lieu de l'écran, et se posait en rectangle noir par-dessus la page (`galerie/galerie-avant-*`).
+- **Maintenant** (`galerie/galerie-apres-*`) :
+  - plein écran, rien autour (fond presque noir et flou) ;
+  - le média seul au centre, qui flotte doucement et grandit depuis sa vignette ;
+  - une vidéo de téléphone reste verticale, sans bandes noires ;
+  - ← → ou glisser pour passer d'un média à l'autre, Échap pour fermer ;
+  - la page derrière ne défile plus.
+- **Vignettes** : la photo ou l'aperçu de la vidéo, qui apparaît en fondu. Un média dont le lien est cassé est retiré : plus de case vide.
+- **Barre de la fiche.** Une fois la page défilée, elle reprend un fond opaque : ses boutons passaient sur les titres « À propos » et « Conditions de paiement ».
+
+**Emballages** : plus d'icône de boîte générique. Sans photo, la pastille montre seulement le nom et le prix.
+
+**Cohérence des parcours** (`../../verif/logique.py` : 7/7)
+- **Changer d'espace sans compte.** Après la première visite, c'était impossible. C'est maintenant possible depuis le nom de l'espace dans la barre du haut, ou depuis Profil.
+- **Inscription.** Le type de compte et le pays reprennent l'espace et le pays affichés. Un pro qui envoie sa demande ne bascule plus chez les particuliers par erreur.
+- **Commander demande un compte**, comme dans l'app : sans compte, la commande ne pouvait jamais être suivie.
+- **Titres.** « Mes demandes envoyées » est le même dans la barre et sur la page.
+
+**Contrôles**
+| Contrôle | Résultat |
+|---|---|
+| Chevauchements sur **toute la hauteur** des pages | aucun, sur les 60 combinaisons page × taille d'écran |
+| Animations | 13/13 |
+| Glisser entre les pages | 6/6 (une passe à 4/6 sur la machine surchargée, puis 6/6) |
+| Scène des fiches | identique |
+| Demande pro (tour locale) | 11/11 |
