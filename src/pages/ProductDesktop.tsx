@@ -64,39 +64,44 @@ function Leaves() {
   );
 }
 
-/** Barre de fiche : transparente en haut de page, en verre sombre une fois la page défilée. */
+/**
+ * Boutons de la fiche (retour, favori, panier / demande) : sans bande, posés sur la scène, et
+ * seulement en haut de la page. Dès qu'on descend, ils s'effacent (fondu 200 ms) et ne
+ * captent plus le clic : rien ne passe par-dessus les panneaux.
+ */
 function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () => void }) {
   const navigate = useNavigate();
   const { cartCount, isPro } = useStore();
-  const [scrolled, setScrolled] = useState(false);
+  const [top, setTop] = useState(true);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
+    const on = () => setTop(window.scrollY <= 24);
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
-  const color = scrolled ? '#ffffff' : ink;
   const back = () => {
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (idx > 0) navigate(-1);
     else navigate('/');
   };
   const button = 'relative grid h-11 w-11 place-items-center rounded-full border transition-colors';
-  const glass = { borderColor: scrolled ? 'rgba(255,255,255,0.16)' : 'color-mix(in oklch, currentColor 22%, transparent)', background: scrolled ? 'rgba(255,255,255,0.08)' : 'color-mix(in oklch, currentColor 8%, transparent)' };
+  const glass = { borderColor: 'color-mix(in oklch, currentColor 22%, transparent)', background: 'color-mix(in oklch, currentColor 8%, transparent)' };
   return (
-    // Une fois la page défilée, la barre prend un fond de verre sombre : sans lui, ses boutons
-    // passaient par-dessus les titres des panneaux (À propos, Conditions de paiement…).
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-300" style={{ height: BAR, color, backgroundColor: scrolled ? 'rgba(10,12,8,0.86)' : 'transparent', backdropFilter: scrolled ? 'blur(18px)' : 'none' }}>
+    <header
+      aria-hidden={!top}
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 transition-opacity duration-200"
+      style={{ height: BAR, color: ink, opacity: top ? 1 : 0 }}
+    >
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-12">
-        <div className="pointer-events-auto">
-          <button type="button" onClick={back} aria-label="Retour" title="Retour" className={button} style={glass}><IoChevronBack size={21} /></button>
+        <div className={top ? 'pointer-events-auto' : ''}>
+          <button type="button" tabIndex={top ? 0 : -1} onClick={back} aria-label="Retour" title="Retour" className={button} style={glass}><IoChevronBack size={21} /></button>
         </div>
         <div />
-        <div className="flex justify-end gap-2.5 pointer-events-auto">
-          <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
+        <div className={`flex justify-end gap-2.5 ${top ? 'pointer-events-auto' : ''}`}>
+          <button type="button" tabIndex={top ? 0 : -1} data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
-          <button type="button" onClick={() => navigate(isPro ? '/demande' : '/panier')} aria-label={isPro ? 'Ma demande' : 'Mon panier'} title={isPro ? 'Ma demande' : 'Mon panier'} className={button} style={glass}>
+          <button type="button" tabIndex={top ? 0 : -1} onClick={() => navigate(isPro ? '/demande' : '/panier')} aria-label={isPro ? 'Ma demande' : 'Mon panier'} title={isPro ? 'Ma demande' : 'Mon panier'} className={button} style={glass}>
             {isPro ? <IoDocumentTextOutline size={20} /> : <IoBagHandleOutline size={20} />}
             {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{cartCount}</span>}
           </button>
