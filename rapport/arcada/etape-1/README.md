@@ -61,6 +61,11 @@ données réelles de la tour en production. Les mesures brutes sont dans `mesure
 4. **Prix tronqué dans la carte produit de l'accueil.** « 2 500 F C… » au Sénégal (`b2c-accueil-defaut.png`). Le défaut existait déjà avant, dans la carte. Je ne l'ai pas corrigé : ce n'est pas dans l'étape 1.
 5. **Le mode (avion / bateau) n'existe pas dans un programme.** Le cahier le demande à l'étape 2, mais la tour ne le range pas (`programmeOf` met `mode: null`). Il faudra modifier la tour, à te proposer d'abord.
 
-## Pour mettre en ligne
+## En ligne
 
-Fusionner `arcada-etape-1` dans `main`, puis pousser : Vercel déploie tout seul. J'attends ton OK.
+- **Mise en ligne** le 04/12/2026 avec l'OK de Baba : `main` = `3e44d6c`, puis `cbd5184`.
+- **Série complète rejouée sur https://tropicaura-site.vercel.app** : voir `en-ligne/` et `en-ligne/mesures.txt`. Mêmes mesures qu'en local, aucune erreur dans la console, aucun envoi vers la tour.
+- **Trouvé en ligne et corrigé (`cbd5184`).**
+  - Ce qu'on voyait : juste après un changement de pays, l'accueil annonçait « 0 produit · Ce rayon est vide » le temps que la tour réponde.
+  - Ce qu'on voit maintenant : « Chargement du catalogue… ».
+  - Testé en ligne en retenant la requête de la tour : on lit « Chargement du catalogue… » pendant l'attente, puis les 3 produits.
