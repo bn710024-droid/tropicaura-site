@@ -69,21 +69,39 @@
  "1366x768 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Poudre de Baobab des favoris",
-    "b": "Voir la fiche Poudre de Baobab Pulpe de ",
-    "aire": 840,
+    "a": "Poudre de Baobab, 3,90 €",
+    "b": "Retirer Poudre de Baobab des favoris",
+    "aire": 1600,
     "at": [
-     267,
-     235
+     207,
+     467
     ]
    },
    {
-    "a": "Retirer Poudre de Bissap des favoris",
-    "b": "Voir la fiche Poudre de Bissap Fleurs d’",
-    "aire": 840,
+    "a": "Poudre de Baobab, 3,90 €",
+    "b": "Ajouter Poudre de Baobab",
+    "aire": 1600,
     "at": [
-     508,
-     235
+     251,
+     467
+    ]
+   },
+   {
+    "a": "Poudre de Bissap, 3,50 €",
+    "b": "Retirer Poudre de Bissap des favoris",
+    "aire": 1600,
+    "at": [
+     448,
+     467
+    ]
+   },
+   {
+    "a": "Poudre de Bissap, 3,50 €",
+    "b": "Ajouter Poudre de Bissap",
+    "aire": 1600,
+    "at": [
+     492,
+     467
     ]
    }
   ],
@@ -173,26 +191,7 @@
   "debord": 0
  },
  "1440x900 /favoris": {
-  "chevauchements": [
-   {
-    "a": "Retirer Poudre de Baobab des favoris",
-    "b": "Voir la fiche Poudre de Baobab Pulpe de ",
-    "aire": 840,
-    "at": [
-     304,
-     235
-    ]
-   },
-   {
-    "a": "Retirer Poudre de Bissap des favoris",
-    "b": "Voir la fiche Poudre de Bissap Fleurs d’",
-    "aire": 840,
-    "at": [
-     545,
-     235
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1440x900 /panier": {
@@ -279,26 +278,7 @@
   "debord": 0
  },
  "1280x800 /favoris": {
-  "chevauchements": [
-   {
-    "a": "Retirer Poudre de Baobab des favoris",
-    "b": "Voir la fiche Poudre de Baobab Pulpe de ",
-    "aire": 840,
-    "at": [
-     224,
-     235
-    ]
-   },
-   {
-    "a": "Retirer Poudre de Bissap des favoris",
-    "b": "Voir la fiche Poudre de Bissap Fleurs d’",
-    "aire": 840,
-    "at": [
-     465,
-     235
-    ]
-   }
-  ],
+  "chevauchements": [],
   "debord": 0
  },
  "1280x800 /panier": {
@@ -387,21 +367,39 @@
  "1024x768 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Poudre de Baobab des favoris",
-    "b": "Voir la fiche Poudre de Baobab Pulpe de ",
-    "aire": 840,
+    "a": "Poudre de Baobab, 3,90 €",
+    "b": "Retirer Poudre de Baobab des favoris",
+    "aire": 1600,
     "at": [
-     220,
-     235
+     160,
+     467
     ]
    },
    {
-    "a": "Retirer Poudre de Bissap des favoris",
-    "b": "Voir la fiche Poudre de Bissap Fleurs d’",
-    "aire": 840,
+    "a": "Poudre de Baobab, 3,90 €",
+    "b": "Ajouter Poudre de Baobab",
+    "aire": 1600,
     "at": [
-     457,
-     235
+     204,
+     467
+    ]
+   },
+   {
+    "a": "Poudre de Bissap, 3,50 €",
+    "b": "Retirer Poudre de Bissap des favoris",
+    "aire": 1600,
+    "at": [
+     397,
+     467
+    ]
+   },
+   {
+    "a": "Poudre de Bissap, 3,50 €",
+    "b": "Ajouter Poudre de Bissap",
+    "aire": 1600,
+    "at": [
+     441,
+     467
     ]
    }
   ],

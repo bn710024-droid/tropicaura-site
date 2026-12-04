@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IoClose, IoHeartOutline, IoPlay, IoSparklesOutline } from 'react-icons/io5';
 import { PageShell } from '../components/PageShell';
-import { ProductCard } from '../components/ProductCard';
+import { ShelfCard } from '../components/desktop/ShelfCard';
 import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
@@ -153,11 +153,12 @@ export function Favorites() {
           ) : list.length === 0 ? (
             <EmptyState icon={<IoHeartOutline size={40} />} title="Aucun favori pour l'instant" body="Touchez le cœur d'un produit pour le retrouver ici." cta="Parcourir l'étal" onPress={() => navigate('/')} />
           ) : (
-            <div className="grid grid-cols-4 gap-5 xl:grid-cols-5">
+            // Même carte que l'accueil (une seule carte produit sur tout le site).
+            <div className="grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">
               {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
               <AnimatePresence>
                 {list.map((p, i) => (
-                  <ProductCard key={p.id} product={p} index={i} fav onToggleFav={toggleFavorite} onAdd={onAdd} />
+                  <ShelfCard key={p.id} p={p} index={i} fav isPro={isPro} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => onAdd(p.id)} />
                 ))}
               </AnimatePresence>
             </div>

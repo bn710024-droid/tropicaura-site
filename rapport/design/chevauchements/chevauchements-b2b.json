@@ -1,6 +1,97 @@
 {
  "1366x768 /": {
-  "chevauchements": [],
+  "chevauchements": [
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane aux favoris",
+    "aire": 1600,
+    "at": [
+     207,
+     584
+    ]
+   },
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane",
+    "aire": 1600,
+    "at": [
+     251,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange aux favoris",
+    "aire": 1600,
+    "at": [
+     448,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange",
+    "aire": 1600,
+    "at": [
+     492,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas aux favoris",
+    "aire": 1600,
+    "at": [
+     688,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas",
+    "aire": 1600,
+    "at": [
+     732,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade aux favoris",
+    "aire": 1600,
+    "at": [
+     929,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade",
+    "aire": 1600,
+    "at": [
+     973,
+     584
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée aux favoris",
+    "aire": 1600,
+    "at": [
+     1170,
+     584
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée",
+    "aire": 1600,
+    "at": [
+     1214,
+     584
+    ]
+   }
+  ],
   "debord": 0
  },
  "1366x768 /produit/mangue-pro": {
@@ -26,12 +117,21 @@
  "1366x768 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Mangue des favoris",
-    "b": "Voir la fiche Mangue Kent",
-    "aire": 840,
+    "a": "Mangue, 1,35 €",
+    "b": "Retirer Mangue des favoris",
+    "aire": 1600,
     "at": [
-     267,
-     235
+     207,
+     467
+    ]
+   },
+   {
+    "a": "Mangue, 1,35 €",
+    "b": "Ajouter Mangue",
+    "aire": 1600,
+    "at": [
+     251,
+     467
     ]
    }
   ],
@@ -45,7 +145,7 @@
     "aire": 1600,
     "at": [
      244,
-     848
+     584
     ]
    },
    {
@@ -54,7 +154,7 @@
     "aire": 1600,
     "at": [
      288,
-     848
+     584
     ]
    },
    {
@@ -63,7 +163,7 @@
     "aire": 1600,
     "at": [
      485,
-     848
+     584
     ]
    },
    {
@@ -72,7 +172,7 @@
     "aire": 1600,
     "at": [
      529,
-     848
+     584
     ]
    },
    {
@@ -81,7 +181,7 @@
     "aire": 1600,
     "at": [
      725,
-     848
+     584
     ]
    },
    {
@@ -90,7 +190,7 @@
     "aire": 1600,
     "at": [
      769,
-     848
+     584
     ]
    },
    {
@@ -99,7 +199,7 @@
     "aire": 1600,
     "at": [
      966,
-     848
+     584
     ]
    },
    {
@@ -108,7 +208,7 @@
     "aire": 1600,
     "at": [
      1010,
-     848
+     584
     ]
    },
    {
@@ -117,7 +217,7 @@
     "aire": 1600,
     "at": [
      1207,
-     848
+     584
     ]
    },
    {
@@ -126,7 +226,7 @@
     "aire": 1600,
     "at": [
      1251,
-     848
+     584
     ]
    }
   ],
@@ -155,19 +255,119 @@
  "1440x900 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Mangue des favoris",
-    "b": "Voir la fiche Mangue Kent",
-    "aire": 840,
+    "a": "Mangue, 1,35 €",
+    "b": "Retirer Mangue des favoris",
+    "aire": 1600,
     "at": [
-     304,
-     235
+     244,
+     467
+    ]
+   },
+   {
+    "a": "Mangue, 1,35 €",
+    "b": "Ajouter Mangue",
+    "aire": 1600,
+    "at": [
+     288,
+     467
     ]
    }
   ],
   "debord": 0
  },
  "1280x800 /": {
-  "chevauchements": [],
+  "chevauchements": [
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane aux favoris",
+    "aire": 1600,
+    "at": [
+     164,
+     584
+    ]
+   },
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane",
+    "aire": 1600,
+    "at": [
+     208,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange aux favoris",
+    "aire": 1600,
+    "at": [
+     405,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange",
+    "aire": 1600,
+    "at": [
+     449,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas aux favoris",
+    "aire": 1600,
+    "at": [
+     645,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas",
+    "aire": 1600,
+    "at": [
+     689,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade aux favoris",
+    "aire": 1600,
+    "at": [
+     886,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade",
+    "aire": 1600,
+    "at": [
+     930,
+     584
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée aux favoris",
+    "aire": 1600,
+    "at": [
+     1127,
+     584
+    ]
+   },
+   {
+    "a": "Mangue séchée, 6,40 €",
+    "b": "Ajouter Mangue séchée",
+    "aire": 1600,
+    "at": [
+     1171,
+     584
+    ]
+   }
+  ],
   "debord": 0
  },
  "1280x800 /produit/mangue-pro": {
@@ -193,19 +393,101 @@
  "1280x800 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Mangue des favoris",
-    "b": "Voir la fiche Mangue Kent",
-    "aire": 840,
+    "a": "Mangue, 1,35 €",
+    "b": "Retirer Mangue des favoris",
+    "aire": 1600,
     "at": [
-     224,
-     235
+     164,
+     467
+    ]
+   },
+   {
+    "a": "Mangue, 1,35 €",
+    "b": "Ajouter Mangue",
+    "aire": 1600,
+    "at": [
+     208,
+     467
     ]
    }
   ],
   "debord": 0
  },
  "1024x768 /": {
-  "chevauchements": [],
+  "chevauchements": [
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane aux favoris",
+    "aire": 1600,
+    "at": [
+     160,
+     584
+    ]
+   },
+   {
+    "a": "Banane, 0,52 €",
+    "b": "Ajouter Banane",
+    "aire": 1600,
+    "at": [
+     204,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange aux favoris",
+    "aire": 1600,
+    "at": [
+     397,
+     584
+    ]
+   },
+   {
+    "a": "Orange, 0,48 €",
+    "b": "Ajouter Orange",
+    "aire": 1600,
+    "at": [
+     441,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas aux favoris",
+    "aire": 1600,
+    "at": [
+     634,
+     584
+    ]
+   },
+   {
+    "a": "Ananas, 0,70 €",
+    "b": "Ajouter Ananas",
+    "aire": 1600,
+    "at": [
+     678,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade aux favoris",
+    "aire": 1600,
+    "at": [
+     871,
+     584
+    ]
+   },
+   {
+    "a": "Grenade, 1,10 €",
+    "b": "Ajouter Grenade",
+    "aire": 1600,
+    "at": [
+     915,
+     584
+    ]
+   }
+  ],
   "debord": 0
  },
  "1024x768 /produit/mangue-pro": {
@@ -231,12 +513,21 @@
  "1024x768 /favoris": {
   "chevauchements": [
    {
-    "a": "Retirer Mangue des favoris",
-    "b": "Voir la fiche Mangue Kent",
-    "aire": 840,
+    "a": "Mangue, 1,35 €",
+    "b": "Retirer Mangue des favoris",
+    "aire": 1600,
     "at": [
-     220,
-     235
+     160,
+     467
+    ]
+   },
+   {
+    "a": "Mangue, 1,35 €",
+    "b": "Ajouter Mangue",
+    "aire": 1600,
+    "at": [
+     204,
+     467
     ]
    }
   ],

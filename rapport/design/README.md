@@ -1,0 +1,54 @@
+# Réajustement du design — 04/12/2026 (branche `design-1`, pas encore en ligne)
+
+Pour voir le résultat sur ce poste : http://127.0.0.1:4180 (build de production servi en local).
+
+## Ce qui change
+
+**Demande pro en plusieurs étapes, comme l'app**
+- « Ajouter à ma demande » **n'envoie plus rien**. Le produit s'ajoute à « Ma demande », et le compteur de la barre du haut monte (1, 2, 3…).
+- Page **« Ma demande »** :
+  - chaque produit avec son mode (avion, bateau), son prix et son total ;
+  - quantités modifiables, en respectant le minimum et le palier ;
+  - ligne retirée avec « Annuler » ;
+  - choix EXW ou FOB, montant indicatif, message facultatif.
+- **Envoyer** ouvre une confirmation : la liste exacte de ce qui part, puis « Modifier » ou « Confirmer l'envoi ». La tour reçoit **une seule demande** de plusieurs lignes, avec le message.
+- On peut remplir la demande sans compte ; le compte est demandé seulement pour envoyer.
+- Vérifié contre la tour **locale** : 11/11 (`demande-verifications.txt`).
+
+**Photos fausses retirées**
+- Les photos d'emballage génériques montraient des **oranges séchées**. Le site les affichait pour le bissap, le baobab et l'ananas, dans le panier et dans le choix de l'emballage.
+- Sans photo propre au produit, l'emballage s'affiche maintenant avec une icône, et la ligne de panier avec la photo du produit.
+
+**Chevauchements**
+- Mesure automatique sur 8 pages Particuliers et 7 pages Pros, en 1366×768, 1440×900, 1280×800 et 1024×768 (`chevauchements/`). Corrigé :
+  - **Fiche** : en 1366×768, le cœur de la barre fixe recouvrait le sous-titre. La colonne de droite commence maintenant sous la barre.
+  - **1024×768** : toutes les pages débordaient de 118 px, avec « Créer mon compte » coupé. Sous 1280 px, le nom de l'espace laisse la place à la recherche.
+  - **Prix long** (« 2 500 F C… ») : passe en taille réduite au lieu d'être coupé.
+- Il ne reste que le cœur et le « + » posés sur chaque carte, ce qui est voulu, comme dans l'app.
+
+**Fluidité**
+- **Glisser entre les pages** au pavé tactile (deux doigts) ou avec Maj + molette, comme les onglets de l'app :
+  - la page suit les doigts ;
+  - au bout de la liste, elle résiste comme un élastique (× 0,22) ;
+  - elle se pose avec le ressort de l'app (raideur 260, amortissement 30).
+  - L'ordre est celui de la barre du haut. Vérifié 6/6 (`../../verif/glisser.py`).
+- **Fiche** : glisser à l'horizontale change de produit, même en arrivant directement sur la fiche. L'écouteur n'était jamais posé dans ce cas.
+- **Photo de la fiche** mesurée sur l'image affichée, dès son chargement. Elle n'est plus téléchargée deux fois ni cachée pendant la mesure.
+- Toucher et transitions de l'étape 3 : toujours 13/13.
+
+**Moins de choses inutiles ou répétées**
+- « Disponible » sur chaque carte pro : retiré. Le statut ne s'affiche que s'il apprend quelque chose (Bientôt, Sur programme, Hors saison).
+- Bandeau « En ce moment » : retiré. Il répétait des produits de la grille juste en dessous, et le filtre « De saison » les montre déjà.
+- Onglet « Découvrir » : caché tant que la tour n'a rien publié.
+- « de saison » sur un produit disponible toute l'année : retiré.
+- Pastille « Mon panier → » / « Mes demandes → » quand on a un compte : retirée, elle doublait l'icône avec son compteur.
+- Panier : une seule corbeille par ligne, celle qui propose « Annuler ».
+- Phrase de remplissage de la page Commandes : retirée. Texte « aucune demande » mis à jour.
+- Favoris utilise la **même carte** que l'accueil : il y avait deux styles de carte.
+- Compteur du panier et de la demande : ne compte que ce qui est réellement proposé dans le pays.
+
+## Ce qui n'est pas fait
+
+- **L'image ajoutée depuis la tour.** La seule photo envoyée depuis la tour est celle du bissap (1er décembre). Elle s'affiche correctement. Si tu parlais d'une autre image, il me faut une capture.
+- **L'app mobile.** Mêmes photos d'oranges, mêmes répétitions : rien n'est modifié dans l'app sans ton accord.
+- **Lenteur de la tour.** Elle met parfois plus de 5 s à répondre (démarrage à froid). L'écran affiche « Chargement du catalogue… ». Une copie du dernier catalogue gardée dans le navigateur le rendrait instantané : c'est à décider, car pendant une seconde le client verrait les prix de sa visite précédente.

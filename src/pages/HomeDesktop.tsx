@@ -1,66 +1,16 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { IoAdd, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { Header } from '../components/Header';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
 import { isAllYear, isInSeason, normalize } from '../lib/rules';
-import { priceText, unitTiny } from '../lib/format';
 import { photoUrl } from '../lib/tower';
-import { tintGlow } from '../lib/tint';
-import { countdown } from '../components/desktop/BuyCard';
 import type { Product } from '../lib/types';
-import { Backdrop, Glow } from '../mobile/kit';
-import { listItem } from '../lib/motion';
+import { Backdrop } from '../mobile/kit';
+import { ShelfCard } from '../components/desktop/ShelfCard';
 import { COUNTRIES } from '../lib/countries';
 
-const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
-
-/** Carte de l'étal, ordinateur : celle de l'application, en grand ; survol = élévation + halo. */
-function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; index: number; fav: boolean; isPro: boolean; onOpen: () => void; onFav: () => void; onAdd: () => void }) {
-  // Statut affiché seulement s'il apprend quelque chose : « Disponible » sur chaque carte ne dit rien.
-  const status = isPro && p.pro && p.pro.status !== 'disponible' ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
-  return (
-    <motion.article
-      // Entrée : FadeInDown de l'application (lib/motion.ts, listItem).
-      variants={listItem}
-      custom={index}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-40px' }}
-      whileHover={{ y: -6, boxShadow: tintGlow(p.tint) }}
-      className="group relative rounded-[30px] border border-line"
-      style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.035))', marginTop: 64 }}
-    >
-      <button type="button" data-press="card" onClick={onOpen} className="block w-full text-left" aria-label={`${p.name}, ${priceText(p)}`}>
-        <div className="relative h-[110px]">
-          <Glow color={p.tint} width={260} height={190} opacity={0.42} style={{ left: '50%', top: -96, transform: 'translateX(-50%)' }} />
-          <img src={p.image} alt="" loading={index < 8 ? 'eager' : 'lazy'} className="absolute left-1/2 top-[-72px] h-[170px] w-[88%] -translate-x-1/2 object-contain transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.04]" />
-        </div>
-        <div className="px-5 pb-5 pt-2">
-          {status && <span className="mb-2 inline-block rounded-full bg-star-wash px-2.5 py-0.5 text-[14px] font-extrabold text-star">{status}</span>}
-          <p className="truncate text-[17px] font-bold text-fg">{p.name}</p>
-          <p className="mt-0.5 truncate text-[14px] font-medium text-fg-faint">{[p.variety, p.origin].filter(Boolean).join(' · ')}</p>
-          <div className="mt-4 flex items-end justify-between pr-[84px]">
-            <div className="min-w-0">
-              <p className={`truncate text-[18px] font-extrabold tabular-nums ${p.noPrice ? 'text-star' : 'text-fg'}`}>{priceText(p)}</p>
-              {!p.noPrice && <p className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</p>}
-            </div>
-          </div>
-        </div>
-      </button>
-      <div className="absolute bottom-5 right-5 flex items-center gap-1">
-        <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`} className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10">
-          {fav ? <IoHeart size={22} color="#FF5D62" /> : <IoHeartOutline size={22} className="text-fg-dim" />}
-        </button>
-        <button type="button" data-press="add" onClick={onAdd} aria-label={`Ajouter ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf">
-          <IoAdd size={22} />
-        </button>
-      </div>
-    </motion.article>
-  );
-}
 
 /** Marché, ordinateur : comme l'application, en grand (spécification 4.2). */
 export function HomeDesktop() {
@@ -140,7 +90,7 @@ export function HomeDesktop() {
             {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
             <AnimatePresence>
               {list.map((p, i) => (
-                <Card key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
+                <ShelfCard key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
               ))}
             </AnimatePresence>
           </div>

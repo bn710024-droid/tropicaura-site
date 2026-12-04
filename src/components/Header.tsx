@@ -76,7 +76,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
               onFocus={() => setFocus(true)}
               onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               type="search"
-              placeholder="Mangue, melon, Sénégal…"
+              placeholder="Rechercher un produit"
               aria-label="Rechercher un fruit ou un légume"
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
             />

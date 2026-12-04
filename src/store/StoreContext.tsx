@@ -407,7 +407,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const resolveLineBound = useCallback((lineId: string) => resolveLine(lineId, catalog.byId), [catalog]);
 
-  const cartCount = cartLines.length;
 
   const subtotalsByCurrency = useMemo(() => {
     const totals = new Map<string, number>();
@@ -580,6 +579,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
     },
     [catalog, incoterm],
+  );
+  // Compteur du panier / de la demande : seulement les lignes proposées dans le catalogue du pays
+  // (une offre retirée par la tour n'est ni affichée ni comptée). Catalogue en chargement : tout.
+  const cartCount = useMemo(
+    () => (doc ? cartLines.filter((l) => (isPro ? resolveRequestLine(l.id) : resolveLineBound(l.id))).length : cartLines.length),
+    [doc, cartLines, isPro, resolveRequestLine, resolveLineBound],
   );
   const addToRequest = useCallback(
     (productId: string, mode: OfferMode, qty: number) => {
