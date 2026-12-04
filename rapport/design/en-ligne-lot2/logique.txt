@@ -1,0 +1,9 @@
+OK  sans compte : « Particuliers » → espace pros — TROPICAURA GROSSISTES ET IMPORTATEURS Favoris Ma demande Mes
+OK  … et retour aux particuliers
+OK  panier sans compte : le bouton invite à créer un compte — Créer mon compte pour commander
+OK  /commander sans compte → inscription — https://tropicaura-site.vercel.app/compte
+OK  inscription depuis les pros : « professionnel » présélectionné — ProfessionnelGrossiste ou importateur : volumes, EXW ou FOB, avion ou bateau.
+OK  pros : la page porte le nom du bouton — 'Mes demandes envoyées' / 'Mes demandes envoyées'
+OK  aucun envoi vers la tour
+
+7/7 vérifications réussies

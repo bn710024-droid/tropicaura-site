@@ -92,3 +92,15 @@ La demande pro a été vérifiée contre la tour locale seulement, car tes règl
 | Glisser entre les pages | 6/6 (une passe à 4/6 sur la machine surchargée, puis 6/6) |
 | Scène des fiches | identique |
 | Demande pro (tour locale) | 11/11 |
+
+**En ligne** (`afe5381`), vérifié sur https://tropicaura-site.vercel.app (`en-ligne-lot2/`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Chevauchements sur toute la hauteur | 60/60 combinaisons propres |
+| Parcours | 7/7 |
+| Animations | 13/13 |
+| Glisser entre les pages | 6/6 |
+| Adresses directes et redirections | 16/16 |
+
+La galerie n'a été vérifiée que sur la tour locale : la tour en ligne n'a encore aucune photo ni vidéo publiée sur un produit pro.
