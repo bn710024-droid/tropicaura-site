@@ -104,3 +104,33 @@ La demande pro a été vérifiée contre la tour locale seulement, car tes règl
 | Adresses directes et redirections | 16/16 |
 
 La galerie n'a été vérifiée que sur la tour locale : la tour en ligne n'a encore aucune photo ni vidéo publiée sur un produit pro.
+
+## Lot 3 — plusieurs emballages par produit (04/12/2026, pas encore en ligne)
+
+Principe : dans la tour, chaque produit peut recevoir autant d'emballages qu'on veut (box, paquet, sachet, pot…). Chacun a :
+- son prix par devise (F CFA, €, $) ;
+- son contenu (pièces, g, kg) ;
+- sa description ;
+- sa disponibilité par pays ;
+- ses photos (emballage seul, produit dans l'emballage).
+
+Le site affiche ce que la tour publie, sans rien inventer.
+
+Testé sur la tour locale avec un produit à 5 emballages (`emballages/`) : Box découverte 20 000, Grand paquet 15 000, Paquet 10 000 (par défaut), Sachet 2 500, Pot 5 000 F CFA.
+
+| Défaut | Avant | Maintenant |
+|---|---|---|
+| Emballages visibles | Rangée qui défile : « Sachet » coupé, « Pot en verre » caché, sans rien pour le signaler | Grille de 3 par ligne : tous visibles d'un coup, photo comprise |
+| Description de l'emballage | Jamais affichée | Affichée sous le prix et le contenu de l'emballage choisi (« 3 sachets de 200 g, une cuillère… ») |
+| Photo d'emballage cassée | Icône d'image cassée | Rien : la pastille garde son nom et son prix |
+| Nom long à côté d'une photo | Coupé (« Box déco… ») | Sur deux lignes |
+| Écran de 768 px de haut | Bouton « Ajouter » sous le bas de l'écran | Titre et espacements ajustés sur les écrans bas : bouton visible sans défiler en 1366×768, 1280×800 et 1440×900, Particuliers et Pros |
+
+Panier : chaque emballage est une ligne distincte. Exemple vérifié : Box 20 000 + 2 sachets 5 000 = 25 000 F CFA.
+
+Contrôles :
+| Contrôle | Résultat |
+|---|---|
+| Chevauchements | 60/60 |
+| Animations | 13/13 |
+| Envois à la tour pendant les tests | aucun |

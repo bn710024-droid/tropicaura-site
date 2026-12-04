@@ -46,10 +46,12 @@ const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR')}
  * du produit à la place (la pastille garde son nom et son prix).
  */
 function PackThumb({ format }: { format: ProductFormat }) {
-  if (!format.image) return null;
+  // Photo introuvable (lien cassé dans la tour) : pas d'icône d'image cassée, la pastille reste nette.
+  const [broken, setBroken] = useState<string | null>(null);
+  if (!format.image || broken === format.image) return null;
   return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10">
-      <img src={format.image} alt="" className="object-contain" style={{ width: 36, height: 36 }} />
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/10">
+      <img src={format.image} alt="" onError={() => setBroken(format.image ?? null)} className="object-contain" style={{ width: 30, height: 30 }} />
     </span>
   );
 }
@@ -100,12 +102,16 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
           <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à confirmer' : money(price, currency)}</p>
           <p className="mt-2 text-[16px] text-white/75">{format?.grams ? `Contient ${grams(format.grams)}` : format?.detail || (format ? '' : `Prix ${product.unitLabel}`)}</p>
+          {/* Ce que contient l'emballage choisi (box, paquet, pot…), tel que saisi dans la tour. */}
+          {format?.description && <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug text-white/70">{format.description}</p>}
         </motion.div>
       </AnimatePresence>
 
       {formats.length > 0 && (
-        <div className="mt-5" role="radiogroup" aria-label="Emballage">
-          <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:860px)]:mt-3.5" role="radiogroup" aria-label="Emballage">
+          {/* Tous les emballages visibles d'un coup (une rangée qui défile en cachait), 3 par ligne,
+              photo comprise : le bouton d'ajout reste à l'écran même avec 5 ou 6 emballages. */}
+          <div className="grid grid-cols-3 gap-2">
             {formats.map((f) => {
               const on = f.id === format?.id;
               return (
@@ -115,12 +121,12 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
                   role="radio"
                   aria-checked={on}
                   onClick={() => onFormat(f.id)}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-2xl border py-2 pl-2 pr-3.5 text-left transition ${on ? 'border-white/80 bg-white/[0.16]' : 'border-white/15 bg-black/20 hover:border-white/40'}`}
+                  className={`flex min-w-0 items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-left transition ${on ? 'border-white/80 bg-white/[0.16]' : 'border-white/15 bg-black/20 hover:border-white/40'}`}
                 >
                   <PackThumb format={f} />
-                  <span>
-                    <span className="block whitespace-nowrap text-[14.5px] font-bold">{f.label}</span>
-                    <span className="block whitespace-nowrap text-[15px] tabular-nums text-white/75">{f.price === null ? '—' : money(f.price, f.currency ?? currency)}</span>
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 block text-[14.5px] font-bold leading-tight [overflow-wrap:anywhere]" title={f.label}>{f.label}</span>
+                    <span className="block whitespace-nowrap text-[14px] tabular-nums text-white/75">{f.price === null ? 'Prix à confirmer' : money(f.price, f.currency ?? currency)}</span>
                   </span>
                 </button>
               );
@@ -129,7 +135,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
         </div>
       )}
 
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-5 [@media(max-height:860px)]:mt-3.5 flex items-center justify-between gap-3">
         <Qty label={qtyLabel({ unit, noun }, qty)} onMinus={() => setQty((q) => Math.max(min, q - step))} onPlus={() => setQty((q) => Math.min(max, q + step))} canMinus={qty > min} canPlus={qty + step <= max} />
         <div className="text-right">
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
@@ -137,7 +143,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
           <BumpText as="p" ariaLive="polite" className="font-display text-[28px] tabular-nums leading-tight" value={total === null ? '—' : money(total, currency)} />
         </div>
       </div>
-      <button type="button" data-press="dock" onClick={add} disabled={price === null} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+      <button type="button" data-press="dock" onClick={add} disabled={price === null} className="mt-5 [@media(max-height:860px)]:mt-3.5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
         {added.on ? <IoCheckmark size={21} /> : <IoAdd size={21} />} {added.on ? 'Ajouté' : 'Ajouter au panier'}
       </button>
     </>
@@ -189,17 +195,17 @@ function ProCard({ product }: { product: Product }) {
           </button>
         ))}
       </div>
-      <p className="mt-5 font-display text-[42px] leading-none">{line.noPrice ? 'Prix sur demande' : money(line.shownPrice ?? line.price, product.currency)}</p>
+      <p className="mt-5 [@media(max-height:860px)]:mt-3.5 font-display text-[42px] leading-none">{line.noPrice ? 'Prix sur demande' : money(line.shownPrice ?? line.price, product.currency)}</p>
       {!line.noPrice && <p className="mt-1 text-[15px] text-white/70">{line.shownUnit} · {incoterm}</p>}
       <p className="mt-2 text-[15px] text-white/70">Minimum {quantityText(line, line.min)} · palier {quantityText(line, line.step)}</p>
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-5 [@media(max-height:860px)]:mt-3.5 flex items-center justify-between gap-3">
         <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
         <div className="text-right">
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
           <BumpText as="p" ariaLive="polite" className="font-display text-[26px] tabular-nums leading-tight" value={total === null ? 'Sur demande' : money(total, product.currency)} />
         </div>
       </div>
-      <button type="button" data-press="dock" onClick={ask} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
+      <button type="button" data-press="dock" onClick={ask} className="mt-5 [@media(max-height:860px)]:mt-3.5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
         {added.on ? 'Ajouté à ma demande' : 'Ajouter à ma demande'}
       </button>
       {pro?.programmes !== false && (

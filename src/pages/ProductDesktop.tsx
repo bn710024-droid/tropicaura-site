@@ -396,9 +396,10 @@ export function ProductDesktop({ productId }: { productId: string }) {
 
         {/* Colonnes 8 à 12 : variété · origine, NOM, puis la carte d'achat 32 px dessous. */}
         {/* Jamais sous la barre fixe (retour, cœur, panier) : 72 px réservés en haut, même en 768 px de haut. */}
-        <div ref={infoRef} className="relative col-span-5 flex flex-col justify-center pb-8" style={{ paddingTop: BAR }}>
+        <div ref={infoRef} className="relative col-span-5 flex flex-col justify-center pb-8" style={{ paddingTop: BAR - 20 }}>
           <SplitTitle id={product.id} kicker={kicker} name={product.name} ink={theme.ink} contrast={theme.contrast} width={info.w} />
-          <div className="mt-8">
+          {/* Écran bas (< 860 px) : espacements resserrés pour garder le bouton d'ajout à l'écran. */}
+          <div className="mt-8 [@media(max-height:860px)]:mt-5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={product.id} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.45, duration: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
                 <BuyCard product={product} format={format} formats={formats} onFormat={setFormatId} />

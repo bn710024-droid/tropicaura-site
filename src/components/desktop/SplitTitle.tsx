@@ -30,7 +30,10 @@ function fit(words: string[], width: number) {
     }
     return count;
   };
-  let size = Math.max(64, Math.min(120, window.innerWidth * 0.07));
+  // Écran bas (moins de 860 px, un portable 1366 × 768) : le titre cède de la hauteur pour que la
+  // carte d'achat et son bouton restent à l'écran sans défiler.
+  const byHeight = window.innerHeight < 860 ? window.innerHeight * 0.095 : Infinity;
+  let size = Math.max(56, Math.min(120, window.innerWidth * 0.07, byHeight));
   while (size > 44 && lines(size) > 2) size -= 2;
   return size;
 }
