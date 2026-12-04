@@ -1,0 +1,19 @@
+OK  fiche ouverte sur l’emballage par défaut (Sachet B, coché dans la tour mais rangé 2e) — 'Sachet B TEST4\xa0€'
+OK  favori rangé dans l’espace particuliers
+OK  panier reçu par la tour (3 s après l’ajout) — {"id": "web-6bc25006fea73fa3", "account": {"name": "TEST particulier", "type": "particulier", "activity": null, "company": "", "phone": "+33 6 00 00 00 00", "email": "test@exemple.test", "whatsapp": "", "country": "FR"},
+OK  panier mis à jour dans la tour après changement de quantité — site {'test-site-b2c:sachet-b-test': 2} | tour avant [1] après [2]
+OK  commande reçue par la tour
+OK  ligne de commande : emballage, unité, nom d’unité, prix — {"product_id": "test-site-b2c:sachet-b-test", "name": "Poudre TEST site · Sachet B TEST", "mode": null, "qty": 2, "unit": "unit", "noun": ["sachet b test", "sachets bs tests"], "kg": null, "unit_price": 4, "total": 8}
+OK  devise de la commande = celle du pays (EUR pour FR) — EUR
+OK  panier de la tour marqué « commandé » et relié à la commande — {"status": "commande", "order": {"id": "app-eb6a7fecedf96e6d37d4cdf5696d", "number": "TA-MX928FER", "received_at": "2026-12-04T14:09:35.244Z"}}
+OK  équipe : paiement pointé dans la tour → commande confirmée — réponse {'type': 'particulier', 'number': 'TA-MX928FER', 'created_at': '2026-12-04T14:09 | statut confirmee
+OK  suivi : le statut « confirmée » réglé dans la tour s’affiche sur le site — 'TA-MX928FER\nConfirmée\n1 article · 8\xa0€ · 4 déc.\n\nCOMMANDE\n\nTA-MX928FER\n\nPassée le'
+OK  demande pro reçue par la tour
+OK  demande pro chiffrée : 500 kg avion EXW à 2 € = 1 000 € — {"product_id": "test-site-pro", "name": "Mangue TEST site", "mode": "avion", "qty": 500, "unit": "kg", "noun": null, "kg": 500, "unit_price": 2, "total": 1000}
+OK  programme reçu par la tour
+OK  programme : calibres, emballage, 100 conteneurs, mensuel, début — {"calibres": ["8", "10"], "packaging": "Carton de 4 kg", "quantity": 100, "unit": "conteneurs", "start": "2027-01-03", "end": null, "frequency": "mensuelle", "destination": {"country": "FR", "place": ""}, "details": "Mode de transport : Bateau.\nProgramme TEST
+OK  programme : mode visible par l’équipe (en tête des précisions) — 'Mode de transport : Bateau.\nProgramme TEST du site'
+OK  aucun envoi hors de la tour locale
+OK  aucune erreur dans la console
+
+17/17 vérifications réussies

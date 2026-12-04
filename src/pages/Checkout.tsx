@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../components/PageShell';
 import { MapPin, ShieldCheck } from 'lucide-react';
@@ -27,10 +27,16 @@ export function Checkout() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (cartLines.length === 0) {
-    navigate('/panier', { replace: true });
-    return null;
-  }
+  // Panier vide en arrivant (ou vidé ailleurs) : retour au panier. Jamais juste après la commande :
+  // c'est elle qui vide le panier, et le client doit arriver sur la confirmation. La redirection se
+  // fait dans un effet : appeler navigate pendant le rendu faisait se battre les deux navigations
+  // (client renvoyé au panier sans voir sa confirmation, ou page qui tournait en boucle).
+  const placed = useRef(false);
+  const empty = cartLines.length === 0;
+  useEffect(() => {
+    if (empty && !placed.current) navigate('/panier', { replace: true });
+  }, [empty, navigate]);
+  if (empty) return null;
 
   const isSenegal = country === 'SN';
   // Forfait calculé par la tour pour le pays du visiteur ; vers un autre pays : tarif à confirmer.
@@ -89,6 +95,7 @@ export function Checkout() {
     }
     const newAddress = { label: beneficiary === 'moi' ? 'Chez moi' : 'Chez mon proche', country, city, details };
     setAddress(newAddress);
+    placed.current = true;
     const order = placeOrder({
       forSelf: beneficiary === 'moi',
       address: newAddress,

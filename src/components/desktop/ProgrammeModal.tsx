@@ -6,6 +6,9 @@ import { useStore } from '../../store/StoreContext';
 import { useToast } from '../../store/ToastContext';
 import type { Product } from '../../lib/types';
 
+type Mode = 'avion' | 'bateau' | 'standard';
+const MODE_LABEL: Record<Mode, string> = { avion: 'Avion', bateau: 'Bateau', standard: 'Standard' };
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const field = 'h-[46px] w-full rounded-[14px] border border-[#2a3022] bg-[#11140d] px-4 text-[15px] text-fg outline-none focus:border-leaf transition-colors';
 
@@ -14,10 +17,13 @@ export function ProgrammeModal({ open, onClose, product }: { open: boolean; onCl
   const { sendProgramme, account } = useStore();
   const toast = useToast();
   const calibres = product.pro?.calibres ?? [];
+  // Modes de transport proposés pour ce produit (offres de la tour), dans leur ordre.
+  const modes = [...new Set((product.wholesale ?? []).map((o) => o.mode ?? 'standard'))];
+  const [mode, setMode] = useState<Mode | null>(modes[0] ?? null);
   const [picked, setPicked] = useState<string[]>([]);
   const [packaging, setPackaging] = useState(product.pro?.packaging ?? '');
   const [quantity, setQuantity] = useState('');
-  const [unit, setUnit] = useState<'kg' | 'tonnes' | 'conteneurs'>('tonnes');
+  const [unit, setUnit] = useState<'kg' | 'tonnes' | 'conteneurs'>(modes[0] === 'bateau' ? 'conteneurs' : 'tonnes');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [frequency, setFrequency] = useState<'hebdomadaire' | 'mensuelle' | 'ponctuelle'>('hebdomadaire');
@@ -41,7 +47,12 @@ export function ProgrammeModal({ open, onClose, product }: { open: boolean; onCl
     if (end && end < start) return setError('La fin doit suivre le début.');
     setError('');
     setBusy(true);
-    const r = await sendProgramme({ productId: product.id, product: product.name, calibres: picked, packaging, quantity: q, unit, start, end: end || null, frequency, destination: { country, place }, details });
+    // `mode` : la tour ne le range pas encore (programmeOf) ; recopié en tête des précisions pour
+    // que l'équipe le lise dès maintenant.
+    const said = mode ? `Mode de transport : ${MODE_LABEL[mode]}.` : '';
+    // Le texte du client n'est jamais coupé par la mention : il garde 600 caractères moins la mention.
+    const text = [said, details.trim().slice(0, 600 - said.length - 1)].filter(Boolean).join('\n');
+    const r = await sendProgramme({ productId: product.id, product: product.name, calibres: picked, packaging, quantity: q, unit, start, end: end || null, frequency, destination: { country, place }, details: text, mode });
     setBusy(false);
     toast(r.ok ? `Programme ${r.reference} envoyé à notre équipe` : 'Envoi impossible pour le moment. Réessayez.', { icon: r.ok ? 'check' : undefined });
     if (r.ok) onClose();
@@ -73,6 +84,30 @@ export function ProgrammeModal({ open, onClose, product }: { open: boolean; onCl
                   <div className="flex flex-wrap gap-2.5">
                     {calibres.map((c) => (
                       <button key={c} type="button" aria-pressed={picked.includes(c)} onClick={() => setPicked((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))} className={`h-11 rounded-full border px-5 text-[14px] font-bold transition-colors ${picked.includes(c) ? 'border-leaf bg-leaf/15 text-leaf' : 'border-[#2a3022] bg-[#11140d] text-fg-dim hover:border-[#3a422f]'}`}>Calibre {c}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {modes.length > 0 && (
+                <div>
+                  <p className="mb-2.5 text-[14px] font-bold text-fg-dim">Mode de transport</p>
+                  <div className="flex gap-2 rounded-full border border-[#2a3022] bg-[#11140d] p-1.5" role="radiogroup" aria-label="Mode de transport">
+                    {modes.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === m}
+                        onClick={() => {
+                          setMode(m);
+                          if (m === 'bateau') setUnit('conteneurs');
+                          else if (unit === 'conteneurs') setUnit('tonnes');
+                        }}
+                        className={`h-[42px] flex-1 rounded-full text-[14px] font-bold transition-all duration-300 ${mode === m ? 'bg-leaf text-on-leaf shadow-sm' : 'text-fg-dim hover:text-white'}`}
+                      >
+                        {MODE_LABEL[m]}
+                      </button>
                     ))}
                   </div>
                 </div>

@@ -128,6 +128,8 @@ export type AccountType = 'particulier' | 'grossiste' | 'importateur';
 
 export type Account = {
   id: string;
+  /** Secret du compte (64 caractères hexadécimaux), créé dans le navigateur ; exigé par la tour pour le panier. */
+  secret?: string;
   type: AccountType;
   name: string;
   company?: string;

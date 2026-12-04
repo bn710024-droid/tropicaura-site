@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { checkQuantity as checkQuantityRule, round2 } from '../lib/rules';
 import { browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
+import { buildCartPayload, useCartSync, type CartTime } from '../lib/cartSync';
 import { fetchTracking, type Tracked } from '../lib/follow';
 import type {
   Account,
@@ -39,6 +40,11 @@ function bySpace<T>(raw: unknown, valid: (v: unknown) => v is T, empty: () => T,
   return { b2c: one(raw), b2b: legacyToB2b ? one(raw) : empty() };
 }
 
+type CartClock = { times: Record<string, CartTime>; at: string };
+
+const isClock = (v: unknown): v is CartClock =>
+  isObject(v) && isObject(v.times) && typeof v.at === 'string';
+
 type Persisted = {
   /** Particulier ou grossiste / importateur : choisi à la première visite, modifiable. */
   visitor: Space | null;
@@ -56,6 +62,8 @@ type Persisted = {
   orders: Order[];
   proRequests: ProRequest[];
   missingRequests: MissingProductRequest[];
+  /** Panier des particuliers : date d'ajout et de modification de chaque ligne, et du panier. */
+  cartClock: CartClock;
 };
 
 function loadPersisted(): Persisted {
@@ -77,6 +85,7 @@ function loadPersisted(): Persisted {
       orders: parsed.orders ?? [],
       proRequests: parsed.proRequests ?? [],
       missingRequests: parsed.missingRequests ?? [],
+      cartClock: isClock(parsed.cartClock) ? parsed.cartClock : { times: {}, at: '' },
     };
   } catch {
     return {
@@ -93,6 +102,7 @@ function loadPersisted(): Persisted {
       orders: [],
       proRequests: [],
       missingRequests: [],
+      cartClock: { times: {}, at: '' },
     };
   }
 }
@@ -224,6 +234,10 @@ type StoreValue = {
     qty: number;
     qtyText: string;
     note: string;
+    /** Prix d'une unité commandée (kg, ou conteneur au bateau) ; `null` = prix sur demande. */
+    unitPrice: number | null;
+    /** Poids d'un conteneur (bateau), pour l'équivalent en kilos ; `null` s'il n'est pas défini. */
+    containerKg: number | null;
   }) => ProRequest;
 
   missingRequests: MissingProductRequest[];
@@ -253,6 +267,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Order[]>(initial.orders);
   const [proRequests, setProRequests] = useState<ProRequest[]>(initial.proRequests);
   const [missingRequests, setMissingRequests] = useState<MissingProductRequest[]>(initial.missingRequests);
+  const [cartClock, setCartClock] = useState<CartClock>(initial.cartClock);
 
   useEffect(() => {
     const data: Persisted = {
@@ -269,9 +284,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       orders,
       proRequests,
       missingRequests,
+      cartClock,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [account, favoritesBySpace, cartBySpace, address, phone, email, incoterm, orders, proRequests, missingRequests, visitor, chosenCountry, lang]);
+  }, [account, favoritesBySpace, cartBySpace, address, phone, email, incoterm, orders, proRequests, missingRequests, cartClock, visitor, chosenCountry, lang]);
 
   // Espace : celui du compte s'il y en a un, sinon le choix de la première visite.
   const accountPro = account ? account.type === 'grossiste' || account.type === 'importateur' : null;
@@ -356,14 +372,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const formatsFor = useCallback((p: Product) => p.formats ?? [], []);
   const visibleCatalog = catalog.products;
 
+  /** Date d'ajout / de modification d'une ligne, pour la page « Paniers » de la tour. */
+  const stamp = useCallback((lineId: string, kept: boolean) => {
+    const now = new Date().toISOString();
+    setCartClock((c) => {
+      const times = { ...c.times };
+      if (kept) times[lineId] = { addedAt: c.times[lineId]?.addedAt ?? now, updatedAt: now };
+      else delete times[lineId];
+      return { times, at: now };
+    });
+  }, []);
+
   const setQty = useCallback((lineId: string, qty: number) => {
+    stamp(lineId, qty > 0);
     setCart((c) => {
       const next = { ...c };
       if (qty <= 0) delete next[lineId];
       else next[lineId] = qty;
       return next;
     });
-  }, [setCart]);
+  }, [setCart, stamp]);
 
   const addToCart = useCallback(
     (lineId: string, qty?: number) => {
@@ -371,8 +399,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!resolved) return;
       const startQty = qty ?? resolved.min;
       setCart((c) => ({ ...c, [lineId]: (c[lineId] ?? 0) + startQty }));
+      stamp(lineId, true);
     },
-    [catalog, setCart],
+    [catalog, setCart, stamp],
   );
 
   const cartLines: CartLine[] = useMemo(
@@ -397,6 +426,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const singleCurrencyTotal =
     subtotalsByCurrency.length === 1 ? subtotalsByCurrency[0].amount : null;
+
+  // Panier envoyé à la tour (particuliers avec compte), comme l'application. Rien tant que le
+  // catalogue du pays n'est pas là (prix inconnus) ni avant la première modification du panier.
+  const cartPayload = useMemo(() => {
+    if (space !== 'b2c' || !account?.secret || !doc || !cartClock.at) return null;
+    return buildCartPayload({
+      account: {
+        id: account.id,
+        secret: account.secret,
+        name: account.name,
+        type: 'particulier',
+        activity: null,
+        company: account.company ?? '',
+        phone: account.phone ?? '',
+        email: account.email ?? '',
+        whatsapp: account.whatsapp ?? '',
+        country: account.country ?? doc.resolved.country,
+      },
+      cart,
+      times: cartClock.times,
+      infoOf: (lineId) => {
+        const r = resolveLineBound(lineId);
+        if (!r) return null;
+        return {
+          productId: r.product.id,
+          product: r.name,
+          formatLabel: r.formatLabel ?? null,
+          unit: r.format ? 'unit' : r.product.unit === 'unit' ? 'unit' : 'kg',
+          noun: r.noun,
+          unitPrice: r.price,
+          currency: r.currency,
+        };
+      },
+      totals: subtotalsByCurrency,
+      country: doc.resolved.country,
+      incoterm,
+      updatedAt: cartClock.at,
+    });
+  }, [space, account, doc, cart, cartClock, resolveLineBound, subtotalsByCurrency, incoterm]);
+  useCartSync(cartPayload);
 
   const placeOrder = useCallback(
     (opts: {
@@ -457,6 +526,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
       setOrders((o) => [order, ...o]);
       setCart({});
+      setCartClock({ times: {}, at: new Date().toISOString() });
       // Même envoi que l'application (`type: 'commande'`) : la tour recalcule les totaux.
       void send({
         version: 1,
@@ -464,7 +534,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         reference,
         createdAt: order.createdAt,
         currency: lines[0]?.currency ?? 'EUR',
-        lines: lines.map((l) => ({ productId: l.id, product: l.formatLabel ? `${l.name} · ${l.formatLabel}` : l.name, quantity: l.qty, unit: l.id.includes(':') ? 'unit' : 'kg', unitNoun: null, unitPrice: l.unitPrice, quantityText: l.qtyText })),
+        // Unité et nom d'unité de chaque ligne (« sachet » / « sachets »), comme l'application.
+        lines: lines.map((l) => {
+          const r = resolveLineBound(l.id);
+          const unit = r?.format || r?.product.unit === 'unit' ? 'unit' : 'kg';
+          return { productId: l.id, product: l.formatLabel ? `${l.name} · ${l.formatLabel}` : l.name, quantity: l.qty, unit, unitNoun: r?.noun ?? null, unitPrice: l.unitPrice, quantityText: l.qtyText };
+        }),
         transportCost: fee,
         payment: opts.payment,
         note: '',
@@ -489,6 +564,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       qty: number;
       qtyText: string;
       note: string;
+      unitPrice: number | null;
+      containerKg: number | null;
     }): ProRequest => {
       const product = catalog.byId[opts.productId];
       const reference = `PRO-${Date.now().toString(36).toUpperCase()}`;
@@ -516,9 +593,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         createdAt: req.createdAt,
         incoterm: opts.incoterm,
         currency: product?.currency ?? 'EUR',
-        lines: [{ productId: opts.productId, product: product?.name ?? opts.productId, mode: opts.mode, quantity: opts.qty, unit: opts.mode === 'bateau' ? 'conteneur' : 'kg', quantityKg: opts.mode === 'bateau' ? null : opts.qty, unitPrice: null, total: null }],
-        estimatedTotal: 0,
-        unpricedLines: 1,
+        // Même ligne que l'application : prix de l'unité commandée (kg, ou conteneur au bateau),
+        // total chiffré seulement si le prix est connu ; la tour recalcule le total.
+        lines: [{ productId: opts.productId, product: product?.name ?? opts.productId, mode: opts.mode, quantity: opts.qty, unit: opts.mode === 'bateau' ? 'conteneur' : 'kg', quantityKg: opts.mode === 'bateau' ? (opts.containerKg ? opts.qty * opts.containerKg : null) : opts.qty, unitPrice: opts.unitPrice, total: opts.unitPrice === null ? null : round2(opts.qty * opts.unitPrice) }],
+        estimatedTotal: opts.unitPrice === null ? 0 : round2(opts.qty * opts.unitPrice),
+        unpricedLines: opts.unitPrice === null ? 1 : 0,
         customer: { accountId: account?.id ?? null, activity: account?.type ?? null, company: account?.company ?? '', contact: account?.name ?? '', phone: account?.phone ?? '', email: account?.email ?? '', whatsapp: account?.whatsapp ?? '' },
         destination: account?.country ?? '',
         note: opts.note,

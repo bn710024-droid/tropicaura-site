@@ -139,7 +139,7 @@ function ProCard({ product }: { product: Product }) {
   const total = line.noPrice ? null : Math.round(line.price * qty * 100) / 100;
   const ask = () => {
     if (!account) return navigate('/compte');
-    sendProRequest({ productId: product.id, mode: line.mode, incoterm, qty, qtyText: quantityText(line, qty), note: '' });
+    sendProRequest({ productId: product.id, mode: line.mode, incoterm, qty, qtyText: quantityText(line, qty), note: '', unitPrice: line.noPrice ? null : line.price, containerKg: line.containerKg });
     toast(`${product.name} : demande envoyée à notre équipe`, { icon: 'check' });
   };
   return (

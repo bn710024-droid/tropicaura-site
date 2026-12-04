@@ -168,7 +168,8 @@ export function watchCatalog(space: Space, country: string, lang: Lang, onChange
 /** Envoi à la tour (commandes, demandes, programmes, introuvables, paniers), comme l'application. */
 export async function send(payload: unknown): Promise<'sent' | 'failed'> {
   try {
-    const response = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    // keepalive : l'envoi aboutit même si l'onglet se ferme juste après (panier envoyé à la fermeture).
+    const response = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true });
     return response.ok ? 'sent' : 'failed';
   } catch {
     return 'failed';
