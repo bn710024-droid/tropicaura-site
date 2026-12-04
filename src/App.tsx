@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { StoreProvider, useStore } from './store/StoreContext';
 import { VisitorChoice } from './pages/VisitorChoice';
@@ -18,6 +18,7 @@ import { Success } from './pages/Success';
 import { RequestPage } from './pages/RequestPage';
 import { pageVariants } from './lib/motion';
 import { installPress } from './lib/press';
+import { usePageSwipe } from './lib/pageSwipe';
 
 /** Remonte en haut à chaque navigation, sauf vers une fiche produit qui gère sa propre
  * remontée douce au choix d'un format (évite un double saut). */
@@ -36,9 +37,17 @@ function ScrollToTop() {
 }
 
 /** Fondu + léger glissement entre les écrans. Animations toujours actives (voir index.css). */
+/** Pages qu'on traverse en glissant, dans l'ordre de la barre du haut (comme les onglets de l'application). */
+const SWIPE_RETAIL = ['/', '/favoris', '/panier', '/commandes', '/profil'];
+const SWIPE_PRO = ['/', '/favoris', '/demande', '/commandes', '/profil'];
+
 function AnimatedRoutes() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isPro } = useStore();
+  const swipe = usePageSwipe(isPro ? SWIPE_PRO : SWIPE_RETAIL, location.pathname, (path) => navigate(path));
   return (
+    <div ref={swipe}>
     <AnimatePresence mode="wait" initial={false}>
       {/* Fiches produit : une seule « page », pour que l'arc, le titre et la couleur s'animent d'un produit à l'autre. */}
       <Routes location={location} key={location.pathname.startsWith('/produit/') ? '/produit' : location.pathname}>
@@ -55,6 +64,7 @@ function AnimatedRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>
+    </div>
   );
 }
 

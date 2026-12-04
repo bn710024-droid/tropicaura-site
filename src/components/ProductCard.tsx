@@ -3,7 +3,7 @@ import { Heart, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Product } from '../lib/types';
 import { priceText, unitTiny } from '../lib/format';
-import { isInSeason } from '../lib/rules';
+import { isAllYear, isInSeason } from '../lib/rules';
 import { listItem, pressTap, springSnap } from '../lib/motion';
 
 type Props = {
@@ -15,7 +15,8 @@ type Props = {
 };
 
 export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: Props) {
-  const season = isInSeason(p);
+  // « de saison » n'a de sens que pour un produit qui n'est pas disponible toute l'année.
+  const season = isInSeason(p) && !isAllYear(p);
   return (
     <motion.div
       layout

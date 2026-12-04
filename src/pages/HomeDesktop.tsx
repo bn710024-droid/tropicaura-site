@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { IoAdd, IoChevronBack, IoChevronForward, IoHeart, IoHeartOutline } from 'react-icons/io5';
+import { IoAdd, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { Header } from '../components/Header';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
-import { currentMonth, isAllYear, isInSeason, MONTHS, normalize } from '../lib/rules';
+import { isAllYear, isInSeason, normalize } from '../lib/rules';
 import { priceText, unitTiny } from '../lib/format';
 import { photoUrl } from '../lib/tower';
 import { tintGlow } from '../lib/tint';
@@ -19,7 +19,8 @@ const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bie
 
 /** Carte de l'étal, ordinateur : celle de l'application, en grand ; survol = élévation + halo. */
 function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; index: number; fav: boolean; isPro: boolean; onOpen: () => void; onFav: () => void; onAdd: () => void }) {
-  const status = isPro && p.pro ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
+  // Statut affiché seulement s'il apprend quelque chose : « Disponible » sur chaque carte ne dit rien.
+  const status = isPro && p.pro && p.pro.status !== 'disponible' ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
   return (
     <motion.article
       // Entrée : FadeInDown de l'application (lib/motion.ts, listItem).
@@ -69,9 +70,7 @@ export function HomeDesktop() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState('tout');
   const [query, setQuery] = useState('');
-  const row = useRef<HTMLDivElement>(null);
   const products = catalog.products;
-  const month = currentMonth();
   const seasonal = useMemo(() => products.filter((p) => isInSeason(p) && !isAllYear(p)), [products]);
   const shelves = useMemo(() => {
     const season = seasonal[0];
@@ -94,7 +93,6 @@ export function HomeDesktop() {
     addToCart(p.id);
     toast(`${p.name} ajouté au panier`, { icon: 'check' });
   };
-  const scroll = (d: number) => row.current?.scrollBy({ left: d * 520, behavior: 'smooth' });
 
   return (
     <>
@@ -131,35 +129,7 @@ export function HomeDesktop() {
           })}
         </div>
 
-        {filter === 'tout' && !query && seasonal.length > 0 && (
-          <section className="mt-10">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <h2 className="font-display text-[30px] text-fg">En ce moment</h2>
-                <span className="flex h-7 items-center rounded-[14px] bg-leaf-wash px-3 text-[14px] font-bold capitalize text-leaf">{MONTHS[month - 1]}</span>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" onClick={() => scroll(-1)} aria-label="Précédents" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface transition hover:border-line-strong"><IoChevronBack size={19} /></button>
-                <button type="button" onClick={() => scroll(1)} aria-label="Suivants" className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface transition hover:border-line-strong"><IoChevronForward size={19} /></button>
-              </div>
-            </div>
-            <div ref={row} className="no-scrollbar mt-5 flex snap-x gap-4 overflow-x-auto pb-2">
-              {seasonal.map((p) => (
-                <motion.button key={p.id} type="button" whileHover={{ y: -4, boxShadow: tintGlow(p.tint, 0.35) }} onClick={() => navigate(`/produit/${p.id}`)} className="flex w-[300px] shrink-0 snap-start items-center gap-4 rounded-[26px] border border-line bg-surface p-3 pr-5 text-left">
-                  <span className="relative grid h-[92px] w-[92px] shrink-0 place-items-center">
-                    <Glow color={p.tint} width={92} opacity={0.6} style={{ left: 0, top: 0 }} />
-                    <img src={p.image} alt="" className="relative h-[78px] w-[78px] object-contain" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[17px] font-bold text-fg">{p.name}</span>
-                    <span className="block truncate text-[14px] text-fg-faint">{p.origin}</span>
-                    <span className="mt-2 block text-[16px] font-extrabold tabular-nums text-fg">{priceText(p)} <span className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</span></span>
-                  </span>
-                </motion.button>
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Pas de bandeau « En ce moment » : il répétait des produits de la grille ; le filtre « De saison » les montre. */}
 
         <section className="mt-10">
           <div className="flex items-end justify-between">

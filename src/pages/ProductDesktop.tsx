@@ -255,17 +255,19 @@ export function ProductDesktop({ productId }: { productId: string }) {
       if (e.key === 'ArrowRight') stepRef.current(1);
       if (e.key === 'ArrowLeft') stepRef.current(-1);
     };
-    const el = stageRef.current;
+    // Écoute sur la fenêtre, filtrée sur la scène : la scène n'existe pas encore au premier rendu
+    // (catalogue en chargement), un écouteur posé dessus à ce moment n'était jamais attaché.
     const onWheel = (e: WheelEvent) => {
+      if (!stageRef.current?.contains(e.target as Node)) return;
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
       e.preventDefault();
       stepRef.current(e.deltaX > 0 ? 1 : -1);
     };
     window.addEventListener('keydown', onKey);
-    el?.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       window.removeEventListener('keydown', onKey);
-      el?.removeEventListener('wheel', onWheel);
+      window.removeEventListener('wheel', onWheel);
     };
   }, [stageRef]);
 

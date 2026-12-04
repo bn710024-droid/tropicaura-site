@@ -210,7 +210,7 @@ export function Orders() {
     return (
       <PageShell title={title}>
         {isPro ? (
-          <EmptyState icon={<IoDocumentTextOutline size={40} />} title="Aucune demande envoyée" body="Depuis une fiche produit, « Ajouter à ma demande » envoie votre intérêt à notre équipe ; vous suivez ici chaque étape." cta="Voir les produits" onPress={() => navigate('/')} />
+          <EmptyState icon={<IoDocumentTextOutline size={40} />} title="Aucune demande envoyée" body="Ajoutez des produits à « Ma demande » depuis leur fiche, puis envoyez-la : vous suivez ici chaque étape." cta="Voir les produits" onPress={() => navigate('/')} />
         ) : (
           <EmptyState icon={<IoReceiptOutline size={40} />} title="Aucune commande" body="Vos commandes apparaîtront ici, avec leur suivi étape par étape." cta="Parcourir l'étal" onPress={() => navigate('/')} />
         )}
@@ -225,7 +225,7 @@ export function Orders() {
   const select = (reference: string) => setParams({ ref: reference }, { replace: true });
 
   return (
-    <PageShell title={title} lead="Le suivi est mis à jour par notre équipe ; cette page se rafraîchit d'elle-même.">
+    <PageShell title={title}>
       <div className="grid grid-cols-[400px_minmax(0,1fr)] items-start gap-8">
         <div className="space-y-3" aria-label={isPro ? 'Demandes' : 'Commandes'}>
           {isPro

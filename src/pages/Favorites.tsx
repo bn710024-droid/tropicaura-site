@@ -119,7 +119,19 @@ export function Favorites() {
   const toast = useToast();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get('vue') === 'decouvrir' ? 'decouvrir' : 'favoris';
+  // « Découvrir » n'apparaît que si la tour a publié quelque chose : un onglet vide n'aide personne.
+  const [hasPubs, setHasPubs] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const load = () => fetchPublications(isPro ? 'b2b' : 'b2c').then((p) => alive && p && setHasPubs(p.videos.length + p.photos.length > 0));
+    load();
+    const timer = window.setInterval(load, REFRESH_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [isPro]);
+  const tab: Tab = hasPubs && params.get('vue') === 'decouvrir' ? 'decouvrir' : 'favoris';
   const list = favorites.map((id) => catalog.byId[id]).filter(Boolean);
 
   const onAdd = (id: string) => {
@@ -133,7 +145,7 @@ export function Favorites() {
   };
 
   return (
-    <PageShell title="Favoris" actions={<Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} />}>
+    <PageShell title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
           {tab === 'decouvrir' ? (
