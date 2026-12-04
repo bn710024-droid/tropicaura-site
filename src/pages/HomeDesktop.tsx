@@ -12,6 +12,7 @@ import { tintGlow } from '../lib/tint';
 import { countdown } from '../components/desktop/BuyCard';
 import type { Product } from '../lib/types';
 import { Backdrop, Glow } from '../mobile/kit';
+import { COUNTRIES } from '../lib/countries';
 
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 
@@ -59,7 +60,8 @@ function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; inde
 
 /** Marché, ordinateur : comme l'application, en grand (spécification 4.2). */
 export function HomeDesktop() {
-  const { catalog, doc, isPro, favorites, toggleFavorite, addToCart } = useStore();
+  const { catalog, doc, isPro, favorites, toggleFavorite, addToCart, country } = useStore();
+  const countryName = COUNTRIES.find((c) => c.code === country)?.name ?? country;
   const toast = useToast();
   const navigate = useNavigate();
   const [filter, setFilter] = useState('tout');
@@ -166,7 +168,7 @@ export function HomeDesktop() {
               <Card key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
             ))}
           </div>
-          {list.length === 0 && <p className="mt-10 text-center text-[16px] text-fg-dim">{query ? `Aucun produit ne correspond à « ${query} ».` : 'Ce rayon est vide pour le moment.'}</p>}
+          {list.length === 0 && <p className="mt-10 text-center text-[16px] text-fg-dim">{query ? `Aucun produit ne correspond à « ${query} ».` : catalog.products.length === 0 && doc ? `Aucun produit n’est encore proposé pour ce pays (${countryName}). Choisissez un autre pays en haut à droite.` : 'Ce rayon est vide pour le moment.'}</p>}
         </section>
       </main>
     </>

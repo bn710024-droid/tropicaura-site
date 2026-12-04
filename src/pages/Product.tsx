@@ -52,7 +52,13 @@ export function ProductPage() {
 
   // Catalogue pas encore reçu de la tour : on attend, sans annoncer « introuvable ».
   if (!loaded) return <div className="min-h-dvh" aria-busy="true" />;
-  if (desktop && product && isVisible(product)) return <ProductDesktop productId={product.id} />;
+  if (desktop && product && isVisible(product)) {
+    return (
+      <motion.div className="absolute inset-x-0 top-0 z-50 bg-bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>
+        <ProductDesktop productId={product.id} />
+      </motion.div>
+    );
+  }
   if (!product || !isVisible(product)) {
     return (
       <>

@@ -33,6 +33,8 @@ export type ProductFormat = {
   image?: string;
   /** Photo du produit avec son emballage : habille l'aperçu de la fiche une fois choisi. */
   preview?: string;
+  /** Emballage par défaut (tour) : premier de la liste, la fiche s'ouvre dessus. */
+  isDefault?: boolean;
   available?: boolean;
   min?: number;
   step?: number;

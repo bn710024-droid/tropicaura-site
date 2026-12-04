@@ -7,7 +7,9 @@
  *
  * Relecture : à l'ouverture, toutes les 60 s, et au retour sur l'onglet.
  */
-export const TOWER = (import.meta.env.VITE_TOWER_URL as string | undefined)?.replace(/\/$/, '') || 'https://tropicaura-tour.vercel.app';
+// Même rôle que EXPO_PUBLIC_CONTROL_TOWER_URL dans l'app ; l'ancien nom VITE_TOWER_URL reste lu.
+const TOWER_ENV = (import.meta.env.VITE_CONTROL_TOWER_URL ?? import.meta.env.VITE_TOWER_URL) as string | undefined;
+export const TOWER = TOWER_ENV?.replace(/\/$/, '') || 'https://tropicaura-tour.vercel.app';
 export const ORDERS_ENDPOINT = `${TOWER}/api/orders`;
 export const REFRESH_MS = 60000;
 
@@ -32,6 +34,8 @@ export type TowerFormat = {
   max?: number | null;
   photo?: Photo;
   preview?: Photo;
+  /** Emballage coché « par défaut » dans la tour : la fiche s'ouvre dessus. */
+  isDefault?: boolean;
 };
 
 export type TowerOffer = {
@@ -175,15 +179,6 @@ export async function send(payload: unknown): Promise<'sent' | 'failed'> {
 export function newAccountKeys() {
   const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, '0')).join('');
   return { id: `web-${hex(8)}`, secret: hex(32) };
-}
-
-/** Pays du navigateur (« fr-SN » → SN), sinon le Sénégal. */
-export function browserCountry(): string {
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const region = tag.split('-')[1];
-    if (region && /^[A-Za-z]{2}$/.test(region)) return region.toUpperCase();
-  }
-  return 'SN';
 }
 
 export function browserLang(): Lang {

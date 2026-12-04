@@ -5,8 +5,12 @@
 import { photoUrl, type TowerCatalog, type TowerProduct } from './tower';
 import { DEFAULT_RULES, type Product, type ProductFormat, type QuantityRules, type WholesaleOffer } from './types';
 
+/**
+ * Emballages du produit, celui « par défaut » en premier. La tour est censée les ranger ainsi, mais
+ * son tri lit `is_default` alors que le document publié dit `isDefault` : le site range lui-même.
+ */
 function formatsOf(p: TowerProduct): ProductFormat[] {
-  return (p.formats ?? []).map((f) => ({
+  const list = (p.formats ?? []).map((f) => ({
     id: f.id,
     label: f.label,
     detail: f.detail,
@@ -22,7 +26,10 @@ function formatsOf(p: TowerProduct): ProductFormat[] {
     min: f.min ?? f.step,
     step: f.step,
     ...(f.max ? { max: f.max } : null),
+    isDefault: f.isDefault === true,
   }));
+  const def = list.find((f) => f.isDefault);
+  return def ? [def, ...list.filter((f) => f !== def)] : list;
 }
 
 function offersOf(p: TowerProduct): WholesaleOffer[] {
@@ -43,7 +50,8 @@ export function productOf(p: TowerProduct): Product {
   const first = formats[0];
   const retail = p.retail ?? null;
   const offers = p.offers ?? [];
-  const cardPrice = offers.length > 0 ? (offers[0].EXW ?? offers[0].FOB) : p.price;
+  // Carte : prix de l'emballage par défaut, sinon le prix publié du produit.
+  const cardPrice = offers.length > 0 ? (offers[0].EXW ?? offers[0].FOB) : first ? first.price : p.price;
   return {
     id: p.id,
     name: p.name,
@@ -85,9 +93,13 @@ export type SiteCatalog = {
 };
 
 export function siteCatalog(doc: TowerCatalog | null): SiteCatalog {
-  const products = (doc?.products ?? []).map(productOf);
+  const all = (doc?.products ?? []).map(productOf);
+  // Particuliers : seulement les produits emballés. La tour publie aussi les produits frais
+  // allumés pour les particuliers, toujours en euros quel que soit le pays : ils n'y ont pas leur place.
+  const products = doc?.resolved.space === 'b2c' ? all.filter((p) => p.packed) : all;
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
-  const categories = (doc?.categories ?? []).map((c) => ({
+  const used = new Set(products.map((p) => p.category));
+  const categories = (doc?.categories ?? []).filter((c) => used.has(c.id)).map((c) => ({
     id: c.id,
     label: c.label,
     image: photoUrl(c.image, c.image && 'product' in c.image && c.image.product ? (byId[c.image.product]?.image ?? '') : ''),

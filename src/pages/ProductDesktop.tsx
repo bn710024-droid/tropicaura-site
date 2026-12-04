@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useAnimation, useMotionValue, useSpring } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { IoBagHandleOutline, IoChevronBack, IoChevronForward, IoClose, IoDocumentTextOutline, IoHeart, IoHeartOutline, IoPlay } from 'react-icons/io5';
 import { SplitTitle } from '../components/desktop/SplitTitle';
+import { BoundedImage } from '../components/desktop/BoundedImage';
 import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
@@ -23,10 +24,7 @@ import type { Product } from '../lib/types';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const BAR = 72;
-const THUMBS = 32 + 64 + 24; // marge basse + rangée de vignettes + respiration au-dessus
-const NEIGHBOR = 140;
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
-const rad = (d: number) => (d * Math.PI) / 180;
 
 function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -57,10 +55,10 @@ function Leaves() {
     return () => window.removeEventListener('mousemove', onMove);
   }, [x, y]);
   return (
-    <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ x: sx, y: sy, bottom: THUMBS }}>
-      <img src="/decor/leaf-blur.webp" alt="" className="absolute left-[3%] top-[10%] w-[96px] rotate-[-24deg] opacity-45" />
-      <img src="/decor/leaf-soft.webp" alt="" className="absolute left-[1%] top-[52%] w-[64px] rotate-[140deg] opacity-55" />
-      <img src="/decor/leaf.webp" alt="" className="absolute right-[6%] top-[58%] w-[54px] rotate-[38deg] opacity-70" />
+    <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-0" style={{ x: sx, y: sy }}>
+      <img src="/decor/leaf-blur.webp" alt="" className="absolute left-[3%] top-[40%] w-[96px] rotate-[-24deg] opacity-45" />
+      <img src="/decor/leaf-soft.webp" alt="" className="absolute left-[1%] top-[60%] w-[64px] rotate-[140deg] opacity-55" />
+      <img src="/decor/leaf.webp" alt="" className="absolute right-[6%] top-[50%] w-[54px] rotate-[38deg] opacity-70" />
     </motion.div>
   );
 }
@@ -85,13 +83,13 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
   const button = 'relative grid h-11 w-11 place-items-center rounded-full border transition-colors';
   const glass = { borderColor: scrolled ? 'rgba(255,255,255,0.16)' : 'color-mix(in oklch, currentColor 22%, transparent)', background: scrolled ? 'rgba(255,255,255,0.08)' : 'color-mix(in oklch, currentColor 8%, transparent)' };
   return (
-    <header className="fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter] duration-300" style={{ height: BAR, color, backgroundColor: scrolled ? 'rgba(10,12,8,0.55)' : 'transparent', backdropFilter: scrolled ? 'blur(18px)' : 'none' }}>
+    <header className="fixed inset-x-0 top-0 z-40 transition-colors duration-300 pointer-events-none" style={{ height: BAR, color }}>
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-12">
-        <div>
+        <div className="pointer-events-auto">
           <button type="button" onClick={back} aria-label="Retour" title="Retour" className={button} style={glass}><IoChevronBack size={21} /></button>
         </div>
-        <button type="button" onClick={() => navigate('/')} className="font-label text-[22px] font-black tracking-[0.12em]" aria-label="TROPICAURA, Marché">TROPICAURA</button>
-        <div className="flex justify-end gap-2.5">
+        <div />
+        <div className="flex justify-end gap-2.5 pointer-events-auto">
           <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
@@ -143,6 +141,56 @@ function Panel({ title, children, className = '' }: { title: string; children: R
       <h2 className="font-display text-[30px] leading-tight">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+/**
+ * Voisin de l'arc : flou et à moitié transparent ; au survol il devient net, s'entoure d'un halo
+ * de sa teinte et fait un petit saut (ressort 500 / 15, puis retour 300 / 20). Il apparaît après
+ * le produit principal (650 ms), une seule fois.
+ */
+function Neighbor({ p, side, box, scene, onGo }: {
+  p: Product;
+  side: 1 | -1;
+  box: { left: number; top: number; width: number; height: number };
+  scene: { targetArea: number; maxW: number; maxH: number };
+  onGo: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const [appeared, setAppeared] = useState(false);
+  const hop = useAnimation();
+  const enter = async () => {
+    setHovered(true);
+    await hop.start({ y: -14, scale: 1.08, transition: { type: 'spring', stiffness: 500, damping: 15 } });
+    hop.start({ y: 0, scale: 1, transition: { type: 'spring', stiffness: 300, damping: 20 } });
+  };
+  const leave = () => {
+    setHovered(false);
+    hop.start({ y: 0, scale: 1, transition: { duration: 0.2 } });
+  };
+  return (
+    <motion.button
+      type="button"
+      onClick={onGo}
+      aria-label={`${side > 0 ? 'Produit suivant' : 'Produit précédent'} : ${p.name}`}
+      className="absolute z-[1] grid place-items-center rounded-full"
+      style={box}
+      initial={{ opacity: 0, filter: 'blur(2px)', boxShadow: '0 0 0px rgba(0,0,0,0)' }}
+      animate={{
+        opacity: hovered ? 1 : 0.5,
+        filter: hovered ? 'blur(0px)' : 'blur(2px)',
+        boxShadow: hovered ? `0 0 24px ${p.tint}66` : '0 0 0px rgba(0,0,0,0)',
+        transition: { delay: appeared ? 0 : 0.65, duration: 0.3, ease: EASE },
+      }}
+      onAnimationComplete={() => setAppeared(true)}
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+    >
+      <motion.div animate={hop} initial={{ y: 0, scale: 1 }} className="h-full w-full">
+        <BoundedImage src={p.image} width={box.width} height={box.height} {...scene} />
+      </motion.div>
+    </motion.button>
   );
 }
 
@@ -233,16 +281,29 @@ export function ProductDesktop({ productId }: { productId: string }) {
   const hasLogistics = !!(pro && (pro.logistics.port || pro.logistics.airport || pro.logistics.station));
   const proPanels = [hasAbout, hasLogistics, !!pro?.terms].filter(Boolean).length;
 
-  // Scène : produit de 480 à 520 px ; voisins sur un arc autour de lui (±35° et ±60° depuis la
-  // verticale), à distance fixe du produit pour ne jamais le toucher, et tout entiers sous la barre.
-  const usable = Math.max(0, stage.h - THUMBS);
-  const cx = stage.w / 2;
-  const cy = usable / 2 + 8;
-  const GAP = 16;
-  const TOP = 8; // marge entre le haut de la scène et le voisin le plus haut
-  const fitS = 2 * ((cy - NEIGHBOR / 2 - TOP) / Math.cos(rad(35)) - NEIGHBOR / 2 - GAP);
-  const S = Math.round(Math.max(480, Math.min(520, fitS, usable - 24)));
-  const R = S / 2 + NEIGHBOR / 2 + GAP;
+  /**
+   * Scène, proportions relevées sur la maquette en 1440 × 900 et suivies par la taille de la scène :
+   *  - produit posé sur le sol à 70 % de la hauteur, surface visible 120 000 px² (460 × 420 au plus) ;
+   *  - quatre voisins à des places fixes (34 % / 66 % à 15 % de haut, 12 % / 88 % à 26 %), surface
+   *    18 000 px² (160 × 150 au plus) ; le produit reste à 56 px sous la rangée des voisins.
+   */
+  const area = (stage.w * stage.h) / (1440 * 900);
+  const linear = Math.sqrt(area);
+  const floor = stage.h * 0.7;
+  const prodW = 460 * linear;
+  const prodH = Math.max(0, Math.min(420 * linear, floor - stage.h * 0.3 - 56 * linear));
+  const prodBox = { left: stage.w / 2 - prodW / 2, top: floor - prodH, width: prodW, height: prodH };
+  const prodScene = { targetArea: 120000 * area, maxW: prodW, maxH: prodH };
+  const nW = 160 * linear;
+  const nH = 150 * linear;
+  const neighborScene = { targetArea: 18000 * area, maxW: nW, maxH: nH };
+  const slots = [
+    { k: -1, x: 0.34, y: 0.15 },
+    { k: 1, x: 0.66, y: 0.15 },
+    { k: -2, x: 0.12, y: 0.26 },
+    { k: 2, x: 0.88, y: 0.26 },
+  ] as const;
+
   // Vignettes : 7 au plus, centrées sur le produit affiché (aucune n'est coupée).
   const MAX_THUMBS = 7;
   const thumbs =
@@ -253,8 +314,8 @@ export function ProductDesktop({ productId }: { productId: string }) {
           return { p: ring[(idx + k + ring.length * 4) % ring.length], k };
         });
   const seen = new Set([product.id]);
-  const neighbors = ([[-1, -35], [1, 35], [-2, -60], [2, 60]] as const)
-    .map(([k, angle]) => ({ p: ring[(idx + k + ring.length * 4) % ring.length], k, angle }))
+  const neighbors = slots
+    .map(({ k, x, y }) => ({ p: ring[(idx + k + ring.length * 4) % ring.length], k, box: { left: stage.w * x - nW / 2, top: stage.h * y - nH / 2, width: nW, height: nH } }))
     .filter(({ p }) => p && !seen.has(p.id) && !!seen.add(p.id));
 
   return (
@@ -284,41 +345,30 @@ export function ProductDesktop({ productId }: { productId: string }) {
       />
 
       {/* Premier écran : 100 vh, sous la barre de fiche ; rien ne déborde ni ne défile. */}
-      <section className="relative z-10 mx-auto grid h-dvh min-h-[700px] max-w-[1440px] grid-cols-12 gap-x-6 px-12" style={{ paddingTop: BAR }}>
-        <div ref={stageRef} className="relative col-span-7 overflow-hidden">
+      <section className="relative z-10 mx-auto grid min-h-dvh max-w-[1440px] grid-cols-12 gap-x-6 px-12 pt-8">
+        <div ref={stageRef} className="relative col-span-7">
           <Leaves />
-          {/* Voisins : 140 px, opacité 0,5, flou 2 px, rognés dans la scène. */}
+          {/* Voisins de l'arc */}
           <AnimatePresence initial={false}>
             {stage.w > 0 &&
-              neighbors.map(({ p, k, angle }) => (
-                <motion.button
-                  key={`${p.id}@${k}`}
-                  type="button"
-                  onClick={() => go(p, k > 0 ? 1 : -1)}
-                  aria-label={`${k > 0 ? 'Produit suivant' : 'Produit précédent'} : ${p.name}`}
-                  className="absolute z-[1] grid place-items-center"
-                  style={{ width: NEIGHBOR, height: NEIGHBOR, left: cx + R * Math.sin(rad(angle)) - NEIGHBOR / 2, top: cy - R * Math.cos(rad(angle)) - NEIGHBOR / 2, filter: 'blur(2px)' }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.5, transition: { delay: 0.38, duration: 0.4 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                  whileHover={{ opacity: 0.8 }}
-                >
-                  <img src={p.image} alt="" draggable={false} className="h-full w-full object-contain" />
-                </motion.button>
+              neighbors.map(({ p, k, box }) => (
+                <Neighbor key={`${p.id}@${k}`} p={p} side={k > 0 ? 1 : -1} box={box} scene={neighborScene} onGo={() => go(p, k > 0 ? 1 : -1)} />
               ))}
           </AnimatePresence>
 
-          {/* Produit actif : sort en tournant (0° → +90°, 380 ms), le nouveau entre (−90° → 0°, 650 ms). */}
+          {/* Produit actif : boîte fixe en bas. Le nouveau entre sans changer la boîte. */}
           {stage.w > 0 && (
-            <div className="absolute z-[2]" style={{ left: cx - S / 2, top: cy - S / 2, width: S, height: S }}>
+            <div className="absolute z-[2]" style={prodBox}>
+              {/* Ombre au sol fixe, commune à tous */}
+              <div className="absolute left-1/2 bottom-[-16px] h-8 w-[60%] -translate-x-1/2 rounded-[50%] bg-black/40 blur-[12px]" />
               <AnimatePresence mode="wait" initial={false} custom={dir}>
                 <motion.div
                   key={product.id}
                   className="absolute inset-0 cursor-grab active:cursor-grabbing"
-                  style={{ transformOrigin: '50% 160%' }}
-                  initial={{ rotate: -90 * dir, scale: 0.85, opacity: 0 }}
+                  style={{ transformOrigin: '50% 100%' }}
+                  initial={{ rotate: 90 * dir, opacity: 0 }}
                   animate={{ rotate: 0, scale: 1, opacity: 1, transition: { duration: 0.65, ease: EASE } }}
-                  exit={{ rotate: 90 * dir, opacity: 0, transition: { duration: 0.38, ease: [0.4, 0, 1, 1] } }}
+                  exit={{ rotate: -90 * dir, opacity: 0, transition: { duration: 0.38, ease: [0.4, 0, 1, 1] } }}
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.3}
@@ -328,18 +378,16 @@ export function ProductDesktop({ productId }: { productId: string }) {
                 >
                   {/* Emballage choisi : la photo « produit dans l'emballage » remplace le produit (fondu 300 ms). */}
                   <AnimatePresence initial={false}>
-                    <motion.img
+                    <motion.div
                       key={image}
-                      src={image}
-                      alt={product.name}
-                      draggable={false}
-                      fetchPriority="high"
-                      className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.4)]"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.3 }}
-                    />
+                      className="absolute inset-0"
+                    >
+                      <BoundedImage src={image} alt={product.name} width={prodW} height={prodH} {...prodScene} anchor="bottom" priority />
+                    </motion.div>
                   </AnimatePresence>
                 </motion.div>
               </AnimatePresence>

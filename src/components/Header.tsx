@@ -7,6 +7,7 @@ import { useDesktop } from '../lib/useDesktop';
 import { normalize } from '../lib/rules';
 import { priceText } from '../lib/format';
 import { CONTAINER } from '../lib/layout';
+import { CountryPicker } from './CountryPicker';
 
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
@@ -116,6 +117,8 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
             </NavLink>
           ))}
         </nav>
+
+        <CountryPicker />
 
         {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
 

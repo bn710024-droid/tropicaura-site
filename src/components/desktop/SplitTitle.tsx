@@ -74,13 +74,13 @@ export function SplitTitle({ id, kicker, name, ink, contrast, width }: { id: str
             {kicker}
           </motion.p>
           <h1 className="sr-only">{name}</h1>
-          <p aria-hidden className="mt-2 flex flex-wrap font-label font-black uppercase" style={{ fontSize: size, lineHeight: 0.9, letterSpacing: '0.01em', columnGap: '0.25em' }}>
+          <p aria-hidden className="mt-2 flex flex-wrap font-label font-black uppercase" style={{ fontSize: size, lineHeight: 1.05, letterSpacing: '0.01em', columnGap: '0.25em' }}>
             {words.map((w, wi) => (
               <span key={wi} className="inline-flex whitespace-nowrap">
                 {Array.from(w).map((ch, ci) => {
                   const i = offsets[wi] + ci;
                   return (
-                    <span key={ci} className="-mt-[0.18em] inline-block overflow-hidden pb-[0.04em] pt-[0.18em]">
+                    <span key={ci} className="inline-block overflow-hidden pb-[0.05em] pt-[0.05em]">
                       <motion.span
                         className="inline-block will-change-transform"
                         variants={{

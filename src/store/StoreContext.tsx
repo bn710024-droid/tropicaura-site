@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { checkQuantity as checkQuantityRule, round2 } from '../lib/rules';
-import { browserCountry, browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
+import { browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
 import { fetchTracking, type Tracked } from '../lib/follow';
 import type {
@@ -19,6 +19,25 @@ import type {
 } from '../lib/types';
 
 const STORAGE_KEY = 'tropicaura-web-client-v1';
+/** Pays d'un visiteur qui n'a encore rien choisi. */
+const DEFAULT_COUNTRY = 'SN';
+
+type BySpace<T> = Record<Space, T>;
+
+/**
+ * Ancien format (un seul panier, une seule liste de favoris) : le panier va aux particuliers (les
+ * pros n'ont pas de panier) ; les favoris vont aux deux espaces, chacun ne montre que les siens.
+ */
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isCart = (v: unknown): v is Record<string, number> => isObject(v) && Object.values(v).every((q) => typeof q === 'number' && q > 0);
+const isFavs = (v: unknown): v is string[] => Array.isArray(v) && v.every((id) => typeof id === 'string');
+
+/** Lecture tolérante : une valeur abîmée donne une liste vide, jamais une page cassée ni un compte perdu. */
+function bySpace<T>(raw: unknown, valid: (v: unknown) => v is T, empty: () => T, legacyToB2b: boolean): BySpace<T> {
+  const one = (v: unknown) => (valid(v) ? v : empty());
+  if (isObject(raw) && ('b2c' in raw || 'b2b' in raw)) return { b2c: one(raw.b2c), b2b: one(raw.b2b) };
+  return { b2c: one(raw), b2b: legacyToB2b ? one(raw) : empty() };
+}
 
 type Persisted = {
   /** Particulier ou grossiste / importateur : choisi à la première visite, modifiable. */
@@ -27,8 +46,9 @@ type Persisted = {
   country: string | null;
   lang: Lang;
   account: Account | null;
-  favorites: string[];
-  cart: Record<string, number>;
+  /** Particuliers et pros sont deux espaces séparés : un panier et des favoris par espace. */
+  favorites: BySpace<string[]>;
+  cart: BySpace<Record<string, number>>;
   address: Address | null;
   phone: string;
   email: string;
@@ -48,8 +68,8 @@ function loadPersisted(): Persisted {
       country: typeof parsed.country === 'string' ? parsed.country : null,
       lang: ['fr', 'en', 'nl', 'ar'].includes(parsed.lang) ? parsed.lang : browserLang(),
       account: parsed.account ?? null,
-      favorites: parsed.favorites ?? [],
-      cart: parsed.cart ?? {},
+      favorites: bySpace(parsed.favorites, isFavs, () => [], true),
+      cart: bySpace(parsed.cart, isCart, () => ({}), false),
       address: parsed.address ?? null,
       phone: parsed.phone ?? '',
       email: parsed.email ?? '',
@@ -64,8 +84,8 @@ function loadPersisted(): Persisted {
       country: null,
       lang: browserLang(),
       account: null,
-      favorites: [],
-      cart: {},
+      favorites: { b2c: [], b2b: [] },
+      cart: { b2c: {}, b2b: {} },
       address: null,
       phone: '',
       email: '',
@@ -224,8 +244,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [chosenCountry, setChosenCountry] = useState<string | null>(initial.country);
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [account, setAccount] = useState<Account | null>(initial.account);
-  const [favorites, setFavorites] = useState<string[]>(initial.favorites);
-  const [cart, setCart] = useState<Record<string, number>>(initial.cart);
+  const [favoritesBySpace, setFavoritesBySpace] = useState<BySpace<string[]>>(initial.favorites);
+  const [cartBySpace, setCartBySpace] = useState<BySpace<Record<string, number>>>(initial.cart);
   const [address, setAddressState] = useState<Address | null>(initial.address);
   const [phone, setPhone] = useState(initial.phone);
   const [email, setEmail] = useState(initial.email);
@@ -240,8 +260,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       country: chosenCountry,
       lang,
       account,
-      favorites,
-      cart,
+      favorites: favoritesBySpace,
+      cart: cartBySpace,
       address,
       phone,
       email,
@@ -251,16 +271,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       missingRequests,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [account, favorites, cart, address, phone, email, incoterm, orders, proRequests, missingRequests, visitor, chosenCountry, lang]);
+  }, [account, favoritesBySpace, cartBySpace, address, phone, email, incoterm, orders, proRequests, missingRequests, visitor, chosenCountry, lang]);
 
   // Espace : celui du compte s'il y en a un, sinon le choix de la première visite.
   const accountPro = account ? account.type === 'grossiste' || account.type === 'importateur' : null;
   const space: Space = accountPro === null ? (visitor ?? 'b2c') : accountPro ? 'b2b' : 'b2c';
   const isPro = space === 'b2b';
-  // Pays : celui du compte (il décide de la devise), sinon celui choisi, sinon celui du navigateur.
-  const country = account?.country || chosenCountry || browserCountry();
-  const [doc, setDoc] = useState<TowerCatalog | null>(null);
+  // Panier et favoris de l'espace affiché ; l'autre espace garde les siens, intacts.
+  const favorites = favoritesBySpace[space];
+  const cart = cartBySpace[space];
+  const setFavorites = useCallback(
+    (next: (f: string[]) => string[]) => setFavoritesBySpace((all) => ({ ...all, [space]: next(all[space]) })),
+    [space],
+  );
+  const setCart = useCallback(
+    (next: Record<string, number> | ((c: Record<string, number>) => Record<string, number>)) =>
+      setCartBySpace((all) => ({ ...all, [space]: typeof next === 'function' ? next(all[space]) : next })),
+    [space],
+  );
+  // Pays : celui du compte (il décide de la devise), sinon celui choisi, sinon le Sénégal.
+  const country = account?.country || chosenCountry || DEFAULT_COUNTRY;
+  const [received, setDoc] = useState<TowerCatalog | null>(null);
   useEffect(() => watchCatalog(space, country, lang, setDoc), [space, country, lang]);
+  // Seul le catalogue calculé pour l'espace et le pays affichés compte : après un changement de
+  // pays, l'ancien (autres prix, autre devise) disparaît tout de suite au lieu de rester commandable
+  // jusqu'à la réponse de la tour.
+  const doc = received && received.resolved.space === space && received.resolved.country === country.toUpperCase() ? received : null;
   const catalog = useMemo(() => siteCatalog(doc), [doc]);
   // Suivi des commandes et demandes du compte, réglé par l'équipe dans la tour (comme l'app).
   const [tracking, setTracking] = useState<Record<string, Tracked>>({});
@@ -313,7 +349,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return [...f, id];
     });
     return added;
-  }, []);
+  }, [setFavorites]);
 
   // La tour n'envoie que ce qui est proposé dans le pays du visiteur.
   const isVisible = useCallback((p: Product) => !!catalog.byId[p.id], [catalog]);
@@ -327,7 +363,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       else next[lineId] = qty;
       return next;
     });
-  }, []);
+  }, [setCart]);
 
   const addToCart = useCallback(
     (lineId: string, qty?: number) => {
@@ -336,7 +372,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const startQty = qty ?? resolved.min;
       setCart((c) => ({ ...c, [lineId]: (c[lineId] ?? 0) + startQty }));
     },
-    [catalog],
+    [catalog, setCart],
   );
 
   const cartLines: CartLine[] = useMemo(
@@ -441,7 +477,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }).then((result) => setOrders((os) => os.map((o) => (o.reference === reference ? { ...o, sent: result } : o))));
       return order;
     },
-    [cartLines, resolveLineBound, subtotalsByCurrency, doc, account, email, phone],
+    [cartLines, resolveLineBound, subtotalsByCurrency, doc, account, email, phone, setCart],
   );
 
 
@@ -489,7 +525,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       return req;
     },
-    [catalog, account],
+    [catalog, account, setCart],
   );
 
   const sendProgramme = useCallback(

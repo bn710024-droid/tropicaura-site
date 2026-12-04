@@ -17,7 +17,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function Profile() {
-  const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests } = useStore();
+  const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests, catalog } = useStore();
   const navigate = useNavigate();
 
   if (!account) {
@@ -30,7 +30,7 @@ export function Profile() {
 
   const country = COUNTRIES.find((c) => c.code === account.country)?.name ?? '';
   const shortcuts = [
-    { to: '/favoris', label: 'Mes favoris', count: favorites.length, icon: IoHeartOutline },
+    { to: '/favoris', label: 'Mes favoris', count: favorites.filter((id) => !!catalog.byId[id]).length, icon: IoHeartOutline },
     isPro
       ? { to: '/commandes', label: 'Mes demandes', count: proRequests.length, icon: IoDocumentTextOutline }
       : { to: '/commandes', label: 'Mes commandes', count: orders.length, icon: IoReceiptOutline },
