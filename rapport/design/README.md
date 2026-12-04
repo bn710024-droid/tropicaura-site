@@ -134,3 +134,14 @@ Contrôles :
 | Chevauchements | 60/60 |
 | Animations | 13/13 |
 | Envois à la tour pendant les tests | aucun |
+
+**Lot 3 en ligne** (`f094740`), vérifié sur https://tropicaura-site.vercel.app (`emballages/en-ligne/`) :
+
+| Contrôle | Résultat |
+|---|---|
+| Chevauchements | 60/60 |
+| Animations | 13/13 |
+| Parcours | 7/7 |
+| Bouton « Ajouter » visible sans défiler (baobab, grenade, mangue ; 1366×768, 1280×800, 1440×900) | oui |
+
+Le cas « 5 emballages » n'a été vu que sur la tour locale : aucun produit en ligne n'en a encore autant.
