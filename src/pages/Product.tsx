@@ -269,7 +269,6 @@ export function ProductPage() {
               </div>
 
               <motion.button
-                whileTap={{ scale: 0.95 }}
                 whileHover={{ scale: 1.03 }}
                 transition={springSnap}
                 onClick={onAddToCart}

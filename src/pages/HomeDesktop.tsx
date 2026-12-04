@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { IoAdd, IoChevronBack, IoChevronForward, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { Header } from '../components/Header';
@@ -12,6 +12,7 @@ import { tintGlow } from '../lib/tint';
 import { countdown } from '../components/desktop/BuyCard';
 import type { Product } from '../lib/types';
 import { Backdrop, Glow } from '../mobile/kit';
+import { listItem } from '../lib/motion';
 import { COUNTRIES } from '../lib/countries';
 
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
@@ -21,15 +22,17 @@ function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; inde
   const status = isPro && p.pro ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
   return (
     <motion.article
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // Entrée : FadeInDown de l'application (lib/motion.ts, listItem).
+      variants={listItem}
+      custom={index}
+      initial="hidden"
+      whileInView="show"
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.5, delay: Math.min(index, 10) * 0.04, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -6, boxShadow: tintGlow(p.tint) }}
       className="group relative rounded-[30px] border border-line"
       style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.035))', marginTop: 64 }}
     >
-      <button type="button" onClick={onOpen} className="block w-full text-left" aria-label={`${p.name}, ${priceText(p)}`}>
+      <button type="button" data-press="card" onClick={onOpen} className="block w-full text-left" aria-label={`${p.name}, ${priceText(p)}`}>
         <div className="relative h-[110px]">
           <Glow color={p.tint} width={260} height={190} opacity={0.42} style={{ left: '50%', top: -96, transform: 'translateX(-50%)' }} />
           <img src={p.image} alt="" loading={index < 8 ? 'eager' : 'lazy'} className="absolute left-1/2 top-[-72px] h-[170px] w-[88%] -translate-x-1/2 object-contain transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.04]" />
@@ -47,12 +50,12 @@ function Card({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; inde
         </div>
       </button>
       <div className="absolute bottom-5 right-5 flex items-center gap-1">
-        <motion.button type="button" whileTap={{ scale: 0.8 }} onClick={onFav} aria-pressed={fav} aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`} className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10">
+        <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`} className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10">
           {fav ? <IoHeart size={22} color="#FF5D62" /> : <IoHeartOutline size={22} className="text-fg-dim" />}
-        </motion.button>
-        <motion.button type="button" whileTap={{ scale: 0.86 }} onClick={onAdd} aria-label={`Ajouter ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf">
+        </button>
+        <button type="button" data-press="add" onClick={onAdd} aria-label={`Ajouter ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf">
           <IoAdd size={22} />
-        </motion.button>
+        </button>
       </div>
     </motion.article>
   );
@@ -118,7 +121,7 @@ export function HomeDesktop() {
           {shelves.map((f) => {
             const on = f.id === filter;
             return (
-              <motion.button key={f.id} type="button" whileHover={{ y: -3 }} whileTap={{ scale: 0.94 }} onClick={() => setFilter(f.id)} aria-pressed={on} className="flex w-[92px] shrink-0 flex-col items-center gap-2.5">
+              <motion.button key={f.id} type="button" whileHover={{ y: -3 }} onClick={() => setFilter(f.id)} aria-pressed={on} className="flex w-[92px] shrink-0 flex-col items-center gap-2.5">
                 <span className={`grid h-[72px] w-[72px] place-items-center rounded-full transition-colors ${on ? 'border-2 border-leaf bg-[rgba(168,213,79,0.2)]' : 'border border-line bg-surface hover:border-line-strong'}`}>
                   {f.image && <img src={f.image} alt="" className="h-11 w-11 object-contain" />}
                 </span>
@@ -164,9 +167,12 @@ export function HomeDesktop() {
             {doc && <span className="text-[14px] font-semibold text-fg-faint">{list.length} produit{list.length > 1 ? 's' : ''}</span>}
           </div>
           <div className="mt-6 grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">
-            {list.map((p, i) => (
-              <Card key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
-            ))}
+            {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
+            <AnimatePresence>
+              {list.map((p, i) => (
+                <Card key={p.id} p={p} index={i} isPro={isPro} fav={favorites.includes(p.id)} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => add(p)} />
+              ))}
+            </AnimatePresence>
           </div>
           {/* Catalogue du pays pas encore reçu (premier chargement, changement de pays) : on attend, sans annoncer un rayon vide. */}
           {!doc && <p aria-busy="true" className="mt-10 text-center text-[16px] text-fg-dim">Chargement du catalogue…</p>}

@@ -142,9 +142,12 @@ export function Favorites() {
             <EmptyState icon={<IoHeartOutline size={40} />} title="Aucun favori pour l'instant" body="Touchez le cœur d'un produit pour le retrouver ici." cta="Parcourir l'étal" onPress={() => navigate('/')} />
           ) : (
             <div className="grid grid-cols-4 gap-5 xl:grid-cols-5">
-              {list.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} fav onToggleFav={toggleFavorite} onAdd={onAdd} />
-              ))}
+              {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
+              <AnimatePresence>
+                {list.map((p, i) => (
+                  <ProductCard key={p.id} product={p} index={i} fav onToggleFav={toggleFavorite} onAdd={onAdd} />
+                ))}
+              </AnimatePresence>
             </div>
           )}
         </motion.div>

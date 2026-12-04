@@ -34,7 +34,6 @@ export function CategoryRail({ active, onChange, available }: Props) {
             role="radio"
             aria-checked={on}
             onClick={() => onChange(f.id)}
-            whileTap={{ scale: 0.92 }}
             transition={springSnap}
             className="flex shrink-0 flex-col items-center gap-1.5"
           >

@@ -16,9 +16,16 @@ import { Profile } from './pages/Profile';
 import { Auth } from './pages/Auth';
 import { Success } from './pages/Success';
 import { pageVariants } from './lib/motion';
+import { installPress } from './lib/press';
 
 /** Remonte en haut à chaque navigation, sauf vers une fiche produit qui gère sa propre
  * remontée douce au choix d'un format (évite un double saut). */
+/** Toucher de l'application sur tout le site : bulle, enfoncement et rebond (lib/press.ts). */
+function Press() {
+  useEffect(() => installPress(), []);
+  return null;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -51,7 +58,7 @@ function AnimatedRoutes() {
 
 function Page({ children }: { children: React.ReactNode }) {
   return (
-    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit">
+    <motion.div data-page variants={pageVariants} initial="initial" animate="animate" exit="exit">
       {children}
     </motion.div>
   );
@@ -93,6 +100,7 @@ function Screens() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="never">
+      <Press />
       <StoreProvider>
         <ToastProvider>
           <BrowserRouter>

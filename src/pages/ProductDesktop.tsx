@@ -90,7 +90,7 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
         </div>
         <div />
         <div className="flex justify-end gap-2.5 pointer-events-auto">
-          <button type="button" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
+          <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
           <button type="button" onClick={() => navigate(isPro ? '/commandes' : '/panier')} aria-label={isPro ? 'Mes demandes' : 'Mon panier'} title={isPro ? 'Mes demandes' : 'Mon panier'} className={button} style={glass}>

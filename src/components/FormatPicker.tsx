@@ -30,7 +30,6 @@ export function FormatPicker({ product, formats, selected, onSelect }: Props) {
         {!product.packed && (
         <motion.button
           layout
-          whileTap={{ scale: 0.96 }}
           whileHover={{ y: -2 }}
           transition={springSnap}
           type="button"
@@ -70,7 +69,6 @@ export function FormatPicker({ product, formats, selected, onSelect }: Props) {
             <motion.button
               key={f.id}
               layout
-              whileTap={{ scale: 0.96 }}
               whileHover={{ y: -2 }}
               transition={springSnap}
               type="button"

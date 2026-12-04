@@ -18,7 +18,6 @@ export function Stepper({ label, onMinus, onPlus, minusRemoves, canPlus = true, 
       className={`inline-flex items-center gap-1 rounded-full border border-line bg-surface ${compact ? 'h-9 px-1' : 'h-11 px-1.5'}`}
     >
       <motion.button
-        whileTap={{ scale: 0.86 }}
         transition={springSnap}
         type="button"
         onClick={onMinus}
@@ -35,7 +34,6 @@ export function Stepper({ label, onMinus, onPlus, minusRemoves, canPlus = true, 
         className="tabular-nums block min-w-[4.5rem] text-center text-sm font-bold text-fg"
       />
       <motion.button
-        whileTap={{ scale: 0.86 }}
         transition={springSnap}
         type="button"
         onClick={onPlus}

@@ -9,26 +9,27 @@ export const springSnap: Transition = { type: 'spring', stiffness: 520, damping:
 /** Ressort plus ample — apparition de panneaux, sélection de carte, carrousel. */
 export const springSoft: Transition = { type: 'spring', stiffness: 260, damping: 26, mass: 0.7 };
 
-/** Pression tactile/souris : s'enfonce légèrement puis rebondit (repris de `.press`/PressableScale). */
+/**
+ * Survol seulement : l'enfoncement au clic est commun à tout le site (lib/press.ts, valeurs de
+ * l'application) ; un `whileTap` ici s'y ajouterait.
+ */
 export const pressTap = {
-  whileTap: { scale: 0.94 },
   whileHover: { scale: 1.03 },
   transition: springSnap,
 };
 
-/** Pression plus marquée (boutons principaux, carte de format). */
-export const pressTapDeep = {
-  whileTap: { scale: 0.96 },
-  transition: springSnap,
-};
-
-/** Apparition échelonnée d'une grille/liste (FadeInDown de la référence). */
+/**
+ * Apparition d'une carte : FadeInDown de l'application (components/ProductCard.tsx) — opacité 0
+ * et 25 px plus bas (valeurs de reanimated 4.7.1), 420 ms, courbe par défaut de withTiming
+ * (inOut quad) ; décalage 55 ms pour les six premières, puis 0 ou 60 ms selon la colonne.
+ */
+export const cardDelay = (i: number) => (i < 6 ? i * 0.055 : (i % 2) * 0.06);
 export const listItem: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 25 },
   show: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { ...springSoft, delay: Math.min(i, 8) * 0.045 },
+    transition: { duration: 0.42, ease: [0.455, 0.03, 0.515, 0.955], delay: cardDelay(i) },
   }),
 };
 
@@ -39,11 +40,16 @@ export const cartLineVariants: Variants = {
   exit: { opacity: 0, x: -24, transition: { duration: 0.18 } },
 };
 
-/** Transition de page (glissement doux + fondu), sens repris de SWIPE_FORWARD de référence. */
+/**
+ * Changement de page : celui de l'application sur ordinateur (screens/MainScreen.tsx,
+ * DesktopPage) — la page entre en 320 ms (fondu + 14 px vers le haut), sort en 140 ms,
+ * courbe Easing.out(Easing.cubic).
+ */
+const EASE_OUT_CUBIC = [0.215, 0.61, 0.355, 1] as const;
 export const pageVariants: Variants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { ...springSoft, delay: 0.02 } },
-  exit: { opacity: 0, y: -6, transition: { duration: 0.14 } },
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE_OUT_CUBIC } },
+  exit: { opacity: 0, y: 14, transition: { duration: 0.14, ease: EASE_OUT_CUBIC } },
 };
 
 /** Fondu-échelle d'une photo de produit au changement de format/variante (ArcCarousel). */

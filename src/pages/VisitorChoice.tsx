@@ -34,7 +34,6 @@ export function VisitorChoice() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -6 }}
-            whileTap={{ scale: 0.97 }}
             className="flex min-h-[180px] flex-col justify-between rounded-[30px] border border-line-strong bg-surface p-7 text-left backdrop-blur"
           >
             <span>

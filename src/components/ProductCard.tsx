@@ -30,6 +30,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
       <motion.button
         {...pressTap}
         type="button"
+        data-press="heart"
         onClick={() => onToggleFav(p.id)}
         aria-pressed={fav}
         aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
@@ -67,7 +68,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
           className="relative h-28 w-28 object-contain drop-shadow-xl"
         />
       </Link>
-      <Link to={`/produit/${p.id}`} className="min-w-0">
+      <Link data-press="card" to={`/produit/${p.id}`} className="min-w-0">
         <h3 className="truncate font-bold text-fg">{p.name}</h3>
         <p className="truncate text-xs text-fg-faint">
           {p.origin}
@@ -81,6 +82,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
         <motion.button
           {...pressTap}
           type="button"
+          data-press="add"
           onClick={() => onAdd(p.id)}
           aria-label={`Ajouter ${p.name} au panier`}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf text-on-leaf hover:brightness-110"

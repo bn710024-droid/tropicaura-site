@@ -64,7 +64,6 @@ export function RoundButton({ children, label, onClick, badge = 0, size = 46 }: 
       type="button"
       onClick={onClick}
       aria-label={badge ? `${label}, ${badge}` : label}
-      whileTap={{ scale: 0.9 }}
       transition={PRESS}
       className="relative grid shrink-0 place-items-center rounded-full border"
       style={{ width: size, height: size, background: C.surface, borderColor: C.line, color: C.text }}

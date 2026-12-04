@@ -1,13 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { IoAdd, IoCubeOutline, IoRemove } from 'react-icons/io5';
+import { IoAdd, IoCheckmark, IoCubeOutline, IoRemove } from 'react-icons/io5';
 import { useStore } from '../../store/StoreContext';
 import { useToast } from '../../store/ToastContext';
 import { money, qtyLabel } from '../../lib/format';
 import { quantityText, resolveOffer } from '../../lib/rules';
 import type { Product, ProductFormat } from '../../lib/types';
 import { ProgrammeModal } from './ProgrammeModal';
+import { BumpText } from '../BumpText';
+
+/** « Ajouté » sur le bouton pendant 1,6 s après un ajout, comme le dock de l'application (screens/ProductScreen.tsx). */
+const ADDED_MS = 1600;
+function useAdded() {
+  const [on, setOn] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return {
+    on,
+    show: () => {
+      setOn(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setOn(false), ADDED_MS);
+    },
+  };
+}
+
 
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } };
@@ -66,9 +84,11 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
   const noun = format?.noun ?? product.noun;
   const unit = format ? 'unit' : product.unit;
   const total = price === null ? null : Math.round(price * qty * 100) / 100;
+  const added = useAdded();
   const add = () => {
     if (price === null) return;
     addToCart(format ? `${product.id}:${format.id}` : product.id, qty);
+    added.show();
     toast(`${product.name}${format ? ` · ${format.label}` : ''} ajouté au panier`, { icon: 'check', action: { label: 'Voir le panier', onPress: () => navigate('/panier') } });
   };
   return (
@@ -111,11 +131,12 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
         <Qty label={qtyLabel({ unit, noun }, qty)} onMinus={() => setQty((q) => Math.max(min, q - step))} onPlus={() => setQty((q) => Math.min(max, q + step))} canMinus={qty > min} canPlus={qty + step <= max} />
         <div className="text-right">
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
-          <p className="font-display text-[28px] tabular-nums leading-tight">{total === null ? '—' : money(total, currency)}</p>
+          {/* Le total « saute » quand il change, comme dans le dock de l'application (BumpText). */}
+          <BumpText as="p" ariaLive="polite" className="font-display text-[28px] tabular-nums leading-tight" value={total === null ? '—' : money(total, currency)} />
         </div>
       </div>
-      <button type="button" onClick={add} disabled={price === null} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
-        <IoAdd size={21} /> Ajouter au panier
+      <button type="button" data-press="dock" onClick={add} disabled={price === null} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+        {added.on ? <IoCheckmark size={21} /> : <IoAdd size={21} />} {added.on ? 'Ajouté' : 'Ajouter au panier'}
       </button>
     </>
   );
@@ -129,6 +150,7 @@ function ProCard({ product }: { product: Product }) {
   const offers = product.wholesale ?? [];
   const [i, setI] = useState(0);
   const [programme, setProgramme] = useState(false);
+  const added = useAdded();
   const offer = offers[Math.min(i, offers.length - 1)];
   const line = offer ? resolveOffer(offer, catalog.rules, incoterm) : null;
   const [qty, setQty] = useState(line?.min ?? 0);
@@ -140,6 +162,7 @@ function ProCard({ product }: { product: Product }) {
   const ask = () => {
     if (!account) return navigate('/compte');
     sendProRequest({ productId: product.id, mode: line.mode, incoterm, qty, qtyText: quantityText(line, qty), note: '', unitPrice: line.noPrice ? null : line.price, containerKg: line.containerKg });
+    added.show();
     toast(`${product.name} : demande envoyée à notre équipe`, { icon: 'check' });
   };
   return (
@@ -171,11 +194,11 @@ function ProCard({ product }: { product: Product }) {
         <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
         <div className="text-right">
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
-          <p className="font-display text-[26px] tabular-nums leading-tight">{total === null ? 'Sur demande' : money(total, product.currency)}</p>
+          <BumpText as="p" ariaLive="polite" className="font-display text-[26px] tabular-nums leading-tight" value={total === null ? 'Sur demande' : money(total, product.currency)} />
         </div>
       </div>
-      <button type="button" onClick={ask} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
-        Ajouter à ma demande
+      <button type="button" data-press="dock" onClick={ask} className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
+        {added.on ? 'Ajouté à ma demande' : 'Ajouter à ma demande'}
       </button>
       {pro?.programmes !== false && (
         <button type="button" onClick={() => (account ? setProgramme(true) : navigate('/compte'))} className="mt-2.5 flex h-12 w-full items-center justify-center rounded-full border border-white/30 text-[15px] font-extrabold transition hover:bg-white/10">
