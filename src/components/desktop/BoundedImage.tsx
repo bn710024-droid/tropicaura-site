@@ -17,17 +17,28 @@ const SCAN = 256;
 const ALPHA_MIN = 10;
 const cache = new Map<string, Bounds>();
 
-/** Partie opaque de l'image, en pixels de l'image d'origine ; toute l'image si l'alpha est illisible. */
-function opaqueBounds(img: HTMLImageElement): Bounds {
+/**
+ * Partie opaque de l'image, en pixels de l'image d'origine ; toute l'image si l'alpha est illisible.
+ * L'image est d'abord réduite hors du fil principal (createImageBitmap) : dessiner la grande
+ * photo dans le canevas la décodait sur place et bloquait la page (0,5 s mesurées), pile pendant
+ * l'arrivée en rideau de la fiche.
+ */
+async function opaqueBounds(img: HTMLImageElement): Promise<Bounds> {
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
   const whole = { x: 0, y: 0, w: iw, h: ih, iw, ih };
   const k = Math.min(1, SCAN / Math.max(iw, ih));
   const sw = Math.max(1, Math.round(iw * k));
   const sh = Math.max(1, Math.round(ih * k));
-  const ctx = Object.assign(document.createElement('canvas'), { width: sw, height: sh }).getContext('2d');
+  const ctx = Object.assign(document.createElement('canvas'), { width: sw, height: sh }).getContext('2d', { willReadFrequently: true });
   if (!ctx) return whole;
-  ctx.drawImage(img, 0, 0, sw, sh);
+  try {
+    const small = await createImageBitmap(img, { resizeWidth: sw, resizeHeight: sh, resizeQuality: 'low' });
+    ctx.drawImage(small, 0, 0);
+    small.close();
+  } catch {
+    ctx.drawImage(img, 0, 0, sw, sh);
+  }
   let data: Uint8ClampedArray;
   try {
     data = ctx.getImageData(0, 0, sw, sh).data;
@@ -73,13 +84,15 @@ export function BoundedImage({ src, alt = '', width, height, targetArea, maxW, m
   if (cur !== state) setState(cur);
   const b = cur.b;
 
-  const onLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const onLoad = async (e: React.SyntheticEvent<HTMLImageElement>) => {
     if (cache.has(src)) return;
     const img = e.currentTarget;
-    const m = cur.cors ? opaqueBounds(img) : { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight, iw: img.naturalWidth, ih: img.naturalHeight };
+    const cors = cur.cors;
+    const m = cors ? await opaqueBounds(img) : { x: 0, y: 0, w: img.naturalWidth, h: img.naturalHeight, iw: img.naturalWidth, ih: img.naturalHeight };
     if (!(m.w > 0 && m.h > 0)) return;
     cache.set(src, m);
-    setState({ src, b: m, cors: cur.cors });
+    // La photo a pu changer pendant la mesure : on ne pose la mesure que sur la bonne.
+    setState((s) => (s.src === src ? { src, b: m, cors } : s));
   };
   // Refus CORS : on recharge sans, l'image s'affiche entière.
   const onError = () => cur.cors && setState({ src, b: null, cors: false });
@@ -100,6 +113,8 @@ export function BoundedImage({ src, alt = '', width, height, targetArea, maxW, m
         alt={alt}
         crossOrigin={cur.cors ? 'anonymous' : undefined}
         draggable={false}
+        // Décodage hors du fil principal : la page n'attend pas la grande photo pour s'animer.
+        decoding="async"
         fetchPriority={priority ? 'high' : undefined}
         onLoad={onLoad}
         onError={onError}

@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
 import { money } from '../lib/format';
 import { COUNTRIES } from '../lib/countries';
-import type { Tracked, TrackedStatus } from '../lib/follow';
+import { ORDER_STEPS, type Tracked, type TrackedStatus } from '../lib/follow';
 import type { Order, ProRequest } from '../lib/types';
 
 /**
@@ -15,13 +15,7 @@ import type { Order, ProRequest } from '../lib/types';
  * par l'équipe ; tant que la tour n'a rien renvoyé, ce que le site savait à l'envoi.
  */
 
-const STEPS: { id: TrackedStatus; label: string }[] = [
-  { id: 'attente', label: 'En validation' },
-  { id: 'confirmee', label: 'Confirmée' },
-  { id: 'preparation', label: 'En préparation' },
-  { id: 'expediee', label: 'Expédiée' },
-  { id: 'livree', label: 'Livrée' },
-];
+const STEPS = ORDER_STEPS;
 const STATUS_LABEL: Record<TrackedStatus, string> = {
   attente: 'En validation',
   confirmee: 'Confirmée',
@@ -82,15 +76,17 @@ function Timeline({ status, tracked, createdAt }: { status: TrackedStatus; track
         const at = done ? dateOf(s.id) : '';
         const note = tracked?.notifications.find((n) => n.status === s.id);
         return (
-          <li key={s.id} className="relative flex gap-4 pb-6 last:pb-0">
-            {i < STEPS.length - 1 && <span aria-hidden className={`absolute left-[13px] top-7 h-[calc(100%-20px)] w-0.5 ${i < reached ? 'bg-leaf' : 'bg-line-strong'}`} />}
+          // Étapes en cascade, le trait vert se remplit d'une étape à l'autre (vidéo de référence).
+          <motion.li key={s.id} className="relative flex gap-4 pb-6 last:pb-0" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0, transition: { delay: 0.08 * i, duration: 0.4, ease: [0.22, 1, 0.36, 1] } }}>
+            {i < STEPS.length - 1 && <span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-20px)] w-0.5 bg-line-strong" />}
+            {i < reached && <motion.span aria-hidden className="absolute left-[13px] top-7 h-[calc(100%-20px)] w-0.5 origin-top bg-leaf" initial={{ scaleY: 0 }} animate={{ scaleY: 1, transition: { delay: 0.15 + 0.08 * i, duration: 0.35, ease: 'easeOut' } }} />}
             <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-leaf text-on-leaf' : 'border-2 border-line-strong bg-bg'}`}>{done && <IoCheckmark size={16} />}</span>
             <div className="min-w-0 pt-0.5">
               <p className={`text-[16px] ${i === reached ? 'font-extrabold text-fg' : done ? 'font-bold text-fg' : 'font-semibold text-fg-faint'}`}>{s.label}</p>
               {at && <p className="text-[14px] text-fg-faint">{when(at)}</p>}
               {note?.message && <p className="mt-1 text-[15px] text-fg-dim">{note.message}</p>}
             </div>
-          </li>
+          </motion.li>
         );
       })}
     </ol>

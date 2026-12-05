@@ -6,6 +6,7 @@ import { PageShell } from '../components/PageShell';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
+import { flyToCart, OPEN_AFTER_PRESS_MS } from '../lib/flight';
 import { useToast } from '../store/ToastContext';
 import { fetchPublications, type Publications, type TeamVideo } from '../lib/follow';
 import { REFRESH_MS } from '../lib/tower';
@@ -134,14 +135,14 @@ export function Favorites() {
   const tab: Tab = hasPubs && params.get('vue') === 'decouvrir' ? 'decouvrir' : 'favoris';
   const list = favorites.map((id) => catalog.byId[id]).filter(Boolean);
 
-  const onAdd = (id: string) => {
+  const onAdd = (id: string, source: Element | null) => {
     const product = catalog.byId[id];
     if (isPro || formatsFor(product).length > 0 || (product.wholesale?.length ?? 0) > 0) {
-      navigate(`/produit/${id}`);
+      window.setTimeout(() => navigate(`/produit/${id}`), OPEN_AFTER_PRESS_MS);
       return;
     }
     addToCart(id);
-    toast(`${product.name} ajouté au panier`, { icon: 'check' });
+    flyToCart(source, product.image);
   };
 
   return (
@@ -158,7 +159,7 @@ export function Favorites() {
               {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
               <AnimatePresence>
                 {list.map((p, i) => (
-                  <ShelfCard key={p.id} p={p} index={i} fav isPro={isPro} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={() => onAdd(p.id)} />
+                  <ShelfCard key={p.id} p={p} index={i} fav isPro={isPro} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={(source) => onAdd(p.id, source)} />
                 ))}
               </AnimatePresence>
             </div>

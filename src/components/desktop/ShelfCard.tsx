@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { IoAdd, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { priceText, unitTiny } from '../../lib/format';
@@ -10,8 +11,10 @@ import type { Product } from '../../lib/types';
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 
 /** Carte de l'étal, ordinateur : celle de l'application, en grand ; survol = élévation + halo. */
-export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; index: number; fav: boolean; isPro: boolean; onOpen: () => void; onFav: () => void; onAdd: () => void }) {
+export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: Product; index: number; fav: boolean; isPro: boolean; onOpen: () => void; onFav: () => void; onAdd: (source: Element | null) => void }) {
   // Statut affiché seulement s'il apprend quelque chose : « Disponible » sur chaque carte ne dit rien.
+  // Le « + » tourne d'un quart de tour à chaque ajout (vidéo de référence), ressort qui dépasse un peu.
+  const [turns, setTurns] = useState(0);
   const status = isPro && p.pro && p.pro.status !== 'disponible' ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
   return (
     <motion.article
@@ -47,8 +50,19 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
         <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`} className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10">
           {fav ? <IoHeart size={22} color="#FF5D62" /> : <IoHeartOutline size={22} className="text-fg-dim" />}
         </button>
-        <button type="button" data-press="add" onClick={onAdd} aria-label={`Ajouter ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf">
-          <IoAdd size={22} />
+        <button
+          type="button"
+          data-press="add"
+          onClick={(e) => {
+            setTurns((t) => t + 1);
+            onAdd(e.currentTarget.closest('article')?.querySelector('img') ?? null);
+          }}
+          aria-label={`Ajouter ${p.name}`}
+          className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf"
+        >
+          <motion.span className="grid place-items-center" animate={{ rotate: turns * 90 }} transition={{ type: 'spring', stiffness: 320, damping: 15 }}>
+            <IoAdd size={22} />
+          </motion.span>
         </button>
       </div>
     </motion.article>

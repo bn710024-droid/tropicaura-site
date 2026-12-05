@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { IoSwapHorizontal, IoBagHandleOutline, IoDocumentTextOutline, IoHeartOutline, IoPersonOutline, IoReceiptOutline, IoSearch } from 'react-icons/io5';
+import { IoSwapHorizontal, IoHeartOutline, IoPersonOutline, IoReceiptOutline, IoSearch } from 'react-icons/io5';
 import { useStore } from '../store/StoreContext';
 import { useDesktop } from '../lib/useDesktop';
 import { normalize } from '../lib/rules';
@@ -19,7 +19,7 @@ const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
  */
 export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   const desktop = useDesktop();
-  const { cartCount, isPro, account, catalog, setVisitor } = useStore();
+  const { isPro, account, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
@@ -29,18 +29,16 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
   }, [q, catalog]);
   if (!desktop) return null;
 
-  // Pros : « Ma demande » rassemble les offres ajoutées (compteur), envoyées ensemble ; le suivi des
-  // demandes envoyées est dans « Mes demandes envoyées ».
+  // Le panier (particuliers) et « Ma demande » (pros) sont dans la barre du bas, qui apparaît dès
+  // qu'il y a un article et s'ouvre en rideau (components/stage/CartDock.tsx) : pas de doublon ici.
   const nav = isPro
     ? [
         { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-        { to: '/demande', label: 'Ma demande', icon: IoDocumentTextOutline, badge: cartCount },
         { to: '/commandes', label: 'Mes demandes envoyées', icon: IoReceiptOutline, badge: 0 },
         { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
       ]
     : [
         { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-        { to: '/panier', label: 'Panier', icon: IoBagHandleOutline, badge: cartCount },
         { to: '/commandes', label: 'Commandes', icon: IoReceiptOutline, badge: 0 },
         { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
       ];
@@ -142,8 +140,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
 
         {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
 
-        {/* Sans compte : l'invitation à en créer un. Avec un compte, rien : l'icône panier / demande
-            (avec son compteur) mène déjà au même endroit. */}
+        {/* Sans compte : l'invitation à en créer un. Avec un compte, rien. */}
         {!account && (
           <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
             Créer mon compte <span aria-hidden>→</span>

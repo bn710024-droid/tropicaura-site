@@ -2,6 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimation, useMotionValue, useSpring } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { IoBagHandleOutline, IoChevronBack, IoChevronForward, IoDocumentTextOutline, IoHeart, IoHeartOutline } from 'react-icons/io5';
+import { setTopCartTarget } from '../lib/flight';
+import { readLogicalScroll } from '../components/stage/context';
+import { Totals } from '../components/stage/Rolling';
+import { useShownCart } from '../components/stage/useShownCart';
 import { SplitTitle } from '../components/desktop/SplitTitle';
 import { BoundedImage } from '../components/desktop/BoundedImage';
 import { MediaGallery } from '../components/desktop/MediaGallery';
@@ -65,16 +69,64 @@ function Leaves() {
 }
 
 /**
- * Boutons de la fiche (retour, favori, panier / demande) : sans bande, posés sur la scène, et
+ * Panier du haut de la fiche : en haut de page, la barre du bas recouvrirait les vignettes ; le
+ * panier se range ici, à côté du cœur (sac, compteur, total qui défile). C'est lui qui reçoit les
+ * produits qui volent et d'où part le rideau. Dès qu'on descend, la barre du bas reprend.
+ */
+function TopCart({ top }: { top: boolean }) {
+  const navigate = useNavigate();
+  const { shown, bag, isPro, label } = useShownCart();
+  const ref = useRef<HTMLButtonElement>(null);
+  // Toujours là en haut de la fiche (même vide) : le premier produit ajouté sait où tomber.
+  useEffect(() => {
+    setTopCartTarget(top ? ref.current : null);
+    return () => setTopCartTarget(null);
+  }, [top]);
+  const Icon = isPro ? IoDocumentTextOutline : IoBagHandleOutline;
+  const full = shown.count > 0;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      tabIndex={top ? 0 : -1}
+      onClick={() => navigate(isPro ? '/demande' : '/panier')}
+      aria-label={full ? `${label}, ${shown.count} article${shown.count > 1 ? 's' : ''}` : label}
+      title={label}
+      className="flex h-11 min-w-11 items-center justify-center rounded-full border transition-[padding] duration-300"
+      style={{ borderColor: 'color-mix(in oklch, currentColor 22%, transparent)', background: 'color-mix(in oklch, currentColor 8%, transparent)', paddingLeft: full ? 6 : 0, paddingRight: full ? 16 : 0 }}
+    >
+      <span ref={bag} data-cart-icon className="relative grid h-8 w-8 place-items-center">
+        <Icon size={20} />
+        {full && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{shown.count}</span>}
+      </span>
+      <AnimatePresence initial={false}>
+        {full && (
+          <motion.span
+            key="total"
+            className="overflow-hidden whitespace-nowrap text-[15px] font-extrabold"
+            initial={{ opacity: 0, width: 0, marginLeft: 0 }}
+            animate={{ opacity: 1, width: 'auto', marginLeft: 8, transition: { type: 'spring', stiffness: 380, damping: 32 } }}
+            exit={{ opacity: 0, width: 0, marginLeft: 0, transition: { duration: 0.18 } }}
+          >
+            <Totals totals={shown.totals} count={shown.count} />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+/**
+ * Boutons de la fiche (retour, favori, panier) : sans bande, posés sur la scène, et
  * seulement en haut de la page. Dès qu'on descend, ils s'effacent (fondu 200 ms) et ne
  * captent plus le clic : rien ne passe par-dessus les panneaux.
  */
 function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () => void }) {
   const navigate = useNavigate();
-  const { cartCount, isPro } = useStore();
   const [top, setTop] = useState(true);
   useEffect(() => {
-    const on = () => setTop(window.scrollY <= 24);
+    // Défilement « logique » : sous le rideau, la page est figée (son défilement vaut alors 0).
+    const on = () => setTop(readLogicalScroll() <= 24);
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
@@ -101,10 +153,7 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
           <button type="button" tabIndex={top ? 0 : -1} data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
-          <button type="button" tabIndex={top ? 0 : -1} onClick={() => navigate(isPro ? '/demande' : '/panier')} aria-label={isPro ? 'Ma demande' : 'Mon panier'} title={isPro ? 'Ma demande' : 'Mon panier'} className={button} style={glass}>
-            {isPro ? <IoDocumentTextOutline size={20} /> : <IoBagHandleOutline size={20} />}
-            {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{cartCount}</span>}
-          </button>
+          <TopCart top={top} />
         </div>
       </div>
     </header>
@@ -363,6 +412,7 @@ export function ProductDesktop({ productId }: { productId: string }) {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.3 }}
                       className="absolute inset-0"
+                      data-fly-source={image}
                     >
                       <BoundedImage src={image} alt={product.name} width={prodW} height={prodH} {...prodScene} anchor="bottom" priority />
                     </motion.div>

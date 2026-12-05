@@ -71,8 +71,20 @@ html {
   background-attachment: fixed;
 }
 
+/* Fond d'une page pendant le rideau : le même que celui de <html>, opaque, pour que la page qui
+   arrive couvre celle qui part (components/stage/Page.tsx). */
+:root {
+  /* Lueurs à la taille de l'écran, en haut de la page (pas « fixed » : redessiné à chaque image). */
+  --page-bg:
+    radial-gradient(ellipse 60% 45% at 50% 38%, rgba(94, 78, 31, 0.5), rgba(94, 78, 31, 0) 70%) top left / 100% 100vh no-repeat,
+    radial-gradient(circle 420px at 0% 0%, rgba(51, 80, 28, 0.42), rgba(51, 80, 28, 0) 70%) top left / 100% 100vh no-repeat,
+    var(--color-bg);
+}
+
 html {
   color-scheme: dark;
+  /* La barre de défilement garde sa place : rien ne bouge quand le rideau fige la page. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
@@ -88,6 +100,8 @@ body {
 
 #root {
   min-height: 100dvh;
+  /* La page qui arrive par le côté ne crée pas de défilement horizontal. */
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }

@@ -3,12 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { IoAdd, IoCheckmark, IoRemove } from 'react-icons/io5';
 import { useStore } from '../../store/StoreContext';
-import { useToast } from '../../store/ToastContext';
 import { money, qtyLabel } from '../../lib/format';
 import { quantityText, resolveOffer } from '../../lib/rules';
 import type { Product, ProductFormat } from '../../lib/types';
 import { ProgrammeModal } from './ProgrammeModal';
 import { BumpText } from '../BumpText';
+import { flyToCart } from '../../lib/flight';
 
 /** « Ajouté » sur le bouton pendant 1,6 s après un ajout, comme le dock de l'application (screens/ProductScreen.tsx). */
 const ADDED_MS = 1600;
@@ -26,6 +26,13 @@ function useAdded() {
   };
 }
 
+
+/** Le produit de la scène (la photo affichée, emballage compris) vole jusqu'à la barre du bas. */
+function flyFromStage() {
+  const all = document.querySelectorAll<HTMLElement>('[data-fly-source]');
+  const el = all[all.length - 1];
+  flyToCart(el, el?.dataset.flySource);
+}
 
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } };
@@ -76,8 +83,6 @@ function Qty({ label, onMinus, onPlus, canMinus, canPlus }: { label: string; onM
  */
 function RetailCard({ product, format, formats, onFormat }: { product: Product; format: ProductFormat | null; formats: ProductFormat[]; onFormat: (id: string) => void }) {
   const { addToCart } = useStore();
-  const toast = useToast();
-  const navigate = useNavigate();
   const min = format ? (format.min ?? 1) : (product.min ?? product.step);
   const step = format ? (format.step ?? 1) : product.step;
   const max = format ? (format.max ?? 999) : (product.max ?? 200);
@@ -93,7 +98,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
     if (price === null) return;
     addToCart(format ? `${product.id}:${format.id}` : product.id, qty);
     added.show();
-    toast(`${product.name}${format ? ` · ${format.label}` : ''} ajouté au panier`, { icon: 'check', action: { label: 'Voir le panier', onPress: () => navigate('/panier') } });
+    flyFromStage();
   };
   return (
     <>
@@ -153,7 +158,6 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
 /** Pro : statut, compte à rebours, GlobalG.A.P, avion / bateau, EXW / FOB, minimum, total, demande, programme. */
 function ProCard({ product }: { product: Product }) {
   const { catalog, incoterm, setIncoterm, addToRequest, account } = useStore();
-  const toast = useToast();
   const navigate = useNavigate();
   const offers = product.wholesale ?? [];
   const [i, setI] = useState(0);
@@ -171,7 +175,7 @@ function ProCard({ product }: { product: Product }) {
   const ask = () => {
     addToRequest(product.id, line.mode ?? 'standard', qty);
     added.show();
-    toast(`${product.name} ajouté à votre demande`, { icon: 'check', action: { label: 'Voir ma demande', onPress: () => navigate('/demande') } });
+    flyFromStage();
   };
   return (
     <>

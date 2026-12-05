@@ -3,12 +3,14 @@ import { IoAlertCircleOutline, IoCheckmarkCircle, IoTimeOutline } from 'react-ic
 import { PageShell } from '../components/PageShell';
 import { useStore } from '../store/StoreContext';
 import { money } from '../lib/format';
+import { StepFrieze } from '../components/stage/StepFrieze';
 
 /** Après « Commander » : la référence, le contenu, et l'état réel de l'envoi à notre équipe. */
 export function Success() {
   const { reference = '' } = useParams();
-  const { orders } = useStore();
+  const { orders, tracking } = useStore();
   const order = orders.find((o) => o.reference === reference);
+  const tracked = tracking[reference];
 
   if (!order) {
     return (
@@ -28,6 +30,15 @@ export function Success() {
 
   return (
     <PageShell title="Commande enregistrée" lead={<>Référence <span className="font-bold text-fg">{order.reference}</span></>}>
+      {/* Le suivi d'abord, comme l'espace commande de la vidéo de référence : les vraies étapes de la tour. */}
+      {(tracked?.status ?? order.status) !== 'annulee' && (
+        <section aria-label="Suivi" className="mb-10 rounded-card border border-line bg-surface px-8 pb-7 pt-8">
+          <StepFrieze
+            status={tracked?.status ?? order.status}
+            dateOf={(id) => (id === 'attente' ? order.createdAt : (tracked?.notifications.find((n) => n.status === id)?.at ?? (tracked?.status === id ? tracked.statusAt : '')))}
+          />
+        </section>
+      )}
       <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-10">
         <section className="rounded-card border border-line bg-surface p-8">
           <h2 className="font-display text-[24px] text-fg">Votre commande</h2>

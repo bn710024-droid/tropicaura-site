@@ -6,9 +6,9 @@ import { animate, type AnimationPlaybackControlsWithThen } from 'framer-motion';
  * pavé tactile (deux doigts à l'horizontale) ou à la molette avec Maj :
  *  - la page suit les doigts, 1 pour 1 ; aux deux bouts de la liste elle résiste comme un
  *    élastique (× 0,22) ;
- *  - au lâcher (plus de mouvement depuis 140 ms), elle part vers la page voisine si le geste
+ *  - au lâcher (plus de mouvement depuis 140 ms), la page voisine arrive en rideau si le geste
  *    a dépassé 30 % de la largeur, son élan compris (vitesse × 0,22, plafonnée à 0,6 page,
- *    mêmes règles que l'application) ; sinon elle revient, ressort { stiffness 260, damping 30 } ;
+ *    mêmes règles que l'application) ; sinon la page revient, ressort { stiffness 260, damping 30 } ;
  *  - un geste vertical, ou commencé sur un élément qui défile à l'horizontale, n'est pas pris.
  * La page est décalée avec la propriété CSS `translate` : elle s'ajoute aux autres animations.
  */
@@ -26,7 +26,7 @@ function scrollsSideways(el: Element | null): boolean {
   return false;
 }
 
-export function usePageSwipe(order: string[], current: string, go: (path: string, dir: 1 | -1) => void) {
+export function usePageSwipe(order: string[], current: string, go: (path: string, dir: 1 | -1, fromX: number) => void) {
   const ref = useRef<HTMLDivElement>(null);
   const live = useRef({ order, current, go });
   useEffect(() => {
@@ -64,11 +64,15 @@ export function usePageSwipe(order: string[], current: string, go: (path: string
       const step: 0 | 1 | -1 = reach > 0.3 ? 1 : reach < -0.3 ? -1 : 0;
       const target = list[i + step];
       if (step !== 0 && target) {
-        // La page part du côté du geste, puis la suivante entre (transition de page habituelle).
-        settle(-step * width, v, () => {
-          set(0);
-          goTo(target, step);
-        });
+        // Le rideau reprend le geste là où les doigts l'ont laissé (components/stage/Page.tsx) :
+        // la page continue de son décalage actuel, la suivante arrive du bon côté.
+        ctl?.stop();
+        const fromX = x;
+        goTo(target, step, fromX);
+        // Le décalage affiché est remis à zéro par la page au moment où elle change (App.tsx) : le
+        // routeur applique la navigation un peu plus tard, la remise à zéro ici faisait revenir la
+        // page à sa place pendant une image.
+        x = 0;
       } else {
         settle(0, v);
       }

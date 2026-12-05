@@ -10,6 +10,14 @@ import type { Space } from './tower';
  */
 
 export type TrackedStatus = 'attente' | 'confirmee' | 'preparation' | 'expediee' | 'livree' | 'annulee';
+/** Étapes d'une commande, dans l'ordre (l'annulation n'en est pas une : elle les arrête). */
+export const ORDER_STEPS: { id: TrackedStatus; label: string }[] = [
+  { id: 'attente', label: 'En validation' },
+  { id: 'confirmee', label: 'Confirmée' },
+  { id: 'preparation', label: 'En préparation' },
+  { id: 'expediee', label: 'Expédiée' },
+  { id: 'livree', label: 'Livrée' },
+];
 const STATUSES: TrackedStatus[] = ['attente', 'confirmee', 'preparation', 'expediee', 'livree', 'annulee'];
 const isStatus = (s: unknown): s is TrackedStatus => STATUSES.includes(s as TrackedStatus);
 

@@ -15,6 +15,7 @@ import { useToast } from '../store/ToastContext';
 import { priceText, qtyLabel } from '../lib/format';
 import { pageVariants, springSnap } from '../lib/motion';
 import { ProductDesktop } from './ProductDesktop';
+import { Page } from '../components/stage/Page';
 import { useDesktop } from '../lib/useDesktop';
 
 export function ProductPage() {
@@ -54,9 +55,10 @@ export function ProductPage() {
   if (!loaded) return <div className="min-h-dvh" aria-busy="true" />;
   if (desktop && product && isVisible(product)) {
     return (
-      <motion.div className="absolute inset-x-0 top-0 z-50 bg-bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>
+      // Fiche : arrive en rideau par la droite, repart à droite au retour (components/stage/Page.tsx).
+      <Page className="bg-bg">
         <ProductDesktop productId={product.id} />
-      </motion.div>
+      </Page>
     );
   }
   if (!product || !isVisible(product)) {
