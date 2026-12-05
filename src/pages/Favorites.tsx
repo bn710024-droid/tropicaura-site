@@ -6,8 +6,7 @@ import { PageShell } from '../components/PageShell';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
-import { flyToCart, OPEN_AFTER_PRESS_MS } from '../lib/flight';
-import { useToast } from '../store/ToastContext';
+import { useQuickAdd } from '../components/desktop/useQuickAdd';
 import { fetchPublications, type Publications, type TeamVideo } from '../lib/follow';
 import { REFRESH_MS } from '../lib/tower';
 
@@ -116,8 +115,7 @@ function Discover() {
 }
 
 export function Favorites() {
-  const { favorites, toggleFavorite, addToCart, formatsFor, isPro, catalog } = useStore();
-  const toast = useToast();
+  const { favorites, toggleFavorite, isPro, catalog } = useStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   // « Découvrir » n'apparaît que si la tour a publié quelque chose : un onglet vide n'aide personne.
@@ -135,15 +133,7 @@ export function Favorites() {
   const tab: Tab = hasPubs && params.get('vue') === 'decouvrir' ? 'decouvrir' : 'favoris';
   const list = favorites.map((id) => catalog.byId[id]).filter(Boolean);
 
-  const onAdd = (id: string, source: Element | null) => {
-    const product = catalog.byId[id];
-    if (isPro || formatsFor(product).length > 0 || (product.wholesale?.length ?? 0) > 0) {
-      window.setTimeout(() => navigate(`/produit/${id}`), OPEN_AFTER_PRESS_MS);
-      return;
-    }
-    addToCart(id);
-    flyToCart(source, product.image);
-  };
+  const quickAdd = useQuickAdd();
 
   return (
     <PageShell title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
@@ -159,7 +149,7 @@ export function Favorites() {
               {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
               <AnimatePresence>
                 {list.map((p, i) => (
-                  <ShelfCard key={p.id} p={p} index={i} fav isPro={isPro} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={(source) => onAdd(p.id, source)} />
+                  <ShelfCard key={p.id} p={p} index={i} fav isPro={isPro} onOpen={() => navigate(`/produit/${p.id}`)} onFav={() => toggleFavorite(p.id)} onAdd={(source) => quickAdd(p, source)} />
                 ))}
               </AnimatePresence>
             </div>

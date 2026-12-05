@@ -5,16 +5,15 @@ import { Header } from '../components/Header';
 import { useStore } from '../store/StoreContext';
 import { isAllYear, isInSeason, normalize } from '../lib/rules';
 import { photoUrl } from '../lib/tower';
-import type { Product } from '../lib/types';
 import { Backdrop } from '../mobile/kit';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { COUNTRIES } from '../lib/countries';
-import { flyToCart, OPEN_AFTER_PRESS_MS } from '../lib/flight';
+import { useQuickAdd } from '../components/desktop/useQuickAdd';
 
 
 /** Marché, ordinateur : comme l'application, en grand (spécification 4.2). */
 export function HomeDesktop() {
-  const { catalog, doc, isPro, favorites, toggleFavorite, addToCart, country } = useStore();
+  const { catalog, doc, isPro, favorites, toggleFavorite, country } = useStore();
   const countryName = COUNTRIES.find((c) => c.code === country)?.name ?? country;
   const navigate = useNavigate();
   const [filter, setFilter] = useState('tout');
@@ -37,17 +36,8 @@ export function HomeDesktop() {
   }, [products, filter, query]);
   const banner = (doc?.campaigns ?? []).find((c) => c.photo || (c.id && catalog.byId[c.id]));
   const bannerProduct = banner?.id ? catalog.byId[banner.id] : undefined;
-  // Ajout direct : le produit vole jusqu'à la barre du bas (lib/flight.ts), qui fait office de confirmation.
-  const add = (p: Product, source: Element | null) => {
-    // Choix d'emballage ou d'offre sur la fiche : elle s'ouvre juste après le saut du « + » (le
-    // montage de la fiche, dans la même image, l'étouffait).
-    if ((p.formats?.length ?? 0) > 0 || (p.wholesale?.length ?? 0) > 0) {
-      window.setTimeout(() => navigate(`/produit/${p.id}`), OPEN_AFTER_PRESS_MS);
-      return;
-    }
-    addToCart(p.id);
-    flyToCart(source, p.image);
-  };
+  // « + » : ajout direct de ce que la fiche proposerait d'office ; le produit vole jusqu'au panier.
+  const add = useQuickAdd();
 
   return (
     <>

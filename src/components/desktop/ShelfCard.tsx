@@ -46,7 +46,9 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
           </div>
         </div>
       </button>
-      <div className="absolute bottom-5 right-5 flex items-center gap-1">
+      {/* Zone d'action hors du bouton de la carte, avec 8 px de marge morte autour du cœur et du « + » :
+          un clic un peu à côté ne doit jamais ouvrir la fiche. */}
+      <div className="absolute bottom-3 right-3 flex items-center gap-1 p-2">
         <button type="button" data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`} className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-white/10">
           {fav ? <IoHeart size={22} color="#FF5D62" /> : <IoHeartOutline size={22} className="text-fg-dim" />}
         </button>
