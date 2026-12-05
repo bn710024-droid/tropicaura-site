@@ -11,8 +11,8 @@ export type CartTotal = { currency: string; amount: number };
  * mis à jour quand le produit qui vole tombe dedans, pas avant ; le sac rebondit à l'arrivée.
  * Pros : montant indicatif de la demande. Devises jamais additionnées.
  */
-/** `firstAtOnce` : premier article affiché sans attendre (la barre du bas monte alors, jamais avec « 0 »). */
-export function useShownCart(firstAtOnce = false) {
+/** Même le premier article attend son arrivée : la barre du bas monte vide, puis le « 1 » tombe dedans. */
+export function useShownCart() {
   const { cartCount, isPro, cartLines, resolveRequestLine, subtotalsByCurrency } = useStore();
   const totals: CartTotal[] = isPro
     ? (() => {
@@ -33,8 +33,8 @@ export function useShownCart(firstAtOnce = false) {
   const [shown, setShown] = useState(real);
   const key = `${cartCount}|${totals.map((t) => `${t.currency}${t.amount}`).join(',')}`;
   useEffect(() => {
-    setShown((prev) => (!flightsPending() || (firstAtOnce && prev.count === 0) ? latest.current : prev));
-  }, [key, firstAtOnce]);
+    setShown((prev) => (!flightsPending() ? latest.current : prev));
+  }, [key]);
 
   const [bag, animateBag] = useAnimate<HTMLSpanElement>();
   useEffect(

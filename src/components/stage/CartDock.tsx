@@ -16,7 +16,7 @@ const GRADIENT = {
  * Devises jamais additionnées : une ligne par devise.
  */
 export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen: () => void }) {
-  const { shown, bag, isPro, label } = useShownCart(true);
+  const { shown, bag, isPro, label } = useShownCart();
   // En haut d'une fiche, le panier est rangé dans la barre de la fiche (lib/flight.ts).
   const topActive = useSyncExternalStore(subscribeTopTarget, hasTopTarget);
   const visible = wanted && !topActive;
@@ -37,7 +37,7 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
           data-press="dock"
           data-dock
           onClick={onOpen}
-          aria-label={`${label}, ${shown.count} article${shown.count > 1 ? 's' : ''}`}
+          aria-label={shown.count > 0 ? `${label}, ${shown.count} article${shown.count > 1 ? 's' : ''}` : label}
           initial={{ y: DOCK.height + DOCK.bottom + 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 28 } }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
@@ -55,7 +55,8 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
           <span ref={bag} className="relative grid shrink-0 place-items-center rounded-full bg-black/12" style={{ width: DOCK.bag, height: DOCK.bag }}>
             <Icon size={22} />
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
+              {/* Pas de pastille tant que rien n'est tombé dedans (la barre monte vide au premier ajout). */}
+              {shown.count > 0 && <motion.span
                 key={shown.count}
                 initial={{ y: -8, opacity: 0, scale: 0.6 }}
                 animate={{ y: 0, opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 24 } }}
@@ -63,7 +64,7 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
                 className="absolute -right-1 -top-1 grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[#11180a] px-1 text-[11px] font-extrabold text-[#e8f5c8]"
               >
                 {shown.count}
-              </motion.span>
+              </motion.span>}
             </AnimatePresence>
           </span>
           <span className="min-w-0 flex-1 leading-tight">
