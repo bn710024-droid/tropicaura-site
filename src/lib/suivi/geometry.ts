@@ -74,12 +74,12 @@ export function slotPoint(geo: Geo, [u, v]: Pt): Pt {
   return lerp(top, bottom, v);
 }
 
-/** Un produit de la commande à poser dans la cagette. */
-export type Ware = { key: string; src: string; qty: number; fresh: boolean };
+/** Un produit de la commande à poser dans la cagette (`S` : adresse sur le site, image embarquée dans l'application). */
+export type Ware<S = string> = { key: string; src: S; qty: number; fresh: boolean };
 
-export type Piece = {
+export type Piece<S = string> = {
   id: string;
-  src: string;
+  src: S;
   /** Centre, en pixels de l'image de la scène. */
   x: number;
   y: number;
@@ -97,7 +97,7 @@ export type Piece = {
  * (une commande de 2 mangues remplit quand même toute la cagette). Les produits sont mêlés d'un
  * emplacement à l'autre plutôt qu'empilés par couche.
  */
-export function distribute(wares: Ware[], slots = SLOTS.length): number[] {
+export function distribute<S>(wares: Ware<S>[], slots = SLOTS.length): number[] {
   const list = wares.filter((w) => w.qty > 0);
   if (list.length === 0) return [];
   const total = list.reduce((s, w) => s + w.qty, 0);
@@ -121,24 +121,28 @@ export function distribute(wares: Ware[], slots = SLOTS.length): number[] {
 }
 
 /** Les 13 produits posés dans la cagette, triés de l'arrière vers l'avant (ordre d'affichage). */
-export function layoutPieces(geo: Geo, wares: Ware[], seedText: string): Piece[] {
+export function layoutPieces<S>(geo: Geo, wares: Ware<S>[], seedText: string): Piece<S>[] {
   const random = rng(seedOf(seedText));
   const owner = distribute(wares);
-  const pieces = SLOTS.map((slot, i) => {
+  const pieces: Piece<S>[] = [];
+  SLOTS.forEach((slot, i) => {
     const ware = wares[owner[i]];
     const [x, y] = slotPoint(geo, slot.uv);
-    return {
+    const size = geo.piece * (0.95 + random() * 0.1);
+    const rot = (random() * 2 - 1) * 35;
+    if (!ware) return;
+    pieces.push({
       id: `p${i}`,
-      src: ware?.src ?? '',
+      src: ware.src,
       x,
       y: y + slot.dy * geo.dyScale,
-      size: geo.piece * (0.95 + random() * 0.1),
-      rot: (random() * 2 - 1) * 35,
+      size,
+      rot,
       shade: slot.shade,
       layer: slot.layer,
       order: 0,
-    };
-  }).filter((p) => p.src);
+    });
+  });
   pieces.sort((a, b) => a.layer - b.layer || a.y - b.y);
   pieces.forEach((p, i) => (p.order = i));
   return pieces;

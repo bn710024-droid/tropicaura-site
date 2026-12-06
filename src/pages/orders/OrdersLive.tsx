@@ -74,7 +74,7 @@ export function OrdersLive() {
   const past = items.filter((o) => !isLive(o.status));
   const wanted = id ? items.find((o) => o.ref === id) : undefined;
   const order = wanted ?? live[0];
-  const title = isPro ? 'Mes demandes' : 'Mes commandes';
+  const title = isPro ? 'Mes demandes envoyées' : 'Mes commandes';
   const tabs = <OrdersTabs live={live.length} past={past.length} />;
 
   if (!order) {

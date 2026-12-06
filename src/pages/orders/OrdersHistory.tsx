@@ -27,7 +27,7 @@ export function OrdersHistory() {
   const pages = Math.max(1, Math.ceil(past.length / PAGE));
   const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1));
   const shown = past.slice((page - 1) * PAGE, page * PAGE);
-  const title = isPro ? 'Mes demandes' : 'Mes commandes';
+  const title = isPro ? 'Mes demandes envoyées' : 'Mes commandes';
 
   return (
     <PageShell poster title={title} actions={<OrdersTabs live={live.length} past={past.length} />}>
