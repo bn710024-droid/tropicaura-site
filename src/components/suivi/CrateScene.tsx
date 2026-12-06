@@ -121,7 +121,8 @@ export function CrateScene({ mode, wares, seed, fresh, width }: Props) {
           <div ref={crate} className="absolute inset-0" style={{ transformOrigin: '50% 100%', willChange: 'transform', opacity: mode === 'S2' ? 1 : 0 }}>
             <Shadow cx={CW / 2} cy={CH - 40} w={CW * 0.86} h={130} opacity={0.55} blur={28} />
             <img src={asset.crateBack} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
-            {pieces.map((p, i) => (
+            {/* Récit logique : la cagette reste vide jusqu'à la préparation, où les produits tombent dedans. */}
+            {mode === 'S2' && pieces.map((p, i) => (
               <div key={p.id}>
                 <Shadow innerRef={(el) => void (pieceShadows.current[i] = el)} cx={p.x} cy={p.y + p.size * 0.3} w={p.size * 0.8} h={p.size * 0.24} opacity={mode === 'S2' ? 0 : 0.45} blur={14} />
                 <div
@@ -132,7 +133,7 @@ export function CrateScene({ mode, wares, seed, fresh, width }: Props) {
                 </div>
               </div>
             ))}
-            {leaves.map((l, i) => (
+            {mode === 'S2' && leaves.map((l, i) => (
               <img
                 key={l.id}
                 ref={(el) => void (leafEls.current[i] = el)}
@@ -144,6 +145,8 @@ export function CrateScene({ mode, wares, seed, fresh, width }: Props) {
             ))}
             <img src={asset.crateFront} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
             {mode === 'S1' && <InkMark ref={mark} glowRef={glow} label="VALIDÉ" quad={CRATE.label} />}
+            {/* Préparation : la commande a été validée, la marque reste sur l'étiquette. */}
+            {mode === 'S2' && <InkMark label="VALIDÉ" quad={CRATE.label} settled />}
             {mode !== 'S2' && (
               // Reflet de lumière diagonal, découpé à la forme de la cagette.
               <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ WebkitMaskImage: `url(${asset.crateBack})`, maskImage: `url(${asset.crateBack})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>

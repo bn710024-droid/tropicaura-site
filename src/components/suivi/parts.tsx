@@ -10,7 +10,8 @@ const MARK_H = 170;
  * quadrilatère de l'étiquette (marge intérieure 13 %, rotation −3°) grâce à `matrix3d`.
  * Coordonnées : celles de l'image de la scène (le parent est à l'échelle de l'image).
  */
-export const InkMark = forwardRef<HTMLDivElement, { label: string; quad: Quad; glowRef?: React.Ref<HTMLDivElement> }>(function InkMark({ label, quad, glowRef }, ref) {
+/** `settled` : marque déjà posée (étapes suivantes), visible tout de suite, sans animation. */
+export const InkMark = forwardRef<HTMLDivElement, { label: string; quad: Quad; glowRef?: React.Ref<HTMLDivElement>; settled?: boolean }>(function InkMark({ label, quad, glowRef, settled = false }, ref) {
   const id = useId().replace(/:/g, '');
   const m = quadMatrix(MARK_W, MARK_H, inset(quad, 0.13));
   const place: CSSProperties = { position: 'absolute', left: 0, top: 0, width: MARK_W, height: MARK_H, transformOrigin: '0 0', transform: `matrix3d(${m.join(',')})` };
@@ -41,7 +42,7 @@ export const InkMark = forwardRef<HTMLDivElement, { label: string; quad: Quad; g
   return (
     <>
       <div ref={glowRef} style={{ ...place, opacity: 0, filter: 'blur(12px)' }}>{art('#3CAA46', false)}</div>
-      <div ref={ref} style={{ ...place, opacity: 0, mixBlendMode: 'multiply' }}>{art('#187032', true)}</div>
+      <div ref={ref} style={{ ...place, opacity: settled ? 0.9 : 0, mixBlendMode: 'multiply' }}>{art('#187032', true)}</div>
     </>
   );
 });

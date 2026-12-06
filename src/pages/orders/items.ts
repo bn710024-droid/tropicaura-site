@@ -46,7 +46,9 @@ function timesOf(createdAt: string, tracked?: Tracked): Partial<Record<Step, str
 }
 
 export function useOrderItems(): OrderItem[] {
-  const { isPro, orders, proRequests, tracking, catalog, resolveLine, addToCart, addToRequest, account, country, incoterm } = useStore();
+  const { isPro, orders, proRequests, tracking, catalog, resolveLine, cart, setQty, account, country, incoterm } = useStore();
+  // « Recommander » remet les quantités de la commande, sans jamais les ajouter : deux appuis ne doublent rien.
+  const atLeast = (lineId: string, qty: number) => setQty(lineId, Math.max(cart[lineId] ?? 0, qty));
   return useMemo(() => {
     if (!isPro) {
       return orders.map((o): OrderItem => {
@@ -74,7 +76,7 @@ export function useOrderItems(): OrderItem[] {
           note: '',
           tracked: t,
           canReorder: reorderable,
-          reorder: () => o.lines.forEach((l) => addToCart(l.id, l.qty)),
+          reorder: () => o.lines.forEach((l) => atLeast(l.id, l.qty)),
         };
       });
     }
@@ -112,11 +114,12 @@ export function useOrderItems(): OrderItem[] {
             const offer = p?.wholesale?.find((w) => (w.mode ?? null) === (l.mode ?? null)) ?? p?.wholesale?.[0];
             if (!p || !offer) return;
             const line = resolveOffer(offer, catalog.rules, incoterm);
-            if (line.min > 0) addToRequest(p.id, line.mode ?? 'standard', line.min);
+            if (line.min > 0) atLeast(`${p.id}@${line.mode ?? 'standard'}`, line.min);
           }),
       };
     });
-  }, [isPro, orders, proRequests, tracking, catalog, resolveLine, addToCart, addToRequest, account, country, incoterm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `atLeast` ne dépend que de `cart` et `setQty`
+  }, [isPro, orders, proRequests, tracking, catalog, resolveLine, cart, setQty, account, country, incoterm]);
 }
 
 const DAY = 24 * 3600 * 1000;
