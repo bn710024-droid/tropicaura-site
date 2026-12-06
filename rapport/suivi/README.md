@@ -105,7 +105,7 @@ Le détail est dans `etape-1-lecture.md`. Tous ces champs passeraient par la ré
 - `transport` : `moto`, `avion` ou `bateau` ;
 - `courierNote` et `review`.
 
-Il faudrait aussi deux envois par le client sur `POST /api/orders` : `action: 'note-livreur'` et `action: 'avis-livreur'`. **Il me faut ton accord pour toucher la tour.**
+Il faudrait aussi deux envois par le client sur `POST /api/orders` : `action: 'note-livreur'` et `action: 'avis-livreur'`. **Fait le 06/12 avec ton accord** (voir plus bas).
 
 ## Vérifications (captures et mesures)
 
@@ -139,6 +139,43 @@ Point mineur laissé tel quel : pour une commande à enlever, l'étape « En rou
 
 - Site : `main` 8f24e28, application : `nuit-branchement` ff5baa5. Les deux déploiements ont réussi et les pages ont été contrôlées en ligne.
 - Défaut vu en ligne : sur un téléphone de 375 px, « MES COMMANDES » se coupait en « COMMANDE / S ». Le titre rétrécit maintenant juste assez pour que le mot le plus long tienne : 40 px dès 430 px, 39 px à 390, 36 px à 375, 26 px à 320. Mesuré sur les trois onglets, captures `mobile/titre-*.png`. Tests de l'application : 63/63.
+
+## Tour : livreur, arrivée, note et avis (06/12/2026, avec ton accord)
+
+**Aucune nouvelle table ni colonne dans Supabase.** Chaque commande est déjà un bloc chiffré : les nouveaux champs y entrent tels quels.
+
+Ce que le client reçoit dans son suivi (`GET /api/orders?compte=…`) :
+- **Livreur** (nom et numéro) et **arrivée estimée** : seulement pour un particulier, seulement quand la commande est « en route ». Le numéro vient de la liste des livreurs de la tour.
+- **Transport** : seulement si l'équipe l'a choisi ; sinon l'application le déduit, comme avant.
+- **Note pour le livreur** et **avis** : particuliers seulement, jamais les pros.
+
+Ce que le client peut écrire (`POST /api/orders`) :
+- la note pour le livreur, 200 caractères, jusqu'au départ de la commande ;
+- l'avis : de 1 à 5 étoiles et un commentaire de 300 caractères, une seule fois, une fois la commande livrée.
+
+Les deux sont limités par visiteur (10 notes et 5 avis par minute), et chacun ne touche que les commandes de son propre compte.
+
+Côté équipe, dans la fiche de la commande :
+- « Arrivée estimée » : dans 10 à 120 min ;
+- « Transport montré au client » : automatique, moto, avion ou bateau ;
+- la note du client, aussi ajoutée au message WhatsApp de la course ;
+- l'avis, avec ses étoiles.
+
+Si l'équipe et le client écrivent au même moment, rien n'est perdu : l'écriture de l'équipe reprend la note, l'avis et la position du client.
+
+**Défaut trouvé et corrigé.** Dans l'application, la feuille « Notez la livraison » pouvait s'ouvrir par-dessus l'accueil au lancement, parce que l'onglet Commandes reste chargé en arrière-plan. Elle ne s'ouvre plus que sur l'onglet Commandes.
+
+| Contrôle (tour LOCALE, éléments TEST retirés après chaque test) | Résultat |
+|---|---|
+| `verif/tour_suivi.py` : API, refus, droits, écritures simultanées | 37/37 |
+| `verif/suivi_bout_a_bout.py` : site ↔ tour, sans simulation | 13/13 |
+| `verif/suivi_app_bout.py` : application ↔ tour, sans simulation | 12/12 |
+| Tests de la tour (`scripts/test-*.mjs`) | tous réussis, dont `test-stamp` 9/9 |
+| Application : `suivi_app.py` et `test_app.py` | 20/20 et 63/63 |
+
+Captures : `bout-a-bout/` (site et application) et `tour/` (fiche de la commande).
+
+À savoir : le numéro du livreur part vers le téléphone du client pendant la livraison. C'est le but du bouton « Appeler », mais n'importe qui connaissant l'identifiant du compte (une longue suite aléatoire) le verrait aussi, comme le reste du suivi.
 
 ## Limites, franchement
 
