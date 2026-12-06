@@ -135,6 +135,11 @@ Aucun défaut grave ou majeur. Six points moyens, tous corrigés et retestés :
 
 Point mineur laissé tel quel : pour une commande à enlever, l'étape « En route » garde l'icône de transport dans la ligne d'étapes.
 
+## Mise en ligne (06/12/2026, avec ton OK)
+
+- Site : `main` 8f24e28, application : `nuit-branchement` ff5baa5. Les deux déploiements ont réussi et les pages ont été contrôlées en ligne.
+- Défaut vu en ligne : sur un téléphone de 375 px, « MES COMMANDES » se coupait en « COMMANDE / S ». Le titre rétrécit maintenant juste assez pour que le mot le plus long tienne : 40 px dès 430 px, 39 px à 390, 36 px à 375, 26 px à 320. Mesuré sur les trois onglets, captures `mobile/titre-*.png`. Tests de l'application : 63/63.
+
 ## Limites, franchement
 
 - **Du texte dans tes vidéos.** `S1_valide`, `S4_livree` et `S4_livree_perso` contiennent « VALIDÉ » ou « LIVRÉ » dans l'image, contre la règle « aucun texte dans les images ». Elles ne servent qu'en secours et hors connexion : les scènes composées écrivent le texte elles-mêmes.
