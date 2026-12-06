@@ -152,18 +152,16 @@ export function CourierNote({ initial, editable, onSave }: { initial: string; ed
  * Avis après livraison : feuille du bas qui s'ouvre une seule fois, 1 s après l'arrivée sur la
  * page ; 5 étoiles de 36 px (vert de l'application), commentaire facultatif de 300 caractères.
  */
-export function RatingSheet({ reference, onSend }: { reference: string; onSend: (stars: number, comment: string) => Promise<boolean> }) {
-  const seenKey = `tropicaura-avis-vu:${reference}`;
+export function RatingSheet({ reference, account, onSend }: { reference: string; account: string; onSend: (stars: number, comment: string) => Promise<boolean> }) {
+  // Noté une fois l'avis bien reçu : « Plus tard » ou un envoi raté la laisse revenir à la visite suivante.
+  const seenKey = `tropicaura-avis:${account}:${reference}`;
   const [open, setOpen] = useState(false);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'error'>('idle');
   useEffect(() => {
     if (localStorage.getItem(seenKey)) return;
-    const id = window.setTimeout(() => {
-      localStorage.setItem(seenKey, '1');
-      setOpen(true);
-    }, 1000);
+    const id = window.setTimeout(() => setOpen(true), 1000);
     return () => window.clearTimeout(id);
   }, [seenKey]);
   return (
@@ -209,8 +207,10 @@ export function RatingSheet({ reference, onSend }: { reference: string; onSend: 
                 disabled={stars === 0 || state === 'sending'}
                 onClick={async () => {
                   setState('sending');
-                  if (await onSend(stars, comment.trim())) setOpen(false);
-                  else setState('error');
+                  if (await onSend(stars, comment.trim())) {
+                    localStorage.setItem(seenKey, '1');
+                    setOpen(false);
+                  } else setState('error');
                 }}
                 className="h-[52px] rounded-full bg-leaf text-[16px] font-extrabold text-on-leaf disabled:opacity-40"
               >

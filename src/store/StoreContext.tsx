@@ -69,7 +69,7 @@ type Persisted = {
 };
 
 const TRACKING_KEY = 'tropicaura-web-suivi-v1';
-/** Suivi gardé à la dernière lecture de la tour (statuts et dates, rien de personnel). */
+/** Suivi gardé à la dernière lecture de la tour, pour le compte connecté (effacé à la déconnexion). */
 function loadTracking(): { account: string; byRef: Record<string, Tracked> } {
   try {
     const raw = JSON.parse(localStorage.getItem(TRACKING_KEY) ?? 'null');
@@ -329,7 +329,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [tracked, setTracked] = useState<{ account: string; byRef: Record<string, Tracked> }>(() => loadTracking());
   const tracking = useMemo(() => (accountId && tracked.account === accountId ? tracked.byRef : {}), [accountId, tracked]);
   useEffect(() => {
-    if (!accountId) return;
+    if (!accountId) {
+      // Déconnexion : le suivi gardé (livreur, note au livreur) ne reste pas dans le navigateur.
+      localStorage.removeItem(TRACKING_KEY);
+      return;
+    }
     let alive = true;
     const load = () =>
       fetchTracking(accountId).then((list) => {

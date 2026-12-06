@@ -153,14 +153,14 @@ export function OrdersLive() {
                 ))}
               </dl>
               {order.note && <p className="mt-4 text-[16px] text-fg-dim">« {order.note} »</p>}
-              {t?.canNote && !order.pro && (
+              {t?.canNote && !order.pro && account && (
                 <CourierNote key={order.ref} initial={t.courierNote ?? ''} editable={noteEditable} onSave={(text) => sendCourierNote(account?.id ?? '', order.ref, text)} />
               )}
             </Collapsible>
           </div>
         </div>
       </div>
-      {order.status === 'livree' && t?.canNote && !t.review && !order.pro && <RatingSheet key={order.ref} reference={order.ref} onSend={(stars, comment) => sendReview(account?.id ?? '', order.ref, stars, comment)} />}
+      {order.status === 'livree' && t?.canNote && !t.review && !order.pro && account && <RatingSheet key={order.ref} reference={order.ref} account={account?.id ?? ''} onSend={(stars, comment) => sendReview(account?.id ?? '', order.ref, stars, comment)} />}
     </PageShell>
   );
 }

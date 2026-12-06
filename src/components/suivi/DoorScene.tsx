@@ -14,6 +14,16 @@ import { InkMark } from './parts';
 const [DW, DH] = DOOR.size;
 const LEAF_LEN = 120;
 const cache = new Map<string, string>();
+/** Six portes gardées au plus ; la plus ancienne est libérée. */
+const CACHE_MAX = 6;
+function remember(key: string, url: string) {
+  cache.set(key, url);
+  while (cache.size > CACHE_MAX) {
+    const [oldKey, oldUrl] = cache.entries().next().value as [string, string];
+    cache.delete(oldKey);
+    URL.revokeObjectURL(oldUrl);
+  }
+}
 
 /** Image décodée hors du fil principal (pas de blocage de la page pendant le calcul). */
 async function load(src: string): Promise<ImageBitmap> {
@@ -104,7 +114,7 @@ export function DoorScene({ wares, seed, fresh, width, onFail }: Props) {
     let alive = true;
     compose(pieces, leaves).then(
       (url) => {
-        cache.set(cacheKey, url);
+        remember(cacheKey, url);
         if (alive) setMade({ key: cacheKey, url });
       },
       () => alive && failRef.current(),
