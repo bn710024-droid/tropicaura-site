@@ -175,6 +175,8 @@ Si l'équipe et le client écrivent au même moment, rien n'est perdu : l'écrit
 
 Captures : `bout-a-bout/` (site et application) et `tour/` (fiche de la commande).
 
+**En ligne le 06/12 avec ton OK** : application `nuit-branchement` a03645f, puis tour `nuit-branchement` 666a249. Contrôle en ligne en lecture seule : le suivi répond, le catalogue aussi, et la fiche de commande de la tour contient les quatre nouveaux blocs. Aucune commande TEST n'a été envoyée à la tour en ligne.
+
 À savoir : le numéro du livreur part vers le téléphone du client pendant la livraison. C'est le but du bouton « Appeler », mais n'importe qui connaissant l'identifiant du compte (une longue suite aléatoire) le verrait aussi, comme le reste du suivi.
 
 ## Limites, franchement
