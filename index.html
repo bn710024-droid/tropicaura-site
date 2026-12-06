@@ -7,14 +7,20 @@
     <meta name="description" content="TROPICAURA — fruits, légumes, séchés et transformés : commande en ligne pour particuliers, grossistes et importateurs." />
     <title>TROPICAURA — Marché en ligne</title>
   <script>
-    // Téléphone (< 1024 px) : le site ouvre l'application web, qui est la version mobile, avec le
-    // même chemin quand il existe. Seule une fiche produit a un équivalent (/produit/<id>, mêmes
-    // identifiants que la tour) ; tout autre chemin ouvre l'accueil de l'application.
-    // L'application n'a pas encore d'adresse par écran : aujourd'hui elle ouvre son accueil même
-    // sur /produit/<id> ; elle ouvrira la fiche dès qu'elle lira ce chemin (rapport/arcada/etape-4).
+    // Téléphone (< 1024 px) : cette même adresse sert l'application web, qui est la version
+    // mobile (middleware.js). La page pose le cookie qui le demande, puis se recharge : l'adresse
+    // reste tropicaura-site.vercel.app. Un seul essai par session : si l'application ne vient pas
+    // (serveur de développement sans middleware), repli sur l'adresse de l'application.
     if (window.innerWidth < 1024) {
-      var fiche = window.location.pathname.match(/^\/produit\/([A-Za-z0-9_-]{1,80})\/?$/);
-      window.location.replace('https://tropicaura-app.vercel.app/' + (fiche ? 'produit/' + fiche[1] : ''));
+      document.cookie = 'tropicaura_vue=app; path=/; max-age=31536000; samesite=lax';
+      var essai = 'tropicaura_vue_essai';
+      if (!sessionStorage.getItem(essai)) {
+        sessionStorage.setItem(essai, '1');
+        window.location.reload();
+      } else {
+        var fiche = window.location.pathname.match(/^\/produit\/([A-Za-z0-9_-]{1,80})\/?$/);
+        window.location.replace('https://tropicaura-app.vercel.app/' + (fiche ? 'produit/' + fiche[1] : ''));
+      }
     }
   </script>
 </head>

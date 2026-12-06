@@ -243,16 +243,21 @@ function VisitorGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-const APP_URL = 'https://tropicaura-app.vercel.app/';
+/** Ouvre l'application à la même adresse (middleware.js) : le cookie la demande, la page se recharge. */
+function openApp(e: React.MouseEvent) {
+  e.preventDefault();
+  document.cookie = 'tropicaura_vue=app; path=/; max-age=31536000; samesite=lax';
+  window.location.assign('/');
+}
 
-/** Fenêtre réduite sous 1024 px après l'ouverture : le site renvoie vers l'application web. */
+/** Fenêtre réduite sous 1024 px après l'ouverture : le site propose l'application web. */
 function PhoneFallback() {
   return (
     <main className="grid min-h-dvh place-items-center px-6 text-center">
       <div>
         <p className="font-label text-[28px] font-black tracking-[0.1em]">TROPICAURA</p>
         <p className="mt-3 text-[15px] text-fg-dim">Sur téléphone, TROPICAURA s’ouvre dans son application.</p>
-        <a href={APP_URL} className="mt-6 inline-flex h-12 items-center rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">Ouvrir l’application</a>
+        <a href="/" onClick={openApp} className="mt-6 inline-flex h-12 items-center rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">Ouvrir l’application</a>
       </div>
     </main>
   );
