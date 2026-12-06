@@ -112,7 +112,7 @@ Il faudrait aussi deux envois par le client sur `POST /api/orders` : `action: 'n
 | Contrôle | Résultat |
 |---|---|
 | Site : `verif/suivi_site.py` (1440×900, suivi de la tour simulé dans le navigateur de test) | 28/28 |
-| Application : `verif/suivi_app.py` (390×844, tour locale, suivi simulé) | 20/20 |
+| Application : `verif/suivi_app.py` (390×844, tour locale, suivi simulé ; la vidéo remplit bien le cadre) | 20/20 |
 | Application : `scripts/test_app.py` (sans tour) | 63/63 |
 | Site, non-régression : animations, « + », glisser, pages, parcours | 16/16, 15/15, 6/6, 13/13, 7/7 |
 | Envois vers la tour en ligne | aucun |
@@ -121,6 +121,19 @@ Il faudrait aussi deux envois par le client sur `POST /api/orders` : `action: 'n
 Captures :
 - `desktop/` : les pages et les images des scènes S1, S2 et S4 ;
 - `mobile/` : les mêmes en 390×844.
+
+## Relecture du code (agent relecteur)
+
+Aucun défaut grave ou majeur. Six points moyens, tous corrigés et retestés :
+
+1. L'avis ne compte comme fait qu'une fois bien reçu, et c'est noté par compte. « Plus tard » ou un envoi raté le laisse revenir à la visite suivante.
+2. Application : une relecture ratée du suivi ne relance plus la scène depuis le début. L'image « Hors connexion » se pose simplement par-dessus.
+3. Application : le transport d'une commande pro se déduit du pays du compte, comme sur le site, et non de la destination écrite en texte libre.
+4. Application : l'horloge des scènes Validée et Préparation s'arrête une fois la scène jouée.
+5. Site : six images de porte gardées au plus ; les plus anciennes sont libérées.
+6. Site : à la déconnexion, le suivi gardé dans le navigateur (livreur, note) est effacé.
+
+Point mineur laissé tel quel : pour une commande à enlever, l'étape « En route » garde l'icône de transport dans la ligne d'étapes.
 
 ## Limites, franchement
 
