@@ -22,7 +22,7 @@ export function Profile() {
 
   if (!account) {
     return (
-      <PageShell title="Profil">
+      <PageShell poster title="Profil">
         <EmptyState icon={<IoPersonOutline size={40} />} title="Vous n'êtes pas connecté" body="Créez votre compte pour suivre vos commandes et retrouver vos favoris." cta="Créer mon compte" onPress={() => navigate('/compte')} />
         {/* Sans compte : changer d'espace (le choix de la première visite n'est pas définitif). */}
         <p className="mt-2 text-center text-[15px] text-fg-dim">
@@ -44,7 +44,7 @@ export function Profile() {
   ];
 
   return (
-    <PageShell title={account.name} lead={[TYPE_LABEL[account.type], account.company, country].filter(Boolean).join(' · ')}>
+    <PageShell poster title={account.name} lead={[TYPE_LABEL[account.type], account.company, country].filter(Boolean).join(' · ')}>
       <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-10">
         <section aria-labelledby="compte-titre" className="rounded-card border border-line bg-surface p-8">
           <h2 id="compte-titre" className="font-display text-[26px] text-fg">Mon compte</h2>

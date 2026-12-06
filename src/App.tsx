@@ -9,7 +9,8 @@ import { useDesktop } from './lib/useDesktop';
 import { ProductPage } from './pages/Product';
 import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
-import { Orders } from './pages/Orders';
+import { OrdersLive } from './pages/orders/OrdersLive';
+import { OrdersHistory } from './pages/orders/OrdersHistory';
 import { Favorites } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { Auth } from './pages/Auth';
@@ -36,14 +37,18 @@ const SWIPE = ['/', '/favoris', '/commandes', '/profil'];
 const isSheet = (p: string) => p === '/panier' || p === '/demande' || p === '/commander' || p.startsWith('/commande/');
 const isProduct = (p: string) => p.startsWith('/produit/');
 /** Toutes les fiches produit sont une seule « page » : l'arc, le titre et la couleur s'animent d'un produit à l'autre. */
-const stageKeyOf = (p: string) => (isProduct(p) ? '/produit' : p);
+/** Commandes en cours : la page reste la même d'une commande à l'autre (seule la scène change). */
+const isLiveOrders = (p: string) => p === '/commandes' || p.startsWith('/commandes/en-cours');
+const stageKeyOf = (p: string) => (isProduct(p) ? '/produit' : isLiveOrders(p) ? '/commandes' : p);
+/** Place d'une adresse dans l'ordre du glisser : en cours et historique comptent pour « Commandes ». */
+const swipeKeyOf = (p: string) => (p.startsWith('/commandes') ? '/commandes' : p);
 
 /** Sens du rideau : en avant (la nouvelle page arrive par la droite) ou en arrière. */
 function directionOf(from: string, to: string, type: NavigationType): 1 | -1 {
   if (isProduct(to) && !isProduct(from)) return 1;
   if (isProduct(from) && !isProduct(to)) return -1;
-  const a = SWIPE.indexOf(from);
-  const b = SWIPE.indexOf(to);
+  const a = SWIPE.indexOf(swipeKeyOf(from));
+  const b = SWIPE.indexOf(swipeKeyOf(to));
   if (a >= 0 && b >= 0 && a !== b) return b > a ? 1 : -1;
   return type === NavigationType.Pop ? -1 : 1;
 }
@@ -96,7 +101,7 @@ function AnimatedRoutes() {
   const stage = m.stage;
   const stageKey = stageKeyOf(stage.pathname);
 
-  const swipe = usePageSwipe(SWIPE, sheet ? '' : location.pathname, (path, _step, fromX) => {
+  const swipe = usePageSwipe(SWIPE, sheet ? '' : swipeKeyOf(location.pathname), (path, _step, fromX) => {
     swipeHandoff = fromX;
     navigate(path);
   });
@@ -171,7 +176,9 @@ function AnimatedRoutes() {
                 <Route path="/" element={<Page><HomeDesktop /></Page>} />
                 <Route path="/produit/:id" element={<ProductPage />} />
                 <Route path="/favoris" element={<Page><Favorites /></Page>} />
-                <Route path="/commandes" element={<Page><Orders /></Page>} />
+                <Route path="/commandes" element={<Page><OrdersLive /></Page>} />
+                <Route path="/commandes/en-cours/:id?" element={<Page><OrdersLive /></Page>} />
+                <Route path="/commandes/historique" element={<Page><OrdersHistory /></Page>} />
                 <Route path="/profil" element={<Page><Profile /></Page>} />
                 <Route path="/compte" element={<Page><Auth /></Page>} />
                 <Route path="*" element={<Navigate to="/" replace />} />

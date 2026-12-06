@@ -1,0 +1,89 @@
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { IoChevronBack, IoChevronForward, IoRefresh } from 'react-icons/io5';
+import { PageShell } from '../../components/PageShell';
+import { useStore } from '../../store/StoreContext';
+import { isLive } from '../../lib/suivi/model';
+import { OrdersTabs } from './OrdersLive';
+import { isOnLivePage, useOrderItems } from './items';
+
+/**
+ * Historique (`/commandes/historique`, § 2.1) : une ligne compacte par commande livrée ou
+ * annulée, la plus récente en premier, 20 par page. Aucune barre d'étapes ici.
+ */
+
+const PAGE = 20;
+const day = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+};
+
+export function OrdersHistory() {
+  const { isPro } = useStore();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const items = useOrderItems();
+  const past = items.filter((o) => !isLive(o.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const live = items.filter((o) => isOnLivePage(o));
+  const pages = Math.max(1, Math.ceil(past.length / PAGE));
+  const page = Math.min(pages, Math.max(1, Number(params.get('page')) || 1));
+  const shown = past.slice((page - 1) * PAGE, page * PAGE);
+  const title = isPro ? 'Mes demandes' : 'Mes commandes';
+
+  return (
+    <PageShell poster title={title} actions={<OrdersTabs live={live.length} past={past.length} />}>
+      {past.length === 0 ? (
+        <p className="py-16 text-center text-[17px] text-fg-dim">{isPro ? 'Aucune demande livrée ou classée pour l’instant.' : 'Aucune commande livrée ou annulée pour l’instant.'}</p>
+      ) : (
+        <ul className="mx-auto max-w-[920px] divide-y divide-line overflow-hidden rounded-card border border-line bg-surface" aria-label="Historique">
+          {shown.map((o) => {
+            const cancelled = o.status === 'annulee';
+            return (
+              <li key={o.ref} className="flex items-center gap-5 px-5 py-3.5" data-history-row>
+                <button type="button" onClick={() => navigate(`/commandes/en-cours/${encodeURIComponent(o.ref)}`)} className="flex min-w-0 flex-1 items-center gap-5 text-left" aria-label={`Voir ${o.pro ? 'la demande' : 'la commande'} ${o.ref}`}>
+                  <span className={`grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white/[0.06] ${cancelled ? 'opacity-50 grayscale' : ''}`}>
+                    <img src={o.thumb} alt="" loading="lazy" className="h-12 w-12 object-contain" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-3">
+                      <span className="truncate text-[17px] font-extrabold text-fg">{o.pro ? 'Demande' : 'Commande'} {o.ref}</span>
+                      {cancelled && <span className="shrink-0 rounded-full bg-white/[0.09] px-2.5 py-0.5 text-[13px] font-bold text-fg-dim">{o.pro ? 'Sans suite' : 'Annulée'}</span>}
+                    </span>
+                    <span className="mt-0.5 block text-[15px] text-fg-faint">{day(o.createdAt)}</span>
+                  </span>
+                  <span className="shrink-0 text-[17px] font-extrabold tabular-nums text-fg">{o.total}</span>
+                </button>
+                {o.canReorder ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      o.reorder();
+                      navigate(isPro ? '/demande' : '/panier');
+                    }}
+                    className="inline-flex h-11 w-[168px] shrink-0 items-center justify-center gap-2 rounded-full border border-line-strong text-[15px] font-extrabold text-fg hover:bg-white/[0.06]"
+                  >
+                    <IoRefresh size={17} /> Recommander
+                  </button>
+                ) : (
+                  <span className="w-[168px] shrink-0" aria-hidden />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {pages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-4">
+          <button type="button" disabled={page <= 1} onClick={() => setParams({ page: String(page - 1) })} aria-label="Page précédente" className="grid h-11 w-11 place-items-center rounded-full border border-line text-fg disabled:opacity-30">
+            <IoChevronBack size={18} />
+          </button>
+          <span className="text-[16px] font-bold tabular-nums text-fg-dim">
+            {page} / {pages}
+          </span>
+          <button type="button" disabled={page >= pages} onClick={() => setParams({ page: String(page + 1) })} aria-label="Page suivante" className="grid h-11 w-11 place-items-center rounded-full border border-line text-fg disabled:opacity-30">
+            <IoChevronForward size={18} />
+          </button>
+        </div>
+      )}
+    </PageShell>
+  );
+}

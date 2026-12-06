@@ -68,6 +68,18 @@ type Persisted = {
   cartClock: CartClock;
 };
 
+const TRACKING_KEY = 'tropicaura-web-suivi-v1';
+/** Suivi gardé à la dernière lecture de la tour (statuts et dates, rien de personnel). */
+function loadTracking(): { account: string; byRef: Record<string, Tracked> } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TRACKING_KEY) ?? 'null');
+    if (raw && typeof raw.account === 'string' && raw.byRef && typeof raw.byRef === 'object') return raw;
+  } catch {
+    // Illisible : on repart de rien.
+  }
+  return { account: '', byRef: {} };
+}
+
 function loadPersisted(): Persisted {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -311,17 +323,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const doc = received && received.resolved.space === space && received.resolved.country === country.toUpperCase() ? received : null;
   const catalog = useMemo(() => siteCatalog(doc), [doc]);
   // Suivi des commandes et demandes du compte, réglé par l'équipe dans la tour (comme l'app).
-  const [tracking, setTracking] = useState<Record<string, Tracked>>({});
+  // Dernier suivi connu, gardé dans ce navigateur : la page « En cours » s'ouvre directement sur la
+  // bonne scène, et reste lisible hors connexion.
   const accountId = account?.id ?? '';
+  const [tracked, setTracked] = useState<{ account: string; byRef: Record<string, Tracked> }>(() => loadTracking());
+  const tracking = useMemo(() => (accountId && tracked.account === accountId ? tracked.byRef : {}), [accountId, tracked]);
   useEffect(() => {
-    if (!accountId) {
-      setTracking({});
-      return;
-    }
+    if (!accountId) return;
     let alive = true;
     const load = () =>
       fetchTracking(accountId).then((list) => {
-        if (alive && list) setTracking(Object.fromEntries(list.map((t) => [t.reference, t])));
+        if (!alive || !list) return;
+        const next = { account: accountId, byRef: Object.fromEntries(list.map((t) => [t.reference, t])) };
+        setTracked(next);
+        try {
+          localStorage.setItem(TRACKING_KEY, JSON.stringify(next));
+        } catch {
+          // Stockage plein ou refusé : le suivi reste en mémoire.
+        }
       });
     load();
     const timer = window.setInterval(load, REFRESH_MS);

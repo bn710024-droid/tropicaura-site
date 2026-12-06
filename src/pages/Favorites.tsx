@@ -136,7 +136,7 @@ export function Favorites() {
   const quickAdd = useQuickAdd();
 
   return (
-    <PageShell title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
+    <PageShell poster title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
           {tab === 'decouvrir' ? (

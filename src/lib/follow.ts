@@ -29,6 +29,17 @@ export type Tracked = {
   /** Étape lisible d'une demande professionnelle (« En discussion », « Contrat conclu »…). */
   stageLabel?: string;
   notifications: { status: TrackedStatus; at: string; title: string; message: string }[];
+  /**
+   * Champs proposés à la tour (rapport/suivi/etape-1-lecture.md), lus seulement s'ils arrivent :
+   * livreur attribué, temps d'arrivée estimé, transport, note au livreur et avis après livraison.
+   */
+  courier?: { name: string; phone: string };
+  etaMin?: number;
+  transport?: 'moto' | 'avion' | 'bateau';
+  courierNote?: string;
+  /** Vrai : la tour accepte la note au livreur et l'avis (sinon ils restent cachés). */
+  canNote?: boolean;
+  review?: { stars: number; comment: string };
 };
 
 const obj = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
@@ -47,7 +58,24 @@ function parseTracked(raw: unknown): Tracked | null {
       .map(obj)
       .filter((n) => isStatus(n.status) && typeof n.title === 'string')
       .map((n) => ({ status: n.status as TrackedStatus, at: String(n.at ?? ''), title: String(n.title), message: typeof n.message === 'string' ? n.message : '' })),
+    ...extras(o),
   };
+}
+
+/** Champs facultatifs du suivi : chacun n'est gardé que s'il est bien formé. */
+function extras(o: Record<string, unknown>): Partial<Tracked> {
+  const out: Partial<Tracked> = {};
+  const c = obj(o.courier);
+  if (typeof c.name === 'string' && c.name.trim() && typeof c.phone === 'string' && /\d{6,}/.test(c.phone.replace(/\D/g, ''))) out.courier = { name: c.name.trim().slice(0, 60), phone: c.phone.trim().slice(0, 30) };
+  const eta = Number(o.etaMin);
+  if (Number.isInteger(eta) && eta > 0 && eta <= 240) out.etaMin = eta;
+  if (o.transport === 'moto' || o.transport === 'avion' || o.transport === 'bateau') out.transport = o.transport;
+  if (typeof o.courierNote === 'string') out.courierNote = o.courierNote.slice(0, 200);
+  if (o.canNote === true) out.canNote = true;
+  const r = obj(o.review);
+  const stars = Number(r.stars);
+  if (Number.isInteger(stars) && stars >= 1 && stars <= 5) out.review = { stars, comment: typeof r.comment === 'string' ? r.comment.slice(0, 300) : '' };
+  return out;
 }
 
 export async function fetchTracking(accountId: string): Promise<Tracked[] | null> {
@@ -95,5 +123,27 @@ export async function fetchPublications(space: Space): Promise<Publications | nu
     return { videos: videos.sort(byDate), photos: photos.sort(byDate) };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Note au livreur (avant « en route ») et avis après livraison : envoyés seulement si la tour les
+ * accepte (`canNote` dans le suivi). Format proposé dans rapport/suivi/etape-1-lecture.md.
+ */
+export async function sendCourierNote(accountId: string, reference: string, text: string): Promise<boolean> {
+  try {
+    const r = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'note-livreur', compte: accountId, reference, texte: text.slice(0, 200) }) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendReview(accountId: string, reference: string, stars: number, comment: string): Promise<boolean> {
+  try {
+    const r = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'avis-livreur', compte: accountId, reference, etoiles: stars, commentaire: comment.slice(0, 300) }) });
+    return r.ok;
+  } catch {
+    return false;
   }
 }
