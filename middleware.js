@@ -20,10 +20,17 @@ export function viewOf(cookieHeader, userAgent) {
   return PHONE.test(userAgent || '') ? 'app' : 'site';
 }
 
+/** Fichiers de l'application servis quel que soit l'appareil (le site n'en a pas). */
+const APP_ONLY = new Set(['/sw.js']);
+
 export default function middleware(request) {
-  const view = viewOf(request.headers.get('cookie'), request.headers.get('user-agent'));
-  if (view !== 'app') return new Response(null, { headers: { 'x-middleware-next': '1' } });
   const url = new URL(request.url);
+  // Cache hors ligne de l'application : sa demande ne porte pas toujours la signature du
+  // téléphone, et le site répondrait par sa page (refusée par le navigateur).
+  const view = APP_ONLY.has(url.pathname)
+    ? 'app'
+    : viewOf(request.headers.get('cookie'), request.headers.get('user-agent'));
+  if (view !== 'app') return new Response(null, { headers: { 'x-middleware-next': '1' } });
   return new Response(null, {
     headers: { 'x-middleware-rewrite': APP_ORIGIN + url.pathname + url.search },
   });
