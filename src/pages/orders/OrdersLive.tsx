@@ -1,6 +1,12 @@
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { PageShell } from '../../components/PageShell';
+import { PageShell, POSTER_STYLE, POSTER_TITLE } from '../../components/PageShell';
+import { Header } from '../../components/Header';
+import { SheetContext } from '../../components/stage/context';
+import { Journey, type JStage } from '../../components/suivi/Journey';
+import { CONTAINER } from '../../lib/layout';
+import { JOURNEY_FONTS, JOURNEY_IMAGES, cascadeOf, markScenePlayed, scenePlayed } from '../../lib/suivi/journey';
 import { EmptyCrate, OrderScene } from '../../components/suivi/OrderScene';
 import { CourierBlock, CourierNote, Collapsible, RatingSheet, StepDots } from '../../components/suivi/ui';
 import { useStore } from '../../store/StoreContext';
@@ -65,7 +71,160 @@ function LiveCards({ items, current }: { items: OrderItem[]; current: string }) 
   );
 }
 
+/** Largeur de la fenêtre (la scène va d'un bord à l'autre). */
+function useWindowWidth() {
+  const [w, setW] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const on = () => setW(window.innerWidth);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return w;
+}
+
 export function OrdersLive() {
+  const { isPro, account } = useStore();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { inSheet } = useContext(SheetContext);
+  const items = useOrderItems();
+  const winW = useWindowWidth();
+  const live = items.filter((o) => isOnLivePage(o)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const past = items.filter((o) => !isLive(o.status));
+  const wanted = id ? items.find((o) => o.ref === id) : undefined;
+  const order = wanted ?? live[0];
+  const title = isPro ? 'Mes demandes envoyées' : 'Mes commandes';
+  const tabs = <OrdersTabs live={live.length} past={past.length} />;
+  const detailRef = useRef<HTMLDivElement>(null);
+  // La scène complète se joue une fois par commande et par étape ; décidé à l'arrivée de l'étape.
+  const sceneKey = order ? `${order.ref}:${order.status}` : '';
+  const play = useMemo(() => !!sceneKey && !scenePlayed(sceneKey), [sceneKey]);
+  // Scène bord à bord, au plus la hauteur de l'écran sous la barre du haut.
+  const W = Math.max(1024, Math.min(winW, Math.round(((window.innerHeight - 76) / 9) * 16)));
+
+  // Dans le rideau (ouvert depuis une autre page) : l'ancienne mise en page, plus compacte.
+  if (inSheet) return <OrdersLiveCompact />;
+
+  const header = (
+    <div className={`${CONTAINER} flex items-start justify-between gap-8 pt-10`}>
+      <h1 className={POSTER_TITLE} style={{ ...POSTER_STYLE, fontSize: 72, textShadow: '0 2px 30px rgba(0,0,0,0.35)' }}>
+        {title}
+      </h1>
+      <div className="pt-3">{tabs}</div>
+    </div>
+  );
+
+  if (!order) {
+    return (
+      <>
+        <Header />
+        <main className="flex-1 pb-24">
+          <div className="mx-auto" style={{ width: W }}>
+            <Journey variant="desktop" width={W} stage="vide" transport="moto" images={JOURNEY_IMAGES} fonts={JOURNEY_FONTS} products={[]} title="Aucune commande en cours" sub={isPro ? 'Vos demandes suivies par notre équipe apparaîtront ici, étape par étape.' : 'Votre prochaine commande apparaîtra ici, de la validation à la livraison.'} header={header} play={false} fadeTo="#0B0E09" />
+          </div>
+          <div className={`${CONTAINER} -mt-24 relative`}>
+            <button type="button" onClick={() => navigate('/')} className="h-[54px] rounded-full bg-leaf px-8 text-[17px] font-extrabold text-on-leaf hover:brightness-110">
+              Découvrir le catalogue
+            </button>
+            {past.length > 0 && (
+              <p className="mt-5 text-[16px] text-fg-dim">
+                Vos commandes passées sont dans l'<NavLink to="/commandes/historique" className="font-bold text-leaf underline underline-offset-4">historique</NavLink>.
+              </p>
+            )}
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  const t = order.tracked;
+  const notice = t?.notifications.filter((n) => n.status === order.status).at(-1)?.message;
+  const noteEditable = !!t?.canNote && rankOf(order.status) >= 0 && rankOf(order.status) < rankOf('expediee');
+  const heading = order.pro && order.status === 'attente' ? (order.stageLabel ?? stepTitle(order.status, order.transport, true)) : stepTitle(order.status, order.transport, order.pro);
+  const stage: JStage = order.status;
+  const products = cascadeOf(order.wares.map((w) => ({ src: w.src, qty: w.qty })));
+
+  return (
+    <>
+      <Header />
+      <main className="flex-1 pb-24">
+        <div className="mx-auto" style={{ width: W }}>
+          <Journey
+            key={sceneKey}
+            variant="desktop"
+            width={W}
+            stage={stage}
+            transport={order.transport}
+            images={JOURNEY_IMAGES}
+            fonts={JOURNEY_FONTS}
+            products={products}
+            overline={`${order.pro ? 'Demande' : 'Commande'} ${order.ref} · ${shortDate(order.createdAt)}`}
+            title={heading}
+            sub={notice}
+            header={header}
+            play={play}
+            onPlayed={() => markScenePlayed(sceneKey)}
+            fadeTo="#0B0E09"
+            onScrollCue={() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            cueLabel={order.pro ? 'Voir ma demande' : 'Voir ma commande'}
+          />
+        </div>
+        <div ref={detailRef} className={`${CONTAINER} scroll-mt-24 pt-12`}>
+          {live.length > 1 && <LiveCards items={live} current={order.ref} />}
+          <div className="grid grid-cols-[minmax(0,1fr)_420px] gap-16">
+            <div className="min-w-0">
+              {order.status === 'annulee' && <p className="mb-8 text-[17px] font-bold text-fg-dim">Cette commande est annulée.</p>}
+              {order.status === 'expediee' && t?.courier && (
+                <div className="mb-10">
+                  <CourierBlock courier={t.courier} etaMin={t.etaMin} />
+                </div>
+              )}
+              <p className="font-label text-[15px] font-bold uppercase tracking-[0.14em] text-fg-faint">{order.pro ? 'Dans votre demande' : 'Dans votre commande'}</p>
+              <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-8">
+                {order.wares.map((w, i) => (
+                  <li key={w.key} className="flex w-[150px] flex-col items-center">
+                    <img src={w.src} alt="" className="h-[110px] w-[110px] object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.45)]" />
+                    <span className="mt-3 text-center text-[15px] font-bold tabular-nums text-fg-dim">{order.lines[i]?.text ?? `×${w.qty}`}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="min-w-0">
+              <p className="font-label text-[15px] font-bold uppercase tracking-[0.14em] text-fg-faint">{order.pro ? 'Détail de la demande' : 'Détail de la commande'}</p>
+              <ul className="mt-6 space-y-3 border-t border-line pt-5">
+                {order.lines.map((l) => (
+                  <li key={l.key} className="flex items-baseline justify-between gap-4 text-[16px]">
+                    <span className="text-fg-dim">{l.text}</span>
+                    <span className="shrink-0 font-bold tabular-nums text-fg">{l.amount}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex items-baseline justify-between border-t border-line pt-5">
+                <span className="text-[16px] font-bold text-fg-dim">Total</span>
+                <span className="text-[24px] font-extrabold tabular-nums text-fg">{order.total}</span>
+              </div>
+              <dl className="mt-5 space-y-2 border-t border-line pt-5 text-[15px]">
+                {order.facts.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4">
+                    <dt className="text-fg-faint">{k}</dt>
+                    <dd className="text-right font-semibold text-fg">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {order.note && <p className="mt-4 text-[16px] text-fg-dim">« {order.note} »</p>}
+              {t?.canNote && !order.pro && account && (
+                <CourierNote key={order.ref} initial={t.courierNote ?? ''} editable={noteEditable} onSave={(text) => sendCourierNote(account?.id ?? '', order.ref, text)} />
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+      {order.status === 'livree' && t?.canNote && !t.review && !order.pro && account && <RatingSheet key={order.ref} reference={order.ref} account={account?.id ?? ''} onSend={(stars, comment) => sendReview(account?.id ?? '', order.ref, stars, comment)} />}
+    </>
+  );
+}
+
+function OrdersLiveCompact() {
   const { isPro, account } = useStore();
   const navigate = useNavigate();
   const { id } = useParams();
