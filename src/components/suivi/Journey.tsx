@@ -110,6 +110,9 @@ const LAYOUT = {
 /** Décalage vertical d'un fond (fraction du fond) : sur « livrée », le carton de la photo passe sous la ligne d'étapes. */
 const PLATE_DY: Record<JVariant, Partial<Record<Plate, number>>> = { mobile: { livree: 0.075 }, desktop: {} };
 
+/** Hauteur (fraction du fond) qui reste en place quand le fond est agrandi : le haut de la boîte. */
+const PLATE_ANCHOR = 0.36;
+
 const plateOf = (stage: JStage, transport: JTransport): Plate =>
   stage === 'preparation' || stage === 'pret' || stage === 'vide'
     ? 'preparation'
@@ -521,6 +524,10 @@ export function Journey(p: JourneyProps) {
   const blendFrom = Math.round(H * (variant === 'desktop' ? 0.8 : 0.84));
   const blend = `linear-gradient(180deg, #000 0, #000 ${blendFrom}px, rgba(0,0,0,0.55) ${Math.round((blendFrom + H) / 2)}px, transparent ${H}px)`;
   const plate = plateOf(stage, transport);
+  // Fond descendu (livrée) : agrandi juste assez pour toucher le haut de l'écran, encoche comprise,
+  // autour du haut de la boîte, qui ne bouge pas.
+  const plateDy = (PLATE_DY[variant][plate] ?? 0) * PH;
+  const plateGap = Math.max(0, plateDy - view.top);
   const rank = rankOf(stage);
   const intro = p.play && stage === 'confirmee';
   const packing = p.play && stage === 'preparation';
@@ -551,7 +558,7 @@ export function Journey(p: JourneyProps) {
       <div style={{ ...abs, inset: 0, background: '#05070A' }} />
       {/* Cadre du fond : les objets sont placés en fraction du fond, haut masqué compris. */}
       <div style={{ ...abs, left: 0, top: -shift * PH + off - cropTop, width: W, height: PH }}>
-      <div style={{ ...abs, left: 0, right: 0, top: (PLATE_DY[variant][plate] ?? 0) * PH, bottom: -(PLATE_DY[variant][plate] ?? 0) * PH, opacity: 0, animation: anim('j-fade', intro ? 1400 : 700, bgDelay, 'ease-out') }}>
+      <div style={{ ...abs, left: 0, right: 0, top: plateDy - plateGap, bottom: -plateDy - plateGap * (1 / PLATE_ANCHOR - 1), opacity: 0, animation: anim('j-fade', intro ? 1400 : 700, bgDelay, 'ease-out') }}>
         {/* Zoom d'arrivée seulement : la dérive infinie du fond redessinait flou, fondu et fond à
             chaque image (mesuré : 8 à 20 images/s au lieu de 60 sur Commandes). */}
         <div style={{ ...abs, inset: 0, animation: anim('j-zoom', 2600, bgDelay) }}>
