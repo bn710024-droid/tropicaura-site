@@ -116,7 +116,9 @@ button, [role="button"], a {
 }
 button:disabled { cursor: not-allowed; }
 
-:focus-visible {
+/* Anneau au clavier seulement : un conteneur qui reçoit le focus par le code (tabindex="-1",
+   ex. le rideau du panier à l'ouverture) ne s'entoure jamais d'un cadre vert. */
+:focus-visible:not([tabindex='-1']) {
   outline: 2px solid var(--color-leaf);
   outline-offset: 2px;
   border-radius: 4px;

@@ -183,8 +183,10 @@ function ProCard({ product }: { product: Product }) {
         {pro && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{STATUS[pro.status]}{left ? ` · ${left}` : ''}</span>}
         {pro?.globalgap && <span className="rounded-full border border-[#9fdc84]/60 bg-[#5fb04a]/20 px-3 py-1 text-[14px] font-extrabold text-[#cdf0bd]">Certifié GlobalG.A.P</span>}
       </div>
+      {/* Écran très bas (≤ 700 px) : transport et incoterm sur une seule ligne. */}
+      <div className="flex flex-col [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:gap-2">
       {offers.length > 1 && (
-        <div className="mt-4 flex gap-1 rounded-full bg-black/25 p-1" role="radiogroup" aria-label="Mode de transport">
+        <div className="mt-4 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label="Mode de transport">
           {offers.map((o, k) => (
             <button key={k} type="button" role="radio" aria-checked={k === i} onClick={() => setI(k)} className={`h-10 flex-1 rounded-full text-[14.5px] font-extrabold transition ${k === i ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
               {o.mode === 'avion' ? 'Avion' : o.mode === 'bateau' ? 'Bateau' : 'Standard'}
@@ -192,28 +194,29 @@ function ProCard({ product }: { product: Product }) {
           ))}
         </div>
       )}
-      <div className="mt-3 flex gap-1 rounded-full bg-black/25 p-1" role="radiogroup" aria-label="Incoterm">
+      <div className="mt-3 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label="Incoterm">
         {(['EXW', 'FOB'] as const).map((t) => (
           <button key={t} type="button" role="radio" aria-checked={t === incoterm} onClick={() => setIncoterm(t)} className={`h-9 flex-1 rounded-full text-[14px] font-extrabold transition ${t === incoterm ? 'bg-white/90 text-black' : 'text-white/70'}`}>
             {t}
           </button>
         ))}
       </div>
-      <p className="mt-5 [@media(max-height:860px)]:mt-3.5 font-display text-[42px] leading-none">{line.noPrice ? 'Prix sur demande' : money(line.shownPrice ?? line.price, product.currency)}</p>
+      </div>
+      <p className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-3 font-display text-[42px] [@media(max-height:700px)]:text-[34px] leading-none">{line.noPrice ? 'Prix sur demande' : money(line.shownPrice ?? line.price, product.currency)}</p>
       {!line.noPrice && <p className="mt-1 text-[15px] text-white/70">{line.shownUnit} · {incoterm}</p>}
-      <p className="mt-2 text-[15px] text-white/70">Minimum {quantityText(line, line.min)} · palier {quantityText(line, line.step)}</p>
-      <div className="mt-5 [@media(max-height:860px)]:mt-3.5 flex items-center justify-between gap-3">
+      <p className="mt-2 [@media(max-height:700px)]:mt-1 text-[15px] [@media(max-height:700px)]:text-[14px] text-white/70">Minimum {quantityText(line, line.min)} · palier {quantityText(line, line.step)}</p>
+      <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-2.5 flex items-center justify-between gap-3">
         <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
         <div className="text-right">
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
           <BumpText as="p" ariaLive="polite" className="font-display text-[26px] tabular-nums leading-tight" value={total === null ? 'Sur demande' : money(total, product.currency)} />
         </div>
       </div>
-      <button type="button" data-press="dock" onClick={ask} className="mt-5 [@media(max-height:860px)]:mt-3.5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
+      <button type="button" data-press="dock" onClick={ask} className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-2.5 flex h-14 [@media(max-height:700px)]:h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
         {added.on ? 'Ajouté à ma demande' : 'Ajouter à ma demande'}
       </button>
       {pro?.programmes !== false && (
-        <button type="button" onClick={() => (account ? setProgramme(true) : navigate('/compte'))} className="mt-2.5 flex h-12 w-full items-center justify-center rounded-full border border-white/30 text-[15px] font-extrabold transition hover:bg-white/10">
+        <button type="button" onClick={() => (account ? setProgramme(true) : navigate('/compte'))} className="mt-2.5 [@media(max-height:700px)]:mt-2 flex h-12 [@media(max-height:700px)]:h-10 w-full items-center justify-center rounded-full border border-white/30 text-[15px] font-extrabold transition hover:bg-white/10">
           Faire un programme
         </button>
       )}

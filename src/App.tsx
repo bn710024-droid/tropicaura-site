@@ -162,7 +162,9 @@ function AnimatedRoutes() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [stage.pathname]);
 
-  const dockVisible = cartCount > 0 && !sheet && stage.pathname !== '/compte';
+  // La barre du panier accompagne les achats (accueil, favoris, fiches) ; jamais sur le compte, le
+  // profil ni les commandes, où elle recouvrait le contenu.
+  const dockVisible = cartCount > 0 && !sheet && !['/compte', '/profil'].includes(stage.pathname) && !stage.pathname.startsWith('/commandes');
   const sheetLoc = m.sheetLoc;
   const fill = isPro ? DOCK_FILL.pro : DOCK_FILL.retail;
 

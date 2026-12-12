@@ -40,7 +40,8 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
           <div className="mt-4 flex items-end justify-between pr-[84px]">
             <div className="min-w-0">
               {/* Prix long (« 2 500 F CFA ») : un cran plus petit plutôt que coupé. */}
-              <p className={`whitespace-nowrap font-extrabold tabular-nums ${priceText(p).length > 9 ? 'text-[15px]' : 'text-[18px]'} ${p.noPrice ? 'text-star' : 'text-fg'}`}>{priceText(p)}</p>
+              {/* Sans prix : « Prix à compléter » sur deux lignes, jamais sous le cœur. */}
+              <p className={`font-extrabold tabular-nums ${p.noPrice ? 'text-[15px] leading-[1.2] text-star' : `whitespace-nowrap text-fg ${priceText(p).length > 9 ? 'text-[15px]' : 'text-[18px]'}`}`}>{priceText(p)}</p>
               {!p.noPrice && <p className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</p>}
             </div>
           </div>

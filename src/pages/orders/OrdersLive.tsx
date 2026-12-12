@@ -31,11 +31,11 @@ export function OrdersTabs({ live, past }: { live: number; past: number }) {
   const history = pathname.startsWith('/commandes/historique');
   const tab = 'inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] font-extrabold transition-colors';
   return (
-    <nav aria-label="Commandes" className="flex gap-1.5 rounded-full border border-line bg-surface p-1.5">
-      <NavLink to="/commandes" aria-current={history ? undefined : 'page'} className={`${tab} ${history ? 'text-fg-dim hover:text-fg' : 'bg-leaf text-on-leaf'}`}>
+    <nav aria-label="Commandes" className="flex gap-1.5 rounded-full border border-white/15 bg-black/45 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
+      <NavLink to="/commandes" aria-current={history ? undefined : 'page'} className={`${tab} ${history ? 'text-white/85 hover:text-white' : 'bg-leaf text-on-leaf'}`}>
         En cours {live > 0 && <span className="tabular-nums opacity-80">{live}</span>}
       </NavLink>
-      <NavLink to="/commandes/historique" className={`${tab} ${history ? 'bg-leaf text-on-leaf' : 'text-fg-dim hover:text-fg'}`}>
+      <NavLink to="/commandes/historique" className={`${tab} ${history ? 'bg-leaf text-on-leaf' : 'text-white/85 hover:text-white'}`}>
         Historique {past > 0 && <span className="tabular-nums opacity-80">{past}</span>}
       </NavLink>
     </nav>
@@ -71,15 +71,16 @@ function LiveCards({ items, current }: { items: OrderItem[]; current: string }) 
   );
 }
 
-/** Largeur de la fenêtre (la scène va d'un bord à l'autre). */
-function useWindowWidth() {
-  const [w, setW] = useState(() => window.innerWidth);
+/** Taille utile de la fenêtre (sans la barre de défilement) : la scène va d'un bord à l'autre. */
+function useWindowSize() {
+  const read = () => ({ w: document.documentElement.clientWidth || window.innerWidth, h: window.innerHeight });
+  const [size, setSize] = useState(read);
   useEffect(() => {
-    const on = () => setW(window.innerWidth);
+    const on = () => setSize(read());
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
-  return w;
+  return size;
 }
 
 export function OrdersLive() {
@@ -88,7 +89,7 @@ export function OrdersLive() {
   const { id } = useParams();
   const { inSheet } = useContext(SheetContext);
   const items = useOrderItems();
-  const winW = useWindowWidth();
+  const win = useWindowSize();
   const live = items.filter((o) => isOnLivePage(o)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const past = items.filter((o) => !isLive(o.status));
   const wanted = id ? items.find((o) => o.ref === id) : undefined;
@@ -99,8 +100,10 @@ export function OrdersLive() {
   // La scène complète se joue une fois par commande et par étape ; décidé à l'arrivée de l'étape.
   const sceneKey = order ? `${order.ref}:${order.status}` : '';
   const play = useMemo(() => !!sceneKey && !scenePlayed(sceneKey), [sceneKey]);
-  // Scène bord à bord, au plus la hauteur de l'écran sous la barre du haut.
-  const W = Math.max(1024, Math.min(winW, Math.round(((window.innerHeight - 76) / 9) * 16)));
+  // Scène bord à bord sur toute la largeur ; sa hauteur suit l'écran sous la barre du haut (le fond
+  // est recadré, jamais de bandes noires sur les côtés d'un écran peu haut).
+  const W = Math.max(1024, win.w);
+  const sceneH = win.h - 76;
 
   // Dans le rideau (ouvert depuis une autre page) : l'ancienne mise en page, plus compacte.
   if (inSheet) return <OrdersLiveCompact />;
@@ -120,7 +123,7 @@ export function OrdersLive() {
         <Header />
         <main className="flex-1 pb-24">
           <div className="mx-auto" style={{ width: W }}>
-            <Journey variant="desktop" width={W} stage="vide" transport="moto" images={JOURNEY_IMAGES} fonts={JOURNEY_FONTS} products={[]} title="Aucune commande en cours" sub={isPro ? 'Vos demandes suivies par notre équipe apparaîtront ici, étape par étape.' : 'Votre prochaine commande apparaîtra ici, de la validation à la livraison.'} header={header} play={false} fadeTo="#0B0E09" />
+            <Journey variant="desktop" width={W} stage="vide" transport="moto" images={JOURNEY_IMAGES} fonts={JOURNEY_FONTS} products={[]} title="Aucune commande en cours" sub={isPro ? 'Vos demandes suivies par notre équipe apparaîtront ici, étape par étape.' : 'Votre prochaine commande apparaîtra ici, de la validation à la livraison.'} header={header} play={false} fadeTo="#0B0E09" height={sceneH} />
           </div>
           <div className={`${CONTAINER} -mt-24 relative`}>
             <button type="button" onClick={() => navigate('/')} className="h-[54px] rounded-full bg-leaf px-8 text-[17px] font-extrabold text-on-leaf hover:brightness-110">
@@ -166,6 +169,7 @@ export function OrdersLive() {
             onPlayed={() => markScenePlayed(sceneKey)}
             fadeTo="#0B0E09"
             times={order.times}
+            height={sceneH}
             onScrollCue={() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             cueLabel={order.pro ? 'Voir ma demande' : 'Voir ma commande'}
           />
