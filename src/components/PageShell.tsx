@@ -1,6 +1,7 @@
-import { useContext, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { IoClose } from 'react-icons/io5';
 import { Header } from './Header';
+import { PageScene, type SceneId } from './PageScene';
 import { CONTAINER } from '../lib/layout';
 import { SheetContext } from './stage/context';
 
@@ -16,23 +17,34 @@ export const POSTER_TITLE = 'font-label font-black uppercase text-[56px] text-fg
 /** En style direct : `.font-label` impose son propre interlettrage. */
 export const POSTER_STYLE = { letterSpacing: '-0.01em', lineHeight: 0.95 } as const;
 
-export function PageShell({ title, lead, actions, children, poster = false }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean }) {
+export function PageShell({ title, lead, actions, children, poster = false, scene }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId }) {
+  // Rideau avec décor : l'en-tête est posé sur l'image, puis reprend son fond dès qu'on défile.
+  const topMark = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
   const { inSheet, close } = useContext(SheetContext);
+  useEffect(() => {
+    if (!inSheet || !scene || !topMark.current) return;
+    const seen = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
+    seen.observe(topMark.current);
+    return () => seen.disconnect();
+  }, [inSheet, scene]);
   if (inSheet) {
     return (
-      <div className="pb-16">
-        <div className="sticky top-0 z-20 bg-sheet/90 backdrop-blur-xl">
+      <div className="relative pb-16">
+        {scene && <PageScene id={scene} inSheet />}
+        <div ref={topMark} aria-hidden className="absolute top-0 h-6 w-px" />
+        <div className={`sticky top-0 z-20 transition-colors duration-300 ${scene && !scrolled ? '' : 'bg-sheet/90 backdrop-blur-xl'}`}>
           <div className={`${CONTAINER} flex items-center justify-between gap-8 pb-5 pt-8`}>
-            <h1 className="min-w-0 font-display text-[38px] leading-[1.08] tracking-[-0.01em] text-fg">{title}</h1>
+            <h1 className={scene ? `${POSTER_TITLE} min-w-0` : 'min-w-0 font-display text-[38px] leading-[1.08] tracking-[-0.01em] text-fg'} style={scene ? { ...POSTER_STYLE, textShadow: '0 2px 30px rgba(0,0,0,0.35)' } : undefined}>{title}</h1>
             <div className="flex shrink-0 items-center gap-3">
               {actions}
-              <button type="button" onClick={close} aria-label="Fermer" title="Fermer (Échap)" className="grid h-12 w-12 place-items-center rounded-full bg-white/[0.07] text-fg transition-colors hover:bg-white/[0.14]">
+              <button type="button" onClick={close} aria-label="Fermer" title="Fermer (Échap)" className={`grid h-12 w-12 place-items-center rounded-full text-fg transition-colors ${scene && !scrolled ? 'bg-black/55 backdrop-blur-md hover:bg-black/75' : 'bg-white/[0.07] hover:bg-white/[0.14]'}`}>
                 <IoClose size={22} />
               </button>
             </div>
           </div>
         </div>
-        <div className={CONTAINER}>
+        <div className={`${CONTAINER} relative ${scene ? 'sheet-scene-gap over-scene' : ''}`}>
           {lead && <p className="max-w-[680px] text-[17px] leading-[1.6] text-fg-dim">{lead}</p>}
           <div className={lead ? 'mt-8' : 'mt-4'}>{children}</div>
         </div>
@@ -41,16 +53,17 @@ export function PageShell({ title, lead, actions, children, poster = false }: { 
   }
   return (
     <>
+      {scene && <PageScene id={scene} />}
       <Header />
-      <main className={`${CONTAINER} flex-1 pb-24 pt-12`}>
-        <div className="flex items-end justify-between gap-8">
+      <main className={`${CONTAINER} relative z-[2] flex-1 pb-24 ${scene ? 'pt-10' : 'pt-12'}`}>
+        <div className={`flex justify-between gap-8 ${scene ? 'page-head items-start' : 'items-end'}`}>
           <div className="min-w-0">
-            <h1 className={poster ? POSTER_TITLE : 'font-display text-[44px] leading-[1.08] tracking-[-0.01em] text-fg'} style={poster ? POSTER_STYLE : undefined}>{title}</h1>
-            {lead && <p className="mt-3 max-w-[680px] text-[17px] leading-[1.6] text-fg-dim">{lead}</p>}
+            <h1 className={poster ? POSTER_TITLE : 'font-display text-[44px] leading-[1.08] tracking-[-0.01em] text-fg'} style={poster ? { ...POSTER_STYLE, ...(scene && { fontSize: 72, textShadow: '0 2px 30px rgba(0,0,0,0.35)' }) } : undefined}>{title}</h1>
+            {lead && <p className={`mt-3 max-w-[680px] text-[17px] leading-[1.6] ${scene ? 'on-scene font-bold text-fg/90' : 'text-fg-dim'}`}>{lead}</p>}
           </div>
           {actions && <div className="shrink-0">{actions}</div>}
         </div>
-        <div className="mt-10">{children}</div>
+        <div className={scene ? 'over-scene mt-6' : 'mt-10'}>{children}</div>
       </main>
     </>
   );

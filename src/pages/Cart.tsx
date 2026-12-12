@@ -19,7 +19,7 @@ export function Cart() {
   if (isPro) return <Navigate to="/commandes" replace />;
 
   return (
-    <PageShell title="Mon panier">
+    <PageShell scene="panier" title="Mon panier">
         {cartLines.length === 0 ? (
           <div>
             <EmptyState

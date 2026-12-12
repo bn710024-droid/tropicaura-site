@@ -179,3 +179,11 @@ button > .shelf-medal.is-on { filter: none; box-shadow: 0 0 0 3px rgba(168, 213,
 
 /* Petits textes posés sur le décor : toujours lisibles. */
 .on-scene { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.85); }
+
+/* Favoris, Panier, Profil, Historique : décor à la hauteur de l'écran, contenu visible sans défiler. */
+.page-scene { height: clamp(360px, 60vh, 580px); }
+.page-head { min-height: clamp(170px, 30vh, 320px); }
+.sheet-scene-gap { padding-top: clamp(64px, 16vh, 180px); }
+
+/* Cartes posées sur un décor : verre sombre, les prix et les textes restent lisibles. */
+.over-scene .rounded-card.bg-surface { background-color: rgba(17, 21, 14, 0.86); }

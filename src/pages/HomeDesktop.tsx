@@ -8,7 +8,7 @@ import { photoUrl } from '../lib/tower';
 import { Backdrop } from '../mobile/kit';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { COUNTRIES } from '../lib/countries';
-import { MarketScene } from '../components/desktop/MarketScene';
+import { PageScene } from '../components/PageScene';
 import { POSTER_STYLE, POSTER_TITLE } from '../components/PageShell';
 import { shelfMedal } from '../lib/shelfMedals';
 import { useQuickAdd } from '../components/desktop/useQuickAdd';
@@ -49,7 +49,7 @@ export function HomeDesktop() {
   return (
     <>
       <Backdrop />
-      {!query && <MarketScene />}
+      {!query && <PageScene id="marche" />}
       {/* Chercher = dans tout l'étal, jamais seulement dans le rayon ouvert. */}
       <Header onSearch={search} />
       <main className="relative z-10 mx-auto w-full max-w-[1280px] px-12 pb-24">

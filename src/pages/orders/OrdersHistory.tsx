@@ -30,7 +30,7 @@ export function OrdersHistory() {
   const title = isPro ? 'Mes demandes envoyées' : 'Mes commandes';
 
   return (
-    <PageShell poster title={title} actions={<OrdersTabs live={live.length} past={past.length} />}>
+    <PageShell poster scene="historique" title={title} actions={<OrdersTabs live={live.length} past={past.length} />}>
       {past.length === 0 ? (
         <p className="py-16 text-center text-[17px] text-fg-dim">{isPro ? 'Aucune demande livrée ou classée pour l’instant.' : 'Aucune commande livrée ou annulée pour l’instant.'}</p>
       ) : (

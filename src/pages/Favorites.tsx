@@ -24,11 +24,11 @@ const dateText = (iso: string) => {
 /** Sélecteur « Mes favoris | Découvrir », comme dans l'application ; l'onglet est dans l'adresse. */
 function Switch({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
-    <div role="tablist" aria-label="Favoris" className="relative flex rounded-full border border-line bg-surface p-1">
+    <div role="tablist" aria-label="Favoris" className="relative flex rounded-full border border-line bg-black/55 p-1 backdrop-blur-md">
       {TABS.map((t) => {
         const on = t.id === tab;
         return (
-          <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => onChange(t.id)} className={`relative h-11 rounded-full px-6 text-[16px] transition-colors ${on ? 'font-extrabold text-on-leaf' : 'font-bold text-fg-dim hover:text-fg'}`}>
+          <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => onChange(t.id)} className={`relative h-11 rounded-full px-6 text-[16px] transition-colors ${on ? 'font-extrabold text-on-leaf' : 'font-bold text-fg/90 hover:text-fg'}`}>
             {on && <motion.span layoutId="favoris-onglet" className="absolute inset-0 rounded-full bg-leaf" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
             <span className="relative">{t.label}</span>
           </button>
@@ -115,7 +115,7 @@ function Discover() {
 }
 
 export function Favorites() {
-  const { favorites, toggleFavorite, isPro, catalog } = useStore();
+  const { favorites, toggleFavorite, isPro, catalog, doc } = useStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   // « Découvrir » n'apparaît que si la tour a publié quelque chose : un onglet vide n'aide personne.
@@ -136,11 +136,14 @@ export function Favorites() {
   const quickAdd = useQuickAdd();
 
   return (
-    <PageShell poster title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
+    <PageShell poster scene="favoris" title="Favoris" actions={hasPubs ? <Switch tab={tab} onChange={(t) => setParams(t === 'favoris' ? {} : { vue: t }, { replace: true })} /> : undefined}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
           {tab === 'decouvrir' ? (
             <Discover />
+          ) : !doc && favorites.length > 0 ? (
+            // Catalogue pas encore reçu : on attend, sans annoncer « aucun favori » à tort.
+            <p aria-busy="true" className="text-center text-[16px] text-fg-dim">Chargement de vos favoris…</p>
           ) : list.length === 0 ? (
             <EmptyState icon={<IoHeartOutline size={40} />} title="Aucun favori pour l'instant" body="Touchez le cœur d'un produit pour le retrouver ici." cta="Parcourir l'étal" onPress={() => navigate('/')} />
           ) : (

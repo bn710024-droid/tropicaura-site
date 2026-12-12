@@ -61,7 +61,7 @@ export function RequestPage() {
   if (!isPro) return <Navigate to="/panier" replace />;
 
   return (
-    <PageShell title="Ma demande">
+    <PageShell scene="panier" title="Ma demande">
       {lines.length === 0 ? (
         <EmptyState
           icon={<IoDocumentTextOutline size={40} />}
