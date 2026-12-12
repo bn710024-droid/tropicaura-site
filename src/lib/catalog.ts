@@ -92,11 +92,25 @@ export type SiteCatalog = {
   rules: QuantityRules;
 };
 
+/**
+ * Phase de test : TOUT le catalogue des particuliers est affiché (même interrupteur dans la tour,
+ * shared/flags.js, et dans l'application, lib/config.ts). Un produit frais n'a de prix qu'en euros :
+ * hors zone euro, ou sans prix, il s'affiche « Prix à compléter » et ne s'ajoute pas — aucune
+ * devise convertie ni mélangée. Repasser à `false` : produits emballés seuls.
+ */
+export const SHOW_ALL_PRODUCTS = true;
+
 export function siteCatalog(doc: TowerCatalog | null): SiteCatalog {
   const all = (doc?.products ?? []).map(productOf);
+  const visitor = doc?.resolved.currency;
   // Particuliers : seulement les produits emballés. La tour publie aussi les produits frais
   // allumés pour les particuliers, toujours en euros quel que soit le pays : ils n'y ont pas leur place.
-  const products = doc?.resolved.space === 'b2c' ? all.filter((p) => p.packed) : all;
+  const products =
+    doc?.resolved.space !== 'b2c'
+      ? all
+      : SHOW_ALL_PRODUCTS
+        ? all.map((p) => (p.packed || (p.currency === visitor && !p.noPrice) ? p : { ...p, price: 0, noPrice: true, currency: visitor ?? p.currency }))
+        : all.filter((p) => p.packed);
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
   const used = new Set(products.map((p) => p.category));
   const categories = (doc?.categories ?? []).filter((c) => used.has(c.id)).map((c) => ({
