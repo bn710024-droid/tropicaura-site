@@ -45,7 +45,8 @@ export function OrdersTabs({ live, past }: { live: number; past: number }) {
 function LiveCards({ items, current }: { items: OrderItem[]; current: string }) {
   const navigate = useNavigate();
   return (
-    <div className="-mx-2 mb-8 flex snap-x gap-3 overflow-x-auto px-2 pb-2" aria-label="Commandes en cours">
+    // Rangée qui glisse : elle s'efface en fondu au bord droit au lieu d'y être coupée net.
+    <div className="-mx-2 mb-8 flex snap-x gap-3 overflow-x-auto px-2 pb-2 [mask-image:linear-gradient(90deg,#000_0,#000_calc(100%-72px),transparent)] [scrollbar-width:none]" aria-label="Commandes en cours">
       {items.map((o) => {
         const selected = o.ref === current;
         return (
@@ -57,9 +58,8 @@ function LiveCards({ items, current }: { items: OrderItem[]; current: string }) 
             onClick={() => navigate(`/commandes/en-cours/${encodeURIComponent(o.ref)}`, { replace: true })}
             className={`flex w-[300px] shrink-0 snap-start items-center gap-4 rounded-card border p-3.5 text-left transition-colors ${selected ? 'border-leaf/60 bg-leaf-wash/40' : 'border-line bg-surface hover:border-line-strong'}`}
           >
-            <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white/[0.06]">
-              <img src={o.thumb} alt="" className="h-12 w-12 object-contain" />
-            </span>
+            {/* Photo détourée, sans cadre (comme dans l'application). */}
+            <img src={o.thumb} alt="" className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
             <span className="min-w-0">
               <span className="block truncate text-[16px] font-extrabold text-fg">{o.pro ? 'Demande' : 'Commande'} {o.ref}</span>
               <span className="block truncate text-[15px] text-fg-dim">{o.pro && o.status === 'attente' ? (o.stageLabel ?? 'Demande en cours') : stepTitle(o.status, o.transport, o.pro)}</span>

@@ -44,7 +44,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
       ];
 
   return (
-    <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.72)] backdrop-blur-xl">
+    <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl">
       <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
         <div className="flex shrink-0 items-center gap-3">
           <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</NavLink>

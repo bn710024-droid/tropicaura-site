@@ -106,7 +106,8 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
         <motion.div key={format?.id ?? 'unite'} {...FADE}>
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
           <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à compléter' : money(price, currency)}</p>
-          <p className="mt-2 text-[16px] text-white/75">{format?.grams ? `Contient ${grams(format.grams)}` : format?.detail || (format ? '' : `Prix ${product.unitLabel}`)}</p>
+          {/* « LE KG » est déjà au-dessus : pas de « Prix le kg » répété (ni sous « Prix à compléter »). */}
+          {(format?.grams || format?.detail) && <p className="mt-2 text-[16px] text-white/75">{format.grams ? `Contient ${grams(format.grams)}` : format.detail}</p>}
           {/* Ce que contient l'emballage choisi (box, paquet, pot…), tel que saisi dans la tour. */}
           {format?.description && <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug text-white/70">{format.description}</p>}
         </motion.div>

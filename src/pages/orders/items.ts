@@ -13,6 +13,10 @@ import { asset } from '../../lib/suivi/assets';
  * « Historique ». Les deux espaces ne sont jamais mêlés : un particulier ne voit que ses
  * commandes, un pro que ses demandes. Statut et dates : ceux de la tour, sinon ceux de l'envoi.
  */
+/** « 3 sachets » dit déjà « Sachet » : l'emballage n'est pas répété entre parenthèses. */
+const plain = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const impliedBy = (qtyText: string, label: string) => plain(qtyText).includes(plain(label).replace(/s$/, ''));
+
 export type OrderItem = {
   ref: string;
   pro: boolean;
@@ -66,7 +70,7 @@ export function useOrderItems(): OrderItem[] {
           fresh: wares.some((w) => w.fresh),
           transport: transportOf({ transport: t?.transport, country: o.country }),
           thumb: o.lines[0]?.image || DEMO_MANGO(0),
-          lines: o.lines.map((l) => ({ key: l.id, text: `${l.qtyText} · ${l.name}${l.formatLabel ? ` (${l.formatLabel})` : ''}`, amount: money(l.lineTotal, l.currency) })),
+          lines: o.lines.map((l) => ({ key: l.id, text: `${l.qtyText} · ${l.name}${l.formatLabel && !impliedBy(l.qtyText, l.formatLabel) ? ` (${l.formatLabel})` : ''}`, amount: money(l.lineTotal, l.currency) })),
           total: o.totalsByCurrency.map((x) => money(x.amount, x.currency)).join(' + '),
           facts: [
             ['Paiement', o.payment],

@@ -7,7 +7,7 @@ import { EmptyState } from '../components/EmptyState';
 import { BumpText } from '../components/BumpText';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
-import { money, qtyLabel } from '../lib/format';
+import { money, unitTiny, qtyLabel } from '../lib/format';
 import { cartLineVariants, pressTap } from '../lib/motion';
 
 export function Cart() {
@@ -59,7 +59,7 @@ export function Cart() {
                           <p className="truncate text-[17px] font-bold text-fg">{r.name}</p>
                           <p className="truncate text-[15px] text-fg-faint">
                             {r.formatLabel ? `${r.formatLabel} · ` : ''}
-                            {r.price !== null ? money(r.price, r.currency) : 'Prix à compléter'}
+                            {r.price !== null ? `${money(r.price, r.currency)}${r.formatLabel ? '' : ` ${unitTiny(r.product)}`}` : 'Prix à compléter'}
                           </p>
                         </div>
                         {r.price !== null && (

@@ -34,14 +34,18 @@ export function OrdersHistory() {
       {past.length === 0 ? (
         <p className="py-16 text-center text-[17px] text-fg-dim">{isPro ? 'Aucune demande livrée ou classée pour l’instant.' : 'Aucune commande livrée ou annulée pour l’instant.'}</p>
       ) : (
-        <ul className="mx-auto max-w-[920px] divide-y divide-line overflow-hidden rounded-card border border-line bg-surface" aria-label="Historique">
+        // Toute la largeur du contenu, alignée sur le titre ; produits détourés sans cadre.
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface" aria-label="Historique">
           {shown.map((o) => {
             const cancelled = o.status === 'annulee';
             return (
-              <li key={o.ref} className="flex items-center gap-5 px-5 py-3.5" data-history-row>
+              <li key={o.ref} className="flex items-center gap-6 px-6 py-4" data-history-row>
                 <button type="button" onClick={() => navigate(`/commandes/en-cours/${encodeURIComponent(o.ref)}`)} className="flex min-w-0 flex-1 items-center gap-5 text-left" aria-label={`Voir ${o.pro ? 'la demande' : 'la commande'} ${o.ref}`}>
-                  <span className={`grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white/[0.06] ${cancelled ? 'opacity-50 grayscale' : ''}`}>
-                    <img src={o.thumb} alt="" loading="lazy" className="h-12 w-12 object-contain" />
+                  <span className={`flex w-[188px] shrink-0 items-center ${cancelled ? 'opacity-50 grayscale' : ''}`} aria-hidden>
+                    {(o.wares.length ? o.wares.slice(0, 4).map((w) => w.src) : [o.thumb]).map((src, k) => (
+                      <img key={k} src={src} alt="" loading="lazy" className={`h-14 w-14 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)] ${k ? '-ml-3' : ''}`} />
+                    ))}
+                    {o.wares.length > 4 && <span className="ml-1 text-[14px] font-bold text-fg-faint">+{o.wares.length - 4}</span>}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-3">
