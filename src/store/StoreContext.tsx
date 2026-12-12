@@ -3,6 +3,8 @@ import { checkQuantity as checkQuantityRule, quantityText, resolveOffer, round2 
 import { browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
 import { buildCartPayload, useCartSync, type CartTime } from '../lib/cartSync';
+import { promoGains, type Promo, type PromoProgress } from '../lib/promotions';
+import { progressOf, relevantPromos, usePromoClock } from '../lib/promos';
 import { fetchTracking, type Tracked } from '../lib/follow';
 import type {
   Account,
@@ -136,6 +138,8 @@ export type ResolvedLine = {
   formatLabel?: string;
   image: string;
   price: number | null;
+  /** Prix normal, si une promotion l'a baissé. */
+  was?: number;
   currency: string;
   unitLabel: string;
   noun: [string, string];
@@ -160,6 +164,7 @@ function resolveLine(lineId: string, byId: Record<string, Product>): ResolvedLin
       formatLabel: `${format.label}${format.detail ? ` · ${format.detail}` : ''}`,
       image: format.preview || format.image || product.image,
       price: format.price,
+      was: format.was,
       currency: format.currency ?? 'EUR',
       unitLabel: format.grams ? `${format.grams}\u00a0g` : format.noun[0],
       noun: format.noun,
@@ -175,6 +180,7 @@ function resolveLine(lineId: string, byId: Record<string, Product>): ResolvedLin
     name: product.name,
     image: product.image,
     price: product.noPrice ? null : product.price,
+    was: product.was,
     currency: product.currency,
     unitLabel: product.unitLabel,
     noun: product.noun,
@@ -213,6 +219,10 @@ type StoreValue = {
   cartCount: number;
   subtotalsByCurrency: { currency: string; amount: number }[];
   singleCurrencyTotal: number | null;
+  /** Promotions en cours qui concernent ce visiteur (pays, devise). */
+  promotions: Promo[];
+  /** Avancement du panier vers un cadeau ou la livraison offerte. */
+  promoProgress: (destination?: string | null) => PromoProgress[];
 
   address: Address | null;
   setAddress: (a: Address) => void;
@@ -321,7 +331,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // pays, l'ancien (autres prix, autre devise) disparaît tout de suite au lieu de rester commandable
   // jusqu'à la réponse de la tour.
   const doc = received && received.resolved.space === space && received.resolved.country === country.toUpperCase() ? received : null;
-  const catalog = useMemo(() => siteCatalog(doc), [doc]);
+  const livePromos = useMemo(() => (space === 'b2c' ? (doc?.promotions ?? []) : []), [space, doc]);
+  const promoNow = usePromoClock(livePromos);
+  const catalog = useMemo(() => siteCatalog(doc, promoNow), [doc, promoNow]);
+  const promotions = useMemo(
+    () => (doc ? relevantPromos(livePromos, catalog.products, doc.resolved.country, doc.resolved.currency, promoNow) : []),
+    [doc, livePromos, catalog, promoNow],
+  );
   // Suivi des commandes et demandes du compte, réglé par l'équipe dans la tour (comme l'app).
   // Dernier suivi connu, gardé dans ce navigateur : la page « En cours » s'ouvre directement sur la
   // bonne scène, et reste lisible hors connexion.
@@ -442,6 +458,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return Array.from(totals.entries()).map(([currency, amount]) => ({ currency, amount }));
   }, [cartLines, resolveLineBound]);
 
+  const promoProgress = useCallback(
+    (destination?: string | null) => {
+      if (!doc) return [];
+      const lines = cartLines.flatMap((l) => {
+        const r = resolveLineBound(l.id);
+        return r ? [{ id: r.product.id, category: r.product.category, qty: l.qty, price: r.price, currency: r.currency, discounted: r.was !== undefined }] : [];
+      });
+      return progressOf(livePromos, lines, { country: doc.resolved.country, destination, currency: doc.resolved.currency });
+    },
+    [doc, cartLines, resolveLineBound, livePromos],
+  );
+
   const singleCurrencyTotal =
     subtotalsByCurrency.length === 1 ? subtotalsByCurrency[0].amount : null;
 
@@ -519,7 +547,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const totalsByCurrency = subtotalsByCurrency.map((t) => ({ ...t }));
       // Forfait du pays calculé par la tour ; une autre destination : tarif à confirmer (0 ici).
       const t = doc?.resolved.transport;
-      const fee = opts.transport && t && t.fee !== null && opts.address.country === doc?.resolved.country ? t.fee : 0;
+      const fullFee = opts.transport && t && t.fee !== null && opts.address.country === doc?.resolved.country ? t.fee : 0;
+      // Cadeaux et livraison offerte ; la tour refait ce calcul à la réception.
+      const gains = promoGains(promoProgress(opts.address.country));
+      const offered = gains.shipping ? fullFee : 0;
+      const fee = round2(fullFee - offered);
+      const used = [...new Set([...cartLines.map((l) => resolveLineBound(l.id)?.product.promo?.id), ...gains.gifts.map((g) => g.promoId), offered > 0 ? gains.shipping?.id : undefined])].filter((x): x is string => !!x);
       if (fee && totalsByCurrency.length === 1) {
         totalsByCurrency[0].amount = round2(totalsByCurrency[0].amount + fee);
       }
@@ -530,6 +563,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         lines,
         totalsByCurrency,
         transportCost: fee,
+        ...(offered > 0 ? { transportOffered: offered } : null),
+        ...(gains.gifts.length > 0 ? { gifts: gains.gifts.map((g) => ({ promoId: g.promoId, name: g.label ? `${g.name} · ${g.label}` : g.name, qty: g.qty })) } : null),
         status: 'attente',
         statusAt: new Date().toISOString(),
         forSelf: opts.forSelf,
@@ -559,6 +594,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return { productId: l.id, product: l.formatLabel ? `${l.name} · ${l.formatLabel}` : l.name, quantity: l.qty, unit, unitNoun: r?.noun ?? null, unitPrice: l.unitPrice, quantityText: l.qtyText };
         }),
         transportCost: fee,
+        // Ce que les promotions ont donné : la tour refait le calcul et signale tout écart.
+        accountCountry: doc?.resolved.country ?? null,
+        transportOffered: offered,
+        gifts: gains.gifts.map((g) => g.promoId),
+        promotions: used,
         payment: opts.payment,
         note: '',
         address: [opts.address.details, opts.address.city].filter(Boolean).join(', '),
@@ -570,7 +610,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }).then((result) => setOrders((os) => os.map((o) => (o.reference === reference ? { ...o, sent: result } : o))));
       return order;
     },
-    [cartLines, resolveLineBound, subtotalsByCurrency, doc, account, email, phone, setCart],
+    [cartLines, resolveLineBound, subtotalsByCurrency, doc, account, email, phone, setCart, promoProgress],
   );
 
 
@@ -752,6 +792,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     cartCount,
     subtotalsByCurrency,
     singleCurrencyTotal,
+    promotions,
+    promoProgress,
     address,
     setAddress: setAddressState,
     phone,

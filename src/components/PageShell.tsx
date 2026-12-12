@@ -17,7 +17,7 @@ export const POSTER_TITLE = 'font-label font-black uppercase text-[56px] text-fg
 /** En style direct : `.font-label` impose son propre interlettrage. */
 export const POSTER_STYLE = { letterSpacing: '-0.01em', lineHeight: 0.95 } as const;
 
-export function PageShell({ title, lead, actions, children, poster = false, scene }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId }) {
+export function PageShell({ title, lead, actions, children, poster = false, scene, sceneImage }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId; sceneImage?: string }) {
   // Rideau avec décor : l'en-tête est posé sur l'image, puis reprend son fond dès qu'on défile.
   const topMark = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -53,7 +53,7 @@ export function PageShell({ title, lead, actions, children, poster = false, scen
   }
   return (
     <>
-      {scene && <PageScene id={scene} />}
+      {scene && <PageScene id={scene} image={sceneImage} />}
       <Header />
       <main className={`${CONTAINER} relative z-[2] flex-1 pb-24 ${scene ? 'pt-10' : 'pt-12'}`}>
         <div className={`flex justify-between gap-8 ${scene ? 'page-head items-start' : 'items-end'}`}>

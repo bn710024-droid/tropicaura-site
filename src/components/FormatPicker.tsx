@@ -102,6 +102,7 @@ export function FormatPicker({ product, formats, selected, onSelect }: Props) {
                   <span className="block text-xs font-semibold text-star">Prix à compléter</span>
                 ) : (
                   <span className="block text-xs font-extrabold text-fg">
+                    {f.was !== undefined && <s className="mr-1.5 font-semibold text-fg-faint">{money(f.was, f.currency)}</s>}
                     {money(f.price, f.currency)}
                     <span className="text-fg-faint">{f.grams ? ` / ${f.grams}\u00a0g` : ` / ${f.noun[0]}`}</span>
                   </span>

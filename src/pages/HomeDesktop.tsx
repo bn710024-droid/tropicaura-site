@@ -8,6 +8,7 @@ import { photoUrl } from '../lib/tower';
 import { Backdrop } from '../mobile/kit';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { COUNTRIES } from '../lib/countries';
+import { MarketHero } from '../components/MarketHero';
 import { PageScene } from '../components/PageScene';
 import { POSTER_STYLE, POSTER_TITLE } from '../components/PageShell';
 import { shelfMedal } from '../lib/shelfMedals';
@@ -16,10 +17,10 @@ import { useQuickAdd } from '../components/desktop/useQuickAdd';
 
 /** Marché, ordinateur : comme l'application, en grand (spécification 4.2). */
 export function HomeDesktop() {
-  const { catalog, doc, isPro, favorites, toggleFavorite, country } = useStore();
+  const { catalog, doc, isPro, favorites, toggleFavorite, country, promotions } = useStore();
   const countryName = COUNTRIES.find((c) => c.code === country)?.name ?? country;
   const navigate = useNavigate();
-  const [filter, setFilter] = useState('tout');
+  const [picked, setFilter] = useState('tout');
   const [query, setQuery] = useState('');
   const search = useCallback((q: string) => {
     setQuery(q);
@@ -31,18 +32,20 @@ export function HomeDesktop() {
     const season = seasonal[0];
     return [
       { id: 'tout', label: doc?.filters?.all.label ?? 'Tout', medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
+      // Rayon « En promo » : tant qu'un produit est remisé, jamais vide.
+      ...(products.some((p) => p.promo) ? [{ id: 'promos', label: 'En promo', medal: '/rayons/rayon-promos.webp', image: '' }] : []),
       ...(seasonal.length ? [{ id: 'saison', label: doc?.filters?.season.label ?? 'De saison', medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') }] : []),
       ...(isPro ? [] : catalog.categories.filter((c) => products.some((p) => p.category === c.id)).map((c) => ({ ...c, medal: shelfMedal(c.id, doc?.categories.find((d) => d.id === c.id)?.image) }))),
     ];
   }, [catalog.categories, doc, isPro, products, seasonal]);
+  // Dernière promotion finie : son rayon n'existe plus, on montre tout l'étal.
+  const filter = picked === 'promos' && !products.some((p) => p.promo) ? 'tout' : picked;
   const list = useMemo(() => {
     const q = normalize(query);
     return [...products]
       .sort((a, b) => Number(isInSeason(b)) - Number(isInSeason(a)))
-      .filter((p) => (filter === 'tout' || (filter === 'saison' ? isInSeason(p) : p.category === filter)) && (!q || normalize(`${p.name} ${p.variety} ${p.origin}`).includes(q)));
+      .filter((p) => (filter === 'tout' || (filter === 'promos' ? !!p.promo : filter === 'saison' ? isInSeason(p) : p.category === filter)) && (!q || normalize(`${p.name} ${p.variety} ${p.origin}`).includes(q)));
   }, [products, filter, query]);
-  const banner = (doc?.campaigns ?? []).find((c) => c.photo || (c.id && catalog.byId[c.id]));
-  const bannerProduct = banner?.id ? catalog.byId[banner.id] : undefined;
   // « + » : ajout direct de ce que la fiche proposerait d'office ; le produit vole jusqu'au panier.
   const add = useQuickAdd();
 
@@ -82,20 +85,7 @@ export function HomeDesktop() {
           })}
         </div>
 
-        {banner && (
-          <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="relative mt-8 flex min-h-[340px] items-center overflow-hidden rounded-[34px] border border-line" style={{ background: bannerProduct ? `radial-gradient(120% 140% at 85% 50%, ${bannerProduct.tint}66, transparent 60%), linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))` : 'linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))' }}>
-            {banner.photo && <img src={photoUrl(banner.photo)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />}
-            <div className="relative z-10 max-w-[560px] p-12">
-              {(banner.kicker || banner.accent) && <p className="font-label text-[15px] font-bold uppercase tracking-[0.12em] text-leaf">{banner.kicker || banner.accent}</p>}
-              <h2 className="mt-3 font-display text-[52px] leading-[1.02] text-fg">{banner.title || bannerProduct?.name}</h2>
-              {banner.body && <p className="mt-4 text-[17px] leading-[1.6] text-fg-dim">{banner.body}</p>}
-              {bannerProduct && banner.link !== 'none' && (
-                <button type="button" onClick={() => navigate(`/produit/${bannerProduct.id}`)} className="press mt-7 inline-flex h-13 h-[52px] items-center gap-2 rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">{banner.cta || 'Voir le produit'} →</button>
-              )}
-            </div>
-            {bannerProduct && !banner.photo && <img src={bannerProduct.image} alt="" className="absolute right-10 top-1/2 h-[300px] w-[300px] -translate-y-1/2 object-contain drop-shadow-[0_40px_60px_rgba(0,0,0,0.45)]" />}
-          </motion.section>
-        )}
+        {!query && <MarketHero promos={promotions.filter((p) => p.banner)} campaigns={doc?.campaigns ?? []} products={catalog.products} byId={catalog.byId} currency={doc?.resolved.currency ?? 'EUR'} />}
 
         {/* Pas de bandeau « En ce moment » : il répétait des produits de la grille ; le filtre « De saison » les montre. */}
 

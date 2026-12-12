@@ -8,6 +8,9 @@ import { quantityText, resolveOffer } from '../../lib/rules';
 import type { Product, ProductFormat } from '../../lib/types';
 import { ProgrammeModal } from './ProgrammeModal';
 import { BumpText } from '../BumpText';
+import { WasPrice } from '../PromoBits';
+import { offersOn } from '../../lib/promos';
+import { promoRule, promoTag, themeOf } from '../../lib/promotions';
 import { flyToCart } from '../../lib/flight';
 
 /** « Ajouté » sur le bouton pendant 1,6 s après un ajout, comme le dock de l'application (screens/ProductScreen.tsx). */
@@ -82,7 +85,10 @@ function Qty({ label, onMinus, onPlus, canMinus, canPlus }: { label: string; onM
  * l'emballage choisi mis en évidence ; prix, contenu, quantité et total suivent le choix.
  */
 function RetailCard({ product, format, formats, onFormat }: { product: Product; format: ProductFormat | null; formats: ProductFormat[]; onFormat: (id: string) => void }) {
-  const { addToCart } = useStore();
+  const { addToCart, promotions } = useStore();
+  const navigate = useNavigate();
+  const offers = offersOn(product, promotions).slice(0, 2);
+  const was = format ? format.was : product.was;
   const min = format ? (format.min ?? 1) : (product.min ?? product.step);
   const step = format ? (format.step ?? 1) : product.step;
   const max = format ? (format.max ?? 999) : (product.max ?? 200);
@@ -105,13 +111,21 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={format?.id ?? 'unite'} {...FADE}>
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
-          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à compléter' : money(price, currency)}</p>
+          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à compléter' : money(price, currency)} <WasPrice was={was} currency={currency} className="!text-white/55 font-sans text-[20px]" /></p>
           {/* « LE KG » est déjà au-dessus : pas de « Prix le kg » répété (ni sous « Prix à compléter »). */}
           {(format?.grams || format?.detail) && <p className="mt-2 text-[16px] text-white/75">{format.grams ? `Contient ${grams(format.grams)}` : format.detail}</p>}
           {/* Ce que contient l'emballage choisi (box, paquet, pot…), tel que saisi dans la tour. */}
           {format?.description && <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug text-white/70">{format.description}</p>}
         </motion.div>
       </AnimatePresence>
+
+      {/* Offres en cours sur ce produit : chacune ouvre sa page. */}
+      {offers.map((o) => (
+        <button key={o.id} type="button" onClick={() => navigate(`/promo/${o.id}`)} className="mt-2.5 flex w-full items-center gap-2.5 rounded-full border border-white/15 bg-black/25 p-1 pr-4 text-left transition hover:border-white/40">
+          <span className="shrink-0 rounded-full px-3 py-1 font-label text-[16px] font-black leading-[1.2] text-on-leaf" style={{ background: themeOf(o.theme).accent, letterSpacing: 0 }}>{promoTag(o)}</span>
+          <span className="min-w-0 truncate text-[14px] font-bold text-white/90">{o.kind === 'remise' ? o.name : promoRule(o, currency, money)}</span>
+        </button>
+      ))}
 
       {formats.length > 0 && (
         <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:860px)]:mt-3.5" role="radiogroup" aria-label="Emballage">

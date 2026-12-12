@@ -3,6 +3,7 @@
  * et offres sont déjà calculés par la tour pour le visiteur (voir lib/tower.ts).
  */
 import { photoUrl, type TowerCatalog, type TowerProduct } from './tower';
+import { withDiscount } from './promos';
 import { DEFAULT_RULES, type Product, type ProductFormat, type QuantityRules, type WholesaleOffer } from './types';
 
 /**
@@ -100,17 +101,20 @@ export type SiteCatalog = {
  */
 export const SHOW_ALL_PRODUCTS = true;
 
-export function siteCatalog(doc: TowerCatalog | null): SiteCatalog {
+export function siteCatalog(doc: TowerCatalog | null, now = Date.now()): SiteCatalog {
   const all = (doc?.products ?? []).map(productOf);
   const visitor = doc?.resolved.currency;
   // Particuliers : seulement les produits emballés. La tour publie aussi les produits frais
   // allumés pour les particuliers, toujours en euros quel que soit le pays : ils n'y ont pas leur place.
-  const products =
+  const shown =
     doc?.resolved.space !== 'b2c'
       ? all
       : SHOW_ALL_PRODUCTS
         ? all.map((p) => (p.packed || (p.currency === visitor && !p.noPrice) ? p : { ...p, price: 0, noPrice: true, currency: visitor ?? p.currency }))
         : all.filter((p) => p.packed);
+  // Promotions : prix remisés appliqués ici, une fois pour toutes (carte, fiche, panier, commande).
+  const promos = doc?.resolved.space === 'b2c' ? (doc.promotions ?? []) : [];
+  const products = promos.length > 0 ? shown.map((p) => withDiscount(p, promos, doc!.resolved.country, now)) : shown;
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
   const used = new Set(products.map((p) => p.category));
   const categories = (doc?.categories ?? []).filter((c) => used.has(c.id)).map((c) => ({

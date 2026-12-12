@@ -28,6 +28,8 @@ export type ProductFormat = {
   grams: number | null;
   /** Prix GLOBAL de l'emballage entier (jamais un prix au kilo). */
   price: number | null;
+  /** Prix normal, quand une promotion a baissé `price`. */
+  was?: number;
   noun: [string, string];
   description?: string;
   image?: string;
@@ -65,6 +67,9 @@ export type Product = {
   category: CategoryId;
   origin: string;
   price: number;
+  /** Promotion en cours : `price` est le prix remisé, `was` le prix normal (affiché barré). */
+  was?: number;
+  promo?: import('./promotions').Promo;
   unit: 'kg' | 'unit';
   unitLabel: string;
   noun: [string, string];
@@ -183,6 +188,9 @@ export type Order = {
   lines: OrderLine[];
   totalsByCurrency: { currency: string; amount: number }[];
   transportCost: number;
+  /** Transport offert par une promotion : ce qu'il aurait coûté. */
+  transportOffered?: number;
+  gifts?: { promoId: string; name: string; qty: number }[];
   status: OrderStatus;
   statusAt: string;
   forSelf: boolean;

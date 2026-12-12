@@ -4,6 +4,7 @@ import { IoAdd, IoHeart, IoHeartOutline } from 'react-icons/io5';
 import { priceText, unitTiny } from '../../lib/format';
 import { tintGlow } from '../../lib/tint';
 import { listItem } from '../../lib/motion';
+import { PromoBadge, WasPrice } from '../PromoBits';
 import { countdown } from './BuyCard';
 import { Glow } from '../../mobile/kit';
 import type { Product } from '../../lib/types';
@@ -28,6 +29,7 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
       className="group relative rounded-[30px] border border-line"
       style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.035))', marginTop: 64 }}
     >
+      <PromoBadge promo={p.promo} />
       <button type="button" data-press="card" onClick={onOpen} className="block w-full text-left" aria-label={`${p.name}, ${priceText(p)}`}>
         <div className="relative h-[110px]">
           <Glow color={p.tint} width={260} height={190} opacity={0.42} style={{ left: '50%', top: -96, transform: 'translateX(-50%)' }} />
@@ -41,6 +43,7 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
             <div className="min-w-0">
               {/* Prix long (« 2 500 F CFA ») : un cran plus petit plutôt que coupé. */}
               {/* Sans prix : « Prix à compléter » sur deux lignes, jamais sous le cœur. */}
+              <WasPrice was={p.was} currency={p.currency} className="block text-[14px] leading-[1.2]" />
               <p className={`font-extrabold tabular-nums ${p.noPrice ? 'text-[15px] leading-[1.2] text-star' : `whitespace-nowrap text-fg ${priceText(p).length > 9 ? 'text-[15px]' : 'text-[18px]'}`}`}>{priceText(p)}</p>
               {!p.noPrice && <p className="text-[14px] font-medium text-fg-faint">{unitTiny(p)}</p>}
             </div>

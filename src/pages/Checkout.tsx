@@ -5,9 +5,10 @@ import { MapPin, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/StoreContext';
 import { COUNTRIES } from '../lib/countries';
 import { money } from '../lib/format';
+import { promoGains } from '../lib/promotions';
 
 export function Checkout() {
-  const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account, doc } =
+  const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account, doc, promoProgress, resolveLine } =
     useStore();
   // Moyens de paiement réglés dans la tour (Réglages › Moyens de paiement).
   const PAYMENTS = (doc?.payments ?? []).map((p) => ({ id: p.id, label: p.title || p.label || p.id, detail: p.detail ?? '' }));
@@ -52,7 +53,15 @@ export function Checkout() {
   // GP réglé pour ce pays : tarif confirmé par l'équipe, aucun forfait ajouté au total.
   const gp = (doc?.delivery?.gp ?? []).find((g) => g.country === country) ?? null;
   const known = !gp && !!t && t.fee !== null && country === doc?.resolved.country;
-  const fee = transport && known ? (t!.fee as number) : 0;
+  const fullFee = transport && known ? (t!.fee as number) : 0;
+  // Cadeaux et livraison offerte, selon le pays où part la commande.
+  const gains = promoGains(promoProgress(country));
+  const shipFree = !!gains.shipping && fullFee > 0;
+  const fee = shipFree ? 0 : fullFee;
+  const saved = cartLines.reduce((s, l) => {
+    const r = resolveLine(l.id);
+    return s + (r?.was !== undefined && r.price !== null ? (r.was - r.price) * l.qty : 0);
+  }, 0) + (fullFee - fee);
   const multiCurrency = subtotalsByCurrency.length > 1;
   const cur = subtotalsByCurrency[0]?.currency ?? doc?.resolved.currency ?? 'EUR';
   const zoneLabel = known ? t!.label : '';
@@ -215,7 +224,7 @@ export function Checkout() {
                 : gp
                   ? `Livraison via GP ${gp.options.map((o) => (o === 'domicile' ? 'à domicile' : 'jusqu\u2019à l\u2019aéroport')).join(' ou ')}. Notre équipe vous confirme le tarif et le délai.`
                   : known
-                    ? `Forfait ${zoneLabel} de ${money(fee, cur)}, compris dans le total. Notre équipe vous contacte pour préciser la remise (à domicile ou à l\u2019aéroport) et le délai.`
+                    ? `${shipFree ? `Livraison offerte (au lieu de ${money(fullFee, cur)}).` : `Forfait ${zoneLabel} de ${money(fee, cur)}, compris dans le total.`} Notre équipe vous contacte pour préciser la remise (à domicile ou à l\u2019aéroport) et le délai.`
                     : 'Notre équipe vous contacte pour convenir de la remise (à domicile ou à l\u2019aéroport), du tarif et du délai.'}
             </p>
           </div>
@@ -225,7 +234,7 @@ export function Checkout() {
           <div>
             <p className="font-bold text-fg">Transport</p>
             <p className="text-xs text-fg-faint">
-              {transport ? (known ? `${isSenegal ? 'Livraison à domicile (moto)' : `Forfait ${zoneLabel}`} : ${money(fee, cur)}` : 'Tarif à confirmer') : 'Sans transport (retrait ou organisation personnelle)'}
+              {transport ? (known ? `${isSenegal ? 'Livraison à domicile (moto)' : `Forfait ${zoneLabel}`} : ${shipFree ? `offerte, au lieu de ${money(fullFee, cur)}` : money(fee, cur)}` : 'Tarif à confirmer') : 'Sans transport (retrait ou organisation personnelle)'}
             </p>
           </div>
           <button
@@ -265,6 +274,15 @@ export function Checkout() {
 
       </div>
         <aside aria-label="Total" className="sticky top-[100px] rounded-card border border-line bg-sheet p-7">
+          {(gains.gifts.length > 0 || saved > 0) && !multiCurrency && (
+            <ul className="mb-4 space-y-2 border-b border-line pb-4 text-[15px]">
+              {gains.gifts.map((g) => (
+                <li key={g.promoId} className="flex justify-between gap-4"><span className="text-fg-dim">Cadeau · {g.qty > 1 ? `${g.qty} × ` : ''}{g.name}{g.label ? ` (${g.label})` : ''}</span><span className="font-bold text-leaf">Offert</span></li>
+              ))}
+              {shipFree && <li className="flex justify-between gap-4"><span className="text-fg-dim">Livraison</span><span className="font-bold text-leaf">Offerte</span></li>}
+              {saved > 0 && <li className="flex justify-between gap-4"><span className="text-fg-dim">Vous économisez</span><span className="font-bold tabular-nums text-leaf">{money(saved, cur)}</span></li>}
+            </ul>
+          )}
           {multiCurrency ? (
             <p className="text-sm text-star">
               Panier à plusieurs devises : total à confirmer, aucune commande à montant incertain.

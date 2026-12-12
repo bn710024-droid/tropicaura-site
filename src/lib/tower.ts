@@ -103,6 +103,8 @@ export type TowerCatalog = {
   products: TowerProduct[];
   categories: TowerCategory[];
   campaigns: TowerCampaign[];
+  /** Promotions en cours des particuliers dans ce pays (lib/promotions.js) ; absent chez les pros. */
+  promotions?: import('./promotions').Promo[];
   filters?: { all: { label: string; image: Photo | null }; season: { label: string; image: Photo | null } };
   /** Moyens de paiement activés dans la tour : le nom est dans `title` (`label` : ancien nom). */
   payments?: { id: string; title?: string; label?: string; detail?: string }[];

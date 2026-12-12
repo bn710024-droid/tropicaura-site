@@ -4,6 +4,7 @@ import { ShoppingBag } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Stepper } from '../components/Stepper';
 import { EmptyState } from '../components/EmptyState';
+import { PromoProgressRow, WasPrice } from '../components/PromoBits';
 import { BumpText } from '../components/BumpText';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
@@ -11,7 +12,8 @@ import { money, unitTiny, qtyLabel } from '../lib/format';
 import { cartLineVariants, pressTap } from '../lib/motion';
 
 export function Cart() {
-  const { cartLines, resolveLine, setQty, subtotalsByCurrency, singleCurrencyTotal, isPro, account } = useStore();
+  const { cartLines, resolveLine, setQty, subtotalsByCurrency, singleCurrencyTotal, isPro, account, promoProgress, doc } = useStore();
+  const progress = cartLines.length > 0 ? promoProgress() : [];
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -59,7 +61,8 @@ export function Cart() {
                           <p className="truncate text-[17px] font-bold text-fg">{r.name}</p>
                           <p className="truncate text-[15px] text-fg-faint">
                             {r.formatLabel ? `${r.formatLabel} · ` : ''}
-                            {r.price !== null ? `${money(r.price, r.currency)}${r.formatLabel ? '' : ` ${unitTiny(r.product)}`}` : 'Prix à compléter'}
+                            {r.price !== null ? `${money(r.price, r.currency)}${r.formatLabel ? '' : ` ${unitTiny(r.product)}`}` : 'Prix à compléter'}{' '}
+                            <WasPrice was={r.was} currency={r.currency} />
                           </p>
                         </div>
                         {r.price !== null && (
@@ -95,6 +98,9 @@ export function Cart() {
                 );
               })}
               </AnimatePresence>
+              {progress.map((x) => (
+                <PromoProgressRow key={x.promo.id} x={x} currency={doc?.resolved.currency ?? 'EUR'} />
+              ))}
             </div>
 
             <aside aria-label="Récapitulatif" className="sticky top-[100px] rounded-card border border-line bg-surface p-7 backdrop-blur-xl">

@@ -49,6 +49,10 @@ export function Success() {
                 <span className="shrink-0 font-bold tabular-nums text-fg">{money(l.lineTotal, l.currency)}</span>
               </li>
             ))}
+            {(order.gifts ?? []).map((g) => (
+              <li key={g.promoId} className="flex items-baseline justify-between gap-4 text-[16px]"><span className="text-fg-dim">Cadeau · {g.qty > 1 ? `${g.qty} × ` : ''}{g.name}</span><span className="shrink-0 font-bold text-leaf">Offert</span></li>
+            ))}
+            {!!order.transportOffered && <li className="flex items-baseline justify-between gap-4 text-[16px]"><span className="text-fg-dim">Livraison</span><span className="shrink-0 font-bold text-leaf">Offerte</span></li>}
           </ul>
           <div className="mt-5 border-t border-line pt-4">
             {order.totalsByCurrency.map((t) => (

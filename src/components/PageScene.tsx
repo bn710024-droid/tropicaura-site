@@ -12,8 +12,8 @@ const SCENES = {
 export type SceneId = keyof typeof SCENES;
 
 /** Décor d'une page, bord à bord sous la barre du haut (ou en haut du rideau) ; son bas se fond dans la page, comme Commandes. */
-export function PageScene({ id, inSheet = false }: { id: SceneId; inSheet?: boolean }) {
-  const { src, y } = SCENES[id];
+export function PageScene({ id, inSheet = false, image }: { id: SceneId; inSheet?: boolean; /** Image de l'équipe à la place du décor (promotion). */ image?: string }) {
+  const { src, y } = image ? { src: image, y: '50%' } : SCENES[id];
   return (
     <div aria-hidden className={`${id === 'marche' ? 'market-scene' : 'page-scene'} pointer-events-none absolute inset-x-0 ${inSheet ? 'top-0' : 'top-[76px] z-[1]'} overflow-hidden`} style={{ WebkitMaskImage: FADE, maskImage: FADE }}>
       <img src={src} alt="" fetchPriority="high" className="h-full w-full object-cover" style={{ objectPosition: `50% ${y}` }} />

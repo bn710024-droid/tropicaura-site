@@ -11,6 +11,7 @@ import { Cart } from './pages/Cart';
 import { Checkout } from './pages/Checkout';
 import { OrdersLive } from './pages/orders/OrdersLive';
 import { OrdersHistory } from './pages/orders/OrdersHistory';
+import { PromoPage } from './pages/Promo';
 import { Favorites } from './pages/Favorites';
 import { Profile } from './pages/Profile';
 import { Auth } from './pages/Auth';
@@ -177,6 +178,7 @@ function AnimatedRoutes() {
               <Routes location={stage} key={stageKey}>
                 <Route path="/" element={<Page><HomeDesktop /></Page>} />
                 <Route path="/produit/:id" element={<ProductPage />} />
+                <Route path="/promo/:id" element={<Page><PromoPage /></Page>} />
                 <Route path="/favoris" element={<Page><Favorites /></Page>} />
                 <Route path="/commandes" element={<Page><OrdersLive /></Page>} />
                 <Route path="/commandes/en-cours/:id?" element={<Page><OrdersLive /></Page>} />
