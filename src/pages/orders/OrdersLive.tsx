@@ -165,6 +165,7 @@ export function OrdersLive() {
             play={play}
             onPlayed={() => markScenePlayed(sceneKey)}
             fadeTo="#0B0E09"
+            times={order.times}
             onScrollCue={() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             cueLabel={order.pro ? 'Voir ma demande' : 'Voir ma commande'}
           />

@@ -21,6 +21,14 @@ export const JOURNEY_IMAGES: JourneyImages = {
   moto: `${V2}/moto.webp`,
   plane: `${V2}/avion.webp`,
   ship: `${V2}/bateau.webp`,
+  medals: {
+    validee: `${V2}/medaille-validee.webp`,
+    preparation: `${V2}/medaille-preparation.webp`,
+    moto: `${V2}/medaille-moto.webp`,
+    avion: `${V2}/medaille-avion.webp`,
+    bateau: `${V2}/medaille-bateau.webp`,
+    livree: `${V2}/medaille-livree.webp`,
+  },
 };
 
 export const JOURNEY_FONTS = { poster: '"Big Shoulders", "Arial Narrow", sans-serif', display: 'Fraunces, Georgia, serif', sans: 'Manrope, system-ui, sans-serif', bold: 'Manrope, system-ui, sans-serif' };
