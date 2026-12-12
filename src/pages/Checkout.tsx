@@ -10,17 +10,23 @@ export function Checkout() {
   const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account, doc } =
     useStore();
   // Moyens de paiement réglés dans la tour (Réglages › Moyens de paiement).
-  const PAYMENTS = (doc?.payments ?? []).map((p) => ({ id: p.id, label: p.label }));
+  const PAYMENTS = (doc?.payments ?? []).map((p) => ({ id: p.id, label: p.title || p.label || p.id, detail: p.detail ?? '' }));
   const navigate = useNavigate();
 
-  const [beneficiary, setBeneficiary] = useState<'moi' | 'proche' | null>(null);
+  // Comme dans l'application : « pour moi » par défaut, « pour un proche » d'un geste.
+  const [beneficiary, setBeneficiary] = useState<'moi' | 'proche'>('moi');
   const [country, setCountry] = useState(address?.country ?? account?.country ?? 'SN');
   const [city, setCity] = useState(address?.city ?? '');
   const [details, setDetails] = useState(address?.details ?? '');
   const [phone, setPhone] = useState(account?.phone ?? '');
   const [email, setEmail] = useState(account?.email ?? '');
   const [transport, setTransport] = useState(true);
-  const [payment, setPayment] = useState(() => PAYMENTS[0]?.id ?? '');
+  const [picked, setPayment] = useState('');
+  // Catalogue arrivé après l'ouverture de la page : le premier moyen proposé est choisi d'office.
+  // Hors Sénégal, la carte (sinon le virement) d'office plutôt qu'Orange Money ou Wave.
+  const abroad = (address?.country ?? account?.country ?? 'SN') !== 'SN';
+  const fallback = (abroad ? (PAYMENTS.find((p) => p.id === 'carte') ?? PAYMENTS.find((p) => p.id === 'virement')) : null) ?? PAYMENTS[0];
+  const payment = PAYMENTS.some((p) => p.id === picked) ? picked : (fallback?.id ?? '');
   const [locating, setLocating] = useState(false);
   const [location, setLocation] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
   const [locationNote, setLocationNote] = useState<string | null>(null);
@@ -43,10 +49,13 @@ export function Checkout() {
   const isSenegal = country === 'SN';
   // Forfait calculé par la tour pour le pays du visiteur ; vers un autre pays : tarif à confirmer.
   const t = doc?.resolved.transport ?? null;
-  const known = !!t && t.fee !== null && country === doc?.resolved.country;
+  // GP réglé pour ce pays : tarif confirmé par l'équipe, aucun forfait ajouté au total.
+  const gp = (doc?.delivery?.gp ?? []).find((g) => g.country === country) ?? null;
+  const known = !gp && !!t && t.fee !== null && country === doc?.resolved.country;
   const fee = transport && known ? (t!.fee as number) : 0;
   const multiCurrency = subtotalsByCurrency.length > 1;
   const cur = subtotalsByCurrency[0]?.currency ?? doc?.resolved.currency ?? 'EUR';
+  const zoneLabel = known ? t!.label : '';
   const total = singleCurrencyTotal !== null && (!transport || known) ? Math.round((singleCurrencyTotal + fee) * 100) / 100 : null;
 
   const requestLocation = () =>
@@ -74,10 +83,6 @@ export function Checkout() {
     });
 
   const submit = async () => {
-    if (!beneficiary) {
-      setError('Choisissez « Valider pour moi » ou « Valider pour un proche ».');
-      return;
-    }
     if (!city.trim() || !details.trim()) {
       setError('Indiquez une ville et une adresse.');
       return;
@@ -203,10 +208,15 @@ export function Checkout() {
           </div>
         ) : (
           <div className="mt-5 rounded-2xl border border-line bg-surface p-4 text-sm text-fg-dim">
-            <p className="font-bold text-fg">Livraison internationale (GP)</p>
+            <p className="font-bold text-fg">Livraison internationale{gp ? ' (GP)' : zoneLabel ? ` · ${zoneLabel}` : ''}</p>
             <p className="mt-1">
-              Notre équipe vous contacte pour convenir de la livraison (porte à porte ou jusqu'à l'aéroport),
-              de son tarif et de son délai.
+              {!transport
+                ? 'Sans transport : vous organisez vous-même l\u2019enlèvement.'
+                : gp
+                  ? `Livraison via GP ${gp.options.map((o) => (o === 'domicile' ? 'à domicile' : 'jusqu\u2019à l\u2019aéroport')).join(' ou ')}. Notre équipe vous confirme le tarif et le délai.`
+                  : known
+                    ? `Forfait ${zoneLabel} de ${money(fee, cur)}, compris dans le total. Notre équipe vous contacte pour préciser la remise (à domicile ou à l\u2019aéroport) et le délai.`
+                    : 'Notre équipe vous contacte pour convenir de la remise (à domicile ou à l\u2019aéroport), du tarif et du délai.'}
             </p>
           </div>
         )}
@@ -215,7 +225,7 @@ export function Checkout() {
           <div>
             <p className="font-bold text-fg">Transport</p>
             <p className="text-xs text-fg-faint">
-              {transport ? (known ? `${isSenegal ? 'Livraison à domicile (moto)' : 'Forfait'} : ${money(fee, cur)}` : 'Tarif à confirmer') : 'Sans transport (retrait ou organisation personnelle)'}
+              {transport ? (known ? `${isSenegal ? 'Livraison à domicile (moto)' : `Forfait ${zoneLabel}`} : ${money(fee, cur)}` : 'Tarif à confirmer') : 'Sans transport (retrait ou organisation personnelle)'}
             </p>
           </div>
           <button
@@ -237,11 +247,13 @@ export function Checkout() {
               <button
                 key={p.id}
                 onClick={() => setPayment(p.id)}
-                className={`press rounded-xl border px-3 py-2.5 text-sm font-bold ${
-                  payment === p.id ? 'border-leaf bg-leaf-wash/40 text-fg' : 'border-line text-fg-dim'
+                aria-pressed={payment === p.id}
+                className={`press rounded-xl border px-4 py-3 text-left ${
+                  payment === p.id ? 'border-leaf bg-leaf-wash/40 text-fg' : 'border-line text-fg-dim hover:border-white/25'
                 }`}
               >
-                {p.label}
+                <span className="block text-sm font-bold">{p.label}</span>
+                {!!p.detail && <span className="mt-0.5 block text-xs font-medium text-fg-faint">{p.detail}</span>}
               </button>
             ))}
           </div>
@@ -250,8 +262,6 @@ export function Checkout() {
             régler, puis confirme votre commande dès réception du paiement.
           </p>
         </div>
-
-        {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       </div>
         <aside aria-label="Total" className="sticky top-[100px] rounded-card border border-line bg-sheet p-7">
@@ -274,6 +284,8 @@ export function Checkout() {
           >
             {busy ? 'Envoi…' : 'Envoyer ma commande'}
           </button>
+          {/* L'erreur s'affiche sous le bouton qui vient d'être touché, pas en bas de page. */}
+          {error && <p role="alert" className="mt-3 text-sm font-semibold text-danger">{error}</p>}
           <p className="mt-3 text-[14px] text-fg-faint">Rien n'est prélevé : notre équipe vous indique comment régler.</p>
         </aside>
       </div>

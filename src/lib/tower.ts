@@ -104,7 +104,10 @@ export type TowerCatalog = {
   categories: TowerCategory[];
   campaigns: TowerCampaign[];
   filters?: { all: { label: string; image: Photo | null }; season: { label: string; image: Photo | null } };
-  payments?: { id: string; label: string; detail?: string }[];
+  /** Moyens de paiement activés dans la tour : le nom est dans `title` (`label` : ancien nom). */
+  payments?: { id: string; title?: string; label?: string; detail?: string }[];
+  /** Livraison GP convenue, par pays (Commandes › Livraison) ; vide tant que rien n'est réglé. */
+  delivery?: { gp?: { country: string; options: string[] }[] };
   productRequest?: { enabled: boolean; title: string; body: string; placeholder: string; button: string; thanks: string } | null;
 };
 
