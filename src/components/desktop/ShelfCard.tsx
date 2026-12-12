@@ -61,7 +61,7 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
             onAdd(e.currentTarget.closest('article')?.querySelector('img') ?? null);
           }}
           aria-label={`Ajouter ${p.name}`}
-          className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf"
+          className="grid h-10 w-10 place-items-center rounded-full bg-leaf text-on-leaf transition-[filter,box-shadow] duration-200 hover:brightness-110 hover:shadow-[0_0_0_4px_rgba(168,213,79,0.22),0_8px_22px_rgba(168,213,79,0.28)]"
         >
           <motion.span className="grid place-items-center" animate={{ rotate: turns * 90 }} transition={{ type: 'spring', stiffness: 320, damping: 15 }}>
             <IoAdd size={22} />

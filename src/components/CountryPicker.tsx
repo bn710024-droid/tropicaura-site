@@ -64,7 +64,8 @@ export function CountryPicker() {
         className="press flex h-11 items-center gap-2 rounded-full border border-line bg-surface pl-3.5 pr-3 text-[15px] font-bold text-fg transition-colors hover:border-line-strong"
       >
         <span className="font-label text-[15px] font-black tracking-[0.08em] text-leaf">{country}</span>
-        {currency && <span className="text-fg-dim">{SIGN[currency] ?? currency}</span>}
+        {/* Place réservée : la devise arrive avec le catalogue, la barre du haut ne bouge pas. */}
+        <span className={`min-w-[44px] text-center text-fg-dim transition-opacity duration-300 ${currency ? 'opacity-100' : 'opacity-0'}`}>{currency ? (SIGN[currency] ?? currency) : 'F CFA'}</span>
         <IoChevronDown size={15} className={`text-fg-faint transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>

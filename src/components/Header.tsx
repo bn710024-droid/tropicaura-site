@@ -47,7 +47,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
     <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl">
       <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
         <div className="flex shrink-0 items-center gap-3">
-          <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg">TROPICAURA</NavLink>
+          <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg transition-[color,text-shadow] duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(168,213,79,0.45)]">TROPICAURA</NavLink>
           <span className="hidden h-px w-[22px] bg-line-strong xl:block" />
           {/* Nom de l'espace (jamais « Marché »), masqué sous 1280 px pour laisser la place à la recherche.
               Sans compte, c'est aussi le bouton pour changer d'espace ; avec un compte, son type décide. */}

@@ -46,8 +46,11 @@ const scales = new WeakMap<HTMLElement, { v: number; ctl?: AnimationPlaybackCont
 function kindOf(el: HTMLElement): Kind | null {
   const k = el.dataset.press;
   if (k === 'none') return null;
-  return PRESS[(k && k in PRESS ? k : 'button') as keyof typeof PRESS];
+  const kind = PRESS[(k && k in PRESS ? k : 'button') as keyof typeof PRESS];
+  // À la souris, l'enfoncement doit se voir sans doigt dessus : un cran plus marqué (0,95).
+  return MOUSE && kind.to > 0.95 ? { ...kind, to: 0.95 } : kind;
 }
+const MOUSE = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
 
 /** Échelle animée sur la propriété CSS `scale` : elle s'ajoute aux `transform` existants. */
 function scaleTo(el: HTMLElement, to: number, how: { duration: number } | Spring) {
@@ -93,7 +96,7 @@ function bubble(el: HTMLElement, x: number, y: number) {
     width: `${size}px`,
     height: `${size}px`,
     borderRadius: '50%',
-    background: style.color,
+    background: bubbleColor(el),
     opacity: String(BUBBLE.opacity[0]),
     scale: '0',
   } satisfies Partial<CSSStyleDeclaration>);
@@ -104,6 +107,71 @@ function bubble(el: HTMLElement, x: number, y: number) {
     { scale: [0, 1], opacity: BUBBLE.opacity },
     { duration: BUBBLE.duration / 1000, scale: { ease: BUBBLE.ease }, opacity: { times: BUBBLE.times, ease: 'linear' } },
   ).then(() => clip.remove());
+}
+
+/** Feuille (#A8D54F) : la couleur d'accent de la marque. */
+const LEAF = '168, 213, 79';
+
+/** Luminance (0 à 1) du premier fond opaque de l'élément ou de ses parents. */
+function backgroundLuma(el: HTMLElement): number {
+  for (let e: HTMLElement | null = el; e; e = e.parentElement) {
+    const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+    if (m && (m.length < 4 || Number(m[3]) > 0.5)) {
+      const [r, g, b] = m.map(Number);
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    }
+  }
+  return 0;
+}
+
+/** Bulle visible sur tous les fonds : claire sur un bouton vert ou clair, feuille sur un fond sombre. */
+function bubbleColor(el: HTMLElement): string {
+  return backgroundLuma(el) > 0.45 ? 'rgba(255, 255, 255, 0.9)' : `rgb(${LEAF})`;
+}
+
+/**
+ * Halo à l'appui : l'anneau vert du médaillon de l'étape en cours (page Commandes) sort du bord
+ * de l'élément et s'efface. Même signature sur tout le site, sur l'ordinateur comme au doigt.
+ */
+export const HALO = { spread: 9, duration: 520, maxWidth: 520 };
+/** Forme visible de l'élément : lui-même s'il est arrondi, sinon son premier enfant arrondi assez
+ *  grand (rond de rayon, carte) ; aucune forme arrondie : pas de halo (jamais un carré). */
+function shapeOf(el: HTMLElement): { r: DOMRect; radius: string } | null {
+  const own = getComputedStyle(el).borderRadius;
+  if (parseFloat(own) > 0) return { r: el.getBoundingClientRect(), radius: own };
+  const box = el.getBoundingClientRect();
+  for (const c of el.querySelectorAll<HTMLElement>('*')) {
+    const radius = getComputedStyle(c).borderRadius;
+    if (parseFloat(radius) <= 0) continue;
+    const r = c.getBoundingClientRect();
+    if (r.width >= box.width * 0.6) return { r, radius };
+  }
+  return null;
+}
+
+function halo(el: HTMLElement) {
+  const shape = shapeOf(el);
+  if (!shape) return;
+  const r = shape.r;
+  if (r.width < 8 || r.height < 8 || r.width > HALO.maxWidth) return;
+  const ring = document.createElement('span');
+  ring.setAttribute('aria-hidden', 'true');
+  Object.assign(ring.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    borderRadius: shape.radius,
+    pointerEvents: 'none',
+    zIndex: '2147482999',
+  } satisfies Partial<CSSStyleDeclaration>);
+  document.body.appendChild(ring);
+  animate(
+    ring,
+    { boxShadow: [`0 0 0 0px rgba(${LEAF}, 0.55)`, `0 0 0 ${HALO.spread}px rgba(${LEAF}, 0)`] },
+    { duration: HALO.duration / 1000, ease: [0.33, 1, 0.68, 1] },
+  ).then(() => ring.remove());
 }
 
 /** Saut de l'icône, une image après le clic : le cœur change d'icône (vide → plein) au clic. */
@@ -133,6 +201,7 @@ export function installPress(): () => void {
     release();
     held = { el, k };
     bubble(el, e.clientX, e.clientY);
+    halo(el);
     scaleTo(el, k.to, { duration: k.down });
   };
   const onClick = (e: MouseEvent) => {
