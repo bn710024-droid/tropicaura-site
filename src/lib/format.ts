@@ -20,9 +20,12 @@ export function money(amount: number, currency = 'EUR'): string {
 
 export const euro = (n: number) => money(n, 'EUR');
 
-/** Prix d'une carte, dans la devise calculée par la tour ; « Prix sur demande » sans prix. */
+/**
+ * Prix d'une carte, dans la devise calculée par la tour. Sans prix : « Prix sur demande » chez les
+ * pros (offres), « Prix à compléter » chez les particuliers (prix pas encore fixé, ajout bloqué).
+ */
 export function priceText(p: Product) {
-  if (p.noPrice) return 'Prix sur demande';
+  if (p.noPrice) return p.pro ? 'Prix sur demande' : 'Prix à compléter';
   return money(p.price, p.currency);
 }
 

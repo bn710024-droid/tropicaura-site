@@ -105,7 +105,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={format?.id ?? 'unite'} {...FADE}>
           <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
-          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à confirmer' : money(price, currency)}</p>
+          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à compléter' : money(price, currency)}</p>
           <p className="mt-2 text-[16px] text-white/75">{format?.grams ? `Contient ${grams(format.grams)}` : format?.detail || (format ? '' : `Prix ${product.unitLabel}`)}</p>
           {/* Ce que contient l'emballage choisi (box, paquet, pot…), tel que saisi dans la tour. */}
           {format?.description && <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug text-white/70">{format.description}</p>}
@@ -131,7 +131,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
                   <PackThumb format={f} />
                   <span className="min-w-0">
                     <span className="line-clamp-2 block text-[14.5px] font-bold leading-tight [overflow-wrap:anywhere]" title={f.label}>{f.label}</span>
-                    <span className="block whitespace-nowrap text-[14px] tabular-nums text-white/75">{f.price === null ? 'Prix à confirmer' : money(f.price, f.currency ?? currency)}</span>
+                    <span className="block whitespace-nowrap text-[14px] tabular-nums text-white/75">{f.price === null ? 'Prix à compléter' : money(f.price, f.currency ?? currency)}</span>
                   </span>
                 </button>
               );
