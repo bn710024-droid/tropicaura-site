@@ -3,15 +3,16 @@ import type { FilterId } from '../lib/types';
 import { springSnap } from '../lib/motion';
 import { useStore } from '../store/StoreContext';
 import { photoUrl } from '../lib/tower';
+import { shelfMedal } from '../lib/shelfMedals';
 
 /** Rayons ronds : « Tout », « De saison » et les rayons publiés par la tour (nom et photo). */
 function useFilters() {
   const { catalog, doc } = useStore();
   const season = catalog.products.find((p) => p.season.length < 12 && p.season.includes(new Date().getMonth() + 1));
   return [
-    { id: 'tout', label: doc?.filters?.all.label ?? 'Tout', image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
-    { id: 'saison', label: doc?.filters?.season.label ?? 'De saison', image: photoUrl(doc?.filters?.season.image, season?.image ?? '') },
-    ...catalog.categories.map((c) => ({ id: c.id, label: c.label, image: c.image })),
+    { id: 'tout', label: doc?.filters?.all.label ?? 'Tout', medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
+    { id: 'saison', label: doc?.filters?.season.label ?? 'De saison', medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') },
+    ...catalog.categories.map((c) => ({ id: c.id, label: c.label, medal: shelfMedal(c.id, doc?.categories.find((d) => d.id === c.id)?.image), image: c.image })),
   ];
 }
 
@@ -50,7 +51,7 @@ export function CategoryRail({ active, onChange, available }: Props) {
                   on ? 'border-transparent' : 'border-line bg-surface'
                 }`}
               >
-                <img src={f.image} alt="" className="h-9 w-9 object-contain lg:h-10 lg:w-10" />
+                <img src={f.medal ?? f.image} alt="" className={f.medal ? 'h-full w-full' : 'h-9 w-9 object-contain lg:h-10 lg:w-10'} />
               </span>
             </span>
             <span className={`text-xs font-semibold ${on ? 'text-fg' : 'text-fg-dim'}`}>{f.label}</span>
