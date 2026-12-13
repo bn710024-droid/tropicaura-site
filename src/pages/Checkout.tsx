@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageShell } from '../components/PageShell';
 import { MapPin, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/StoreContext';
@@ -8,11 +8,21 @@ import { money } from '../lib/format';
 import { promoGains } from '../lib/promotions';
 
 export function Checkout() {
-  const { cartLines, subtotalsByCurrency, singleCurrencyTotal, address, setAddress, placeOrder, account, doc, promoProgress, resolveLine } =
+  const only = useSearchParams()[0].get('box') ?? undefined;
+  const { cartLines: allLines, subtotalsByCurrency: allTotals, address, setAddress, placeOrder, account, doc, promoProgress, resolveLine } =
     useStore();
   // Moyens de paiement réglés dans la tour (Réglages › Moyens de paiement).
   const PAYMENTS = (doc?.payments ?? []).map((p) => ({ id: p.id, label: p.title || p.label || p.id, detail: p.detail ?? '' }));
   const navigate = useNavigate();
+  // « Commander » depuis une box : elle seule ; le reste du panier attend.
+  const cartLines = only ? allLines.filter((l) => l.id === only) : allLines;
+  const subtotalsByCurrency = only
+    ? cartLines.flatMap((l) => {
+        const r = resolveLine(l.id);
+        return r && r.price !== null ? [{ currency: r.currency, amount: Math.round(r.price * l.qty * 100) / 100 }] : [];
+      })
+    : allTotals;
+  const singleCurrencyTotal = subtotalsByCurrency.length === 1 ? subtotalsByCurrency[0].amount : null;
 
   // Comme dans l'application : « pour moi » par défaut, « pour un proche » d'un geste.
   const [beneficiary, setBeneficiary] = useState<'moi' | 'proche'>('moi');
@@ -55,7 +65,7 @@ export function Checkout() {
   const known = !gp && !!t && t.fee !== null && country === doc?.resolved.country;
   const fullFee = transport && known ? (t!.fee as number) : 0;
   // Cadeaux et livraison offerte, selon le pays où part la commande.
-  const gains = promoGains(promoProgress(country));
+  const gains = promoGains(promoProgress(country, only));
   const shipFree = !!gains.shipping && fullFee > 0;
   const fee = shipFree ? 0 : fullFee;
   const saved = cartLines.reduce((s, l) => {
@@ -118,6 +128,7 @@ export function Checkout() {
       location,
       payment,
       transport,
+      only,
     });
     setBusy(false);
     navigate(`/commande/${order.reference}`);

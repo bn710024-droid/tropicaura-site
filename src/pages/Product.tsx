@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Leaf, Plus, Star } from 'lucide-react';
 import { Header } from '../components/Header';
@@ -20,6 +20,8 @@ import { useDesktop } from '../lib/useDesktop';
 
 export function ProductPage() {
   const { id = '' } = useParams();
+  // Ouverte depuis une box : simple lecture, seulement les produits de la box.
+  const boxId = useSearchParams()[0].get('box') ?? undefined;
   const navigate = useNavigate();
   const toast = useToast();
   const { isPro, favorites, toggleFavorite, formatsFor, isVisible, cart, setQty, addToCart, incoterm, setIncoterm, catalog, loaded } =
@@ -57,7 +59,7 @@ export function ProductPage() {
     return (
       // Fiche : arrive en rideau par la droite, repart à droite au retour (components/stage/Page.tsx).
       <Page className="bg-bg">
-        <ProductDesktop productId={product.id} />
+        <ProductDesktop productId={product.id} boxId={boxId} />
       </Page>
     );
   }

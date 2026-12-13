@@ -45,7 +45,8 @@ const promoSlide = (p: Promo, currency: string): HeroSlide => ({
 function campaignSlide(c: TowerCampaign, byId: Record<string, Product>, index: number): HeroSlide | null {
   const product = c.id ? byId[c.id] : undefined;
   const photo = c.photoWide ?? c.photo;
-  if (c.id ? !product : !photo) return null;
+  // Box sans prix dans la devise du visiteur : elle n'est pas dans `byId`, l'annonce se tait.
+  if (c.link === 'box' ? !byId[c.key ?? ''] : c.id ? !product : !photo) return null;
   const link = photo ? c.link : 'button';
   const title = c.title || (link === 'button' ? [product?.name, c.accent].filter(Boolean).join(' ') : '');
   return {
@@ -54,11 +55,12 @@ function campaignSlide(c: TowerCampaign, byId: Record<string, Product>, index: n
     kicker: title ? (c.kicker ?? '') : '',
     title,
     body: c.body,
-    cta: link === 'button' && product ? c.cta || 'Découvrir' : null,
+    cta: (link === 'button' && product) || link === 'box' ? c.cta || 'Découvrir' : null,
     accent: '#A8D54F',
     tag: null,
     endsAt: null,
     ...(link !== 'none' && product ? { to: `/produit/${product.id}` } : null),
+    ...(link === 'box' ? { to: `/box/${c.key}` } : null),
   };
 }
 

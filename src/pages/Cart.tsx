@@ -51,9 +51,9 @@ export function Cart() {
                     exit="exit"
                     className="flex items-center gap-5 rounded-card border border-line bg-surface p-4"
                   >
-                    <Link to={`/produit/${r.product.id}`} aria-label={r.name} className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+                    <Link to={r.product.box ? `/box/${r.product.id}` : `/produit/${r.product.id}`} aria-label={r.name} className="relative flex h-24 w-24 shrink-0 items-center justify-center">
                       <div className="absolute h-16 w-16 rounded-full opacity-60 blur-xl" style={{ backgroundColor: r.product.tint }} />
-                      <img src={r.image} alt="" className="relative h-20 w-20 object-contain" />
+                      <img src={r.image} alt="" className={`relative h-20 w-20 ${r.product.box ? 'rounded-2xl object-cover' : 'object-contain'}`} />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">

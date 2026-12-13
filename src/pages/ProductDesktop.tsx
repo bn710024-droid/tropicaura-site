@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useAnimation, useMotionValue, useSpring } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { IoBagHandleOutline, IoChevronBack, IoChevronForward, IoDocumentTextOutline, IoHeart, IoHeartOutline } from 'react-icons/io5';
@@ -13,6 +13,7 @@ import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
+import { boxAmount } from '../lib/box';
 import { pageTheme } from '../lib/tint';
 import type { Product } from '../lib/types';
 
@@ -121,7 +122,7 @@ function TopCart({ top }: { top: boolean }) {
  * seulement en haut de la page. Dès qu'on descend, ils s'effacent (fondu 200 ms) et ne
  * captent plus le clic : rien ne passe par-dessus les panneaux.
  */
-function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () => void }) {
+function ProductBar({ ink, fav, onFav, readOnly }: { ink: string; fav: boolean; onFav: () => void; readOnly: boolean }) {
   const navigate = useNavigate();
   const [top, setTop] = useState(true);
   useEffect(() => {
@@ -150,10 +151,12 @@ function ProductBar({ ink, fav, onFav }: { ink: string; fav: boolean; onFav: () 
         </div>
         <div />
         <div className={`flex justify-end gap-2.5 ${top ? 'pointer-events-auto' : ''}`}>
+          {!readOnly && <>
           <button type="button" tabIndex={top ? 0 : -1} data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
           <TopCart top={top} />
+          </>}
         </div>
       </div>
     </header>
@@ -219,7 +222,7 @@ function Neighbor({ p, side, box, scene, onGo }: {
   );
 }
 
-export function ProductDesktop({ productId }: { productId: string }) {
+export function ProductDesktop({ productId, boxId }: { productId: string; /** Ouverte depuis cette box : ses produits seulement, rien à acheter ici. */ boxId?: string }) {
   const { catalog, isPro, favorites, toggleFavorite } = useStore();
   const toast = useToast();
   const navigate = useNavigate();
@@ -239,7 +242,8 @@ export function ProductDesktop({ productId }: { productId: string }) {
   const product = catalog.byId[shownId] ?? catalog.byId[productId];
   // Anneau : tout l'étal de l'espace, dans l'ordre du catalogue (le même partout, pour que les
   // vignettes et les voisins ne changent pas d'ensemble d'un produit à l'autre).
-  const ring = catalog.products;
+  const box = boxId ? catalog.byId[boxId]?.box : undefined;
+  const ring = useMemo(() => (box ? box.items.map((i) => catalog.byId[i.productId]).filter((p): p is Product => !!p) : catalog.products), [box, catalog]);
   const idx = Math.max(0, ring.findIndex((p) => p.id === product?.id));
   const [stageRef, stage] = useSize<HTMLDivElement>();
   const [infoRef, info] = useSize<HTMLDivElement>();
@@ -257,7 +261,7 @@ export function ProductDesktop({ productId }: { productId: string }) {
     setShownId(target.id);
     setFormatId(null);
     window.setTimeout(() => {
-      navigate(`/produit/${target.id}`, { replace: true });
+      navigate(`/produit/${target.id}${boxId ? `?box=${boxId}` : ''}`, { replace: true });
       busy.current = false;
     }, 900);
   };
@@ -300,7 +304,8 @@ export function ProductDesktop({ productId }: { productId: string }) {
   const theme = pageTheme(product.tint);
   const formats = product.formats ?? [];
   const format = formats.find((f) => f.id === formatId) ?? (product.packed ? (formats[0] ?? null) : null);
-  const image = format?.preview || product.image;
+  const inBox = box?.items.find((i) => i.productId === product.id);
+  const image = (!boxId && format?.preview) || product.image;
   const fav = favorites.includes(product.id);
   const kicker = [product.variety, product.origin].filter(Boolean).join(' · ');
   const pro = product.pro;
@@ -364,6 +369,7 @@ export function ProductDesktop({ productId }: { productId: string }) {
 
       <ProductBar
         ink={theme.ink}
+        readOnly={!!boxId}
         fav={fav}
         onFav={() => {
           const on = toggleFavorite(product.id);
@@ -457,7 +463,19 @@ export function ProductDesktop({ productId }: { productId: string }) {
           <div className="mt-8 [@media(max-height:860px)]:mt-5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={product.id} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.45, duration: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
-                <BuyCard product={product} format={format} formats={formats} onFormat={setFormatId} />
+                {boxId ? (
+                  <div className="rounded-[28px] border border-white/12 bg-black/30 p-7 text-white backdrop-blur-xl">
+                    {inBox && (
+                      <>
+                        <p className="text-[15px] font-semibold text-white/70">Dans la box</p>
+                        <p className="mt-1 text-[40px] font-extrabold leading-tight tabular-nums">{boxAmount(inBox)}</p>
+                      </>
+                    )}
+                    <button type="button" onClick={() => (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? navigate(-1) : navigate(`/box/${boxId}`))} className="press mt-5 h-[52px] w-full rounded-full border border-white/25 text-[16px] font-extrabold hover:bg-white/10">Revenir à la box</button>
+                  </div>
+                ) : (
+                  <BuyCard product={product} format={format} formats={formats} onFormat={setFormatId} />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -469,9 +487,9 @@ export function ProductDesktop({ productId }: { productId: string }) {
         <motion.div key={product.id} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.45, duration: 0.3 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }} className="relative z-10 mx-auto max-w-[1440px] px-12 pb-28 pt-6">
           {!isPro ? (
             <div className="grid grid-cols-2 gap-6">
-              {(format?.description || product.description) && (
+              {((!boxId && format?.description) || product.description) && (
                 <Panel title="À propos">
-                  {format?.description && <p className="mb-3 text-[17px] leading-[1.65] text-white">{format.description}</p>}
+                  {!boxId && format?.description && <p className="mb-3 text-[17px] leading-[1.65] text-white">{format.description}</p>}
                   <p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p>
                 </Panel>
               )}

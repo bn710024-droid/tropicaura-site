@@ -222,7 +222,7 @@ type StoreValue = {
   /** Promotions en cours qui concernent ce visiteur (pays, devise). */
   promotions: Promo[];
   /** Avancement du panier vers un cadeau ou la livraison offerte. */
-  promoProgress: (destination?: string | null) => PromoProgress[];
+  promoProgress: (destination?: string | null, only?: string) => PromoProgress[];
 
   address: Address | null;
   setAddress: (a: Address) => void;
@@ -245,6 +245,8 @@ type StoreValue = {
     locationLink?: string;
     payment: string;
     transport: boolean;
+    /** Commander cette seule ligne (une box) ; le reste du panier attend. */
+    only?: string;
   }) => Order;
   orders: Order[];
   /** Suivi lu sur la tour, par référence (statut, dates, étape d'une demande pro). */
@@ -459,9 +461,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [cartLines, resolveLineBound]);
 
   const promoProgress = useCallback(
-    (destination?: string | null) => {
+    (destination?: string | null, only?: string) => {
       if (!doc) return [];
-      const lines = cartLines.flatMap((l) => {
+      const lines = cartLines.filter((l) => !only || l.id === only).flatMap((l) => {
         const r = resolveLineBound(l.id);
         return r ? [{ id: r.product.id, category: r.product.category, qty: l.qty, price: r.price, currency: r.currency, discounted: r.was !== undefined }] : [];
       });
@@ -521,8 +523,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       locationLink?: string;
       payment: string;
       transport: boolean;
+      only?: string;
     }): Order => {
-      const lines: OrderLine[] = cartLines
+      const wanted = cartLines.filter((l) => !opts.only || l.id === opts.only);
+      const lines: OrderLine[] = wanted
         .map((l) => {
           const r = resolveLineBound(l.id);
           if (!r || r.price === null) return null;
@@ -544,15 +548,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         })
         .filter((l): l is OrderLine => !!l);
 
-      const totalsByCurrency = subtotalsByCurrency.map((t) => ({ ...t }));
+      const totalsByCurrency = opts.only
+        ? lines.map((l) => ({ currency: l.currency, amount: l.lineTotal }))
+        : subtotalsByCurrency.map((t) => ({ ...t }));
       // Forfait du pays calculé par la tour ; une autre destination : tarif à confirmer (0 ici).
       const t = doc?.resolved.transport;
       const fullFee = opts.transport && t && t.fee !== null && opts.address.country === doc?.resolved.country ? t.fee : 0;
       // Cadeaux et livraison offerte ; la tour refait ce calcul à la réception.
-      const gains = promoGains(promoProgress(opts.address.country));
+      const gains = promoGains(promoProgress(opts.address.country, opts.only));
       const offered = gains.shipping ? fullFee : 0;
       const fee = round2(fullFee - offered);
-      const used = [...new Set([...cartLines.map((l) => resolveLineBound(l.id)?.product.promo?.id), ...gains.gifts.map((g) => g.promoId), offered > 0 ? gains.shipping?.id : undefined])].filter((x): x is string => !!x);
+      const used = [...new Set([...wanted.map((l) => resolveLineBound(l.id)?.product.promo?.id), ...gains.gifts.map((g) => g.promoId), offered > 0 ? gains.shipping?.id : undefined])].filter((x): x is string => !!x);
       if (fee && totalsByCurrency.length === 1) {
         totalsByCurrency[0].amount = round2(totalsByCurrency[0].amount + fee);
       }
@@ -578,8 +584,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         sent: 'pending',
       };
       setOrders((o) => [order, ...o]);
-      setCart({});
-      setCartClock({ times: {}, at: new Date().toISOString() });
+      setCart((c) => (opts.only ? Object.fromEntries(Object.entries(c).filter(([id]) => id !== opts.only)) : {}));
+      setCartClock((c) => ({ times: opts.only ? Object.fromEntries(Object.entries(c.times).filter(([id]) => id !== opts.only)) : {}, at: new Date().toISOString() }));
       // Même envoi que l'application (`type: 'commande'`) : la tour recalcule les totaux.
       void send({
         version: 1,

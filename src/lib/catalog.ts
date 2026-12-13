@@ -2,6 +2,7 @@
  * Catalogue de la tour → produits du site. Simple mise en forme : les prix, devises, emballages
  * et offres sont déjà calculés par la tour pour le visiteur (voir lib/tower.ts).
  */
+import { boxesOf } from './boxes';
 import { photoUrl, type TowerCatalog, type TowerProduct } from './tower';
 import { withDiscount } from './promos';
 import { DEFAULT_RULES, type Product, type ProductFormat, type QuantityRules, type WholesaleOffer } from './types';
@@ -115,7 +116,9 @@ export function siteCatalog(doc: TowerCatalog | null, now = Date.now()): SiteCat
   // Promotions : prix remisés appliqués ici, une fois pour toutes (carte, fiche, panier, commande).
   const promos = doc?.resolved.space === 'b2c' ? (doc.promotions ?? []) : [];
   const products = promos.length > 0 ? shown.map((p) => withDiscount(p, promos, doc!.resolved.country, now)) : shown;
-  const byId = Object.fromEntries(products.map((p) => [p.id, p]));
+  // Box des annonces en cours : commandables, mais jamais parmi les produits du marché.
+  const boxes = doc?.resolved.space === 'b2c' ? boxesOf(doc.campaigns ?? [], doc.resolved.currency) : {};
+  const byId: Record<string, Product> = { ...Object.fromEntries(products.map((p) => [p.id, p])), ...boxes };
   const used = new Set(products.map((p) => p.category));
   const categories = (doc?.categories ?? []).filter((c) => used.has(c.id)).map((c) => ({
     id: c.id,

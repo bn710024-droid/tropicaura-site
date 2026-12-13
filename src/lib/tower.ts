@@ -89,7 +89,7 @@ export type TowerProduct = {
 };
 
 export type TowerCategory = { id: string; label: string; order: number; image: (Photo & { product?: string }) | null };
-export type TowerCampaign = { id: string | null; key?: string; link: 'button' | 'tap' | 'none'; accent: string; kicker?: string; title?: string; body: string; cta?: string; /** Photo du téléphone, et celle de l'ordinateur si l'équipe en a mis une. */ photo?: Photo; photoWide?: Photo };
+export type TowerCampaign = { id: string | null; key?: string; link: 'button' | 'tap' | 'none' | 'box'; /** Box vendue par l'annonce (`link: 'box'`). */ box?: import('./box').Box; endsAt?: string; accent: string; kicker?: string; title?: string; body: string; cta?: string; /** Photo du téléphone, et celle de l'ordinateur si l'équipe en a mis une. */ photo?: Photo; photoWide?: Photo };
 
 export type TowerCatalog = {
   updatedAt: string;

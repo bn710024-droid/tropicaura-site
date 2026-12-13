@@ -98,6 +98,10 @@ export type Product = {
   noPrice?: boolean;
   /** Produit emballé : vendu seulement par ses emballages. */
   packed?: boolean;
+  /** Box d'une annonce (lib/boxes.ts) : son contenu, sa phrase, la fin de l'annonce. */
+  box?: import('./box').Box;
+  boxText?: string;
+  boxEnds?: string | null;
   /** Espace Pros : fiche pro (statut, compte à rebours, calibres, logistique, médias…). */
   pro?: import('./tower').TowerPro;
 };
