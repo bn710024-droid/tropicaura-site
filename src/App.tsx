@@ -23,6 +23,7 @@ import { CartDock } from './components/stage/CartDock';
 import { cartRect, DOCK_FILL, hasTopTarget, type CartRect } from './lib/flight';
 import { Curtain } from './components/stage/Curtain';
 import { installPress } from './lib/press';
+import { LiveSignals } from './components/LiveSignals';
 import { usePageSwipe } from './lib/pageSwipe';
 
 /** Toucher de l'application sur tout le site : bulle, enfoncement et rebond (lib/press.ts). */
@@ -284,6 +285,7 @@ export default function App() {
       <StoreProvider>
         <ToastProvider>
           <BrowserRouter>
+            <LiveSignals />
             <VisitorGate>
               <Screens />
             </VisitorGate>

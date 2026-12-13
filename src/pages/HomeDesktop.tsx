@@ -9,6 +9,7 @@ import { Backdrop } from '../mobile/kit';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { COUNTRIES } from '../lib/countries';
 import { MarketHero } from '../components/MarketHero';
+import { heroSlides } from '../lib/heroSlides';
 import { PageScene } from '../components/PageScene';
 import { POSTER_STYLE, POSTER_TITLE } from '../components/PageShell';
 import { shelfMedal } from '../lib/shelfMedals';
@@ -46,17 +47,23 @@ export function HomeDesktop() {
       .sort((a, b) => Number(isInSeason(b)) - Number(isInSeason(a)))
       .filter((p) => (filter === 'tout' || (filter === 'promos' ? !!p.promo : filter === 'saison' ? isInSeason(p) : p.category === filter)) && (!q || normalize(`${p.name} ${p.variety} ${p.origin}`).includes(q)));
   }, [products, filter, query]);
+  const currency = doc?.resolved.currency ?? 'EUR';
+  const campaigns = doc?.campaigns ?? [];
+  const posters = promotions.filter((p) => p.banner);
+  // Une affiche en cours prend le haut de la page ; sans elle, le décor du Marché.
+  const hero = heroSlides(posters, campaigns, catalog.byId, currency).length > 0;
   // « + » : ajout direct de ce que la fiche proposerait d'office ; le produit vole jusqu'au panier.
   const add = useQuickAdd();
 
   return (
     <>
       <Backdrop />
-      {!query && <PageScene id="marche" />}
+      {!query && !hero && <PageScene id="marche" />}
       {/* Chercher = dans tout l'étal, jamais seulement dans le rayon ouvert. */}
-      <Header onSearch={search} />
+      <Header onSearch={search} overHero={hero && !query} />
+      {!query && hero && <MarketHero promos={posters} campaigns={campaigns} byId={catalog.byId} currency={currency} />}
       <main className="relative z-10 mx-auto w-full max-w-[1280px] px-12 pb-24">
-        {query ? (
+        {query || hero ? (
           <h1 className="sr-only">Le marché</h1>
         ) : (
           <div className="market-head">
@@ -84,8 +91,6 @@ export function HomeDesktop() {
             );
           })}
         </div>
-
-        {!query && <MarketHero promos={promotions.filter((p) => p.banner)} campaigns={doc?.campaigns ?? []} products={catalog.products} byId={catalog.byId} currency={doc?.resolved.currency ?? 'EUR'} />}
 
         {/* Pas de bandeau « En ce moment » : il répétait des produits de la grille ; le filtre « De saison » les montre. */}
 

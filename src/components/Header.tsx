@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { IoSwapHorizontal, IoHeartOutline, IoPersonOutline, IoReceiptOutline, IoSearch } from 'react-icons/io5';
@@ -17,12 +17,21 @@ const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
  * droite. Fond légèrement transparent + flou. Recherche au centre (560 px au plus), avec des
  * suggestions à vignettes. Au téléphone : rien (comme l'application, navigation en bas).
  */
-export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
+export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) => void; /** Posée sur l'affiche du Marché : en verre tant qu'on n'a pas défilé. */ overHero?: boolean }) {
   const desktop = useDesktop();
   const { isPro, account, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overHero) return;
+    const read = () => setScrolled(window.scrollY > 60);
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, [overHero]);
+  const glass = overHero && !scrolled;
   const found = useMemo(() => {
     const n = normalize(q.trim());
     return n ? catalog.products.filter((p) => normalize(`${p.name} ${p.variety} ${p.origin}`).includes(n)).slice(0, 6) : [];
@@ -44,7 +53,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
       ];
 
   return (
-    <header className="sticky top-0 z-40 h-[76px] border-b border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl">
+    <header className={`sticky top-0 z-40 h-[76px] border-b transition-colors duration-300 ${glass ? 'border-transparent' : 'border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl'}`}>
       <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
         <div className="flex shrink-0 items-center gap-3">
           <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg transition-[color,text-shadow] duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(168,213,79,0.45)]">TROPICAURA</NavLink>
@@ -80,7 +89,7 @@ export function Header({ onSearch }: { onSearch?: (q: string) => void }) {
           }}
           className="relative mx-auto w-full min-w-[180px] max-w-[560px]"
         >
-          <label className={`flex h-12 items-center gap-2.5 rounded-full border px-4 transition-colors ${focus ? 'border-leaf bg-white/[0.08]' : 'border-line bg-surface'}`}>
+          <label className={`flex h-12 items-center gap-2.5 rounded-full border px-4 transition-colors ${glass ? 'bg-[rgba(17,21,14,0.6)] backdrop-blur-md' : focus ? 'bg-white/[0.08]' : 'bg-surface'} ${focus ? 'border-leaf' : 'border-line'}`}>
             <IoSearch size={19} className="shrink-0 text-fg-faint" />
             <input
               value={q}

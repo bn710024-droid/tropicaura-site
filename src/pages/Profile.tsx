@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { IoDocumentTextOutline, IoHeartOutline, IoLogOutOutline, IoPersonOutline, IoReceiptOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 import { PageShell } from '../components/PageShell';
 import { EmptyState } from '../components/EmptyState';
+import { play, setSoundsOn, soundsOn } from '../lib/sounds';
 import { useStore } from '../store/StoreContext';
 import { COUNTRIES } from '../lib/countries';
 
@@ -17,6 +19,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export function Profile() {
+  const [sounds, setSounds] = useState(soundsOn);
   const { account, logout, setAccountCountry, isPro, favorites, orders, proRequests, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
 
@@ -77,6 +80,25 @@ export function Profile() {
           ))}
           <button type="button" onClick={() => { logout(); navigate('/'); }} className="press flex w-full items-center justify-center gap-2 rounded-full border border-line px-6 py-3.5 text-[16px] font-bold text-danger hover:bg-danger-wash">
             <IoLogOutOutline size={19} /> Se déconnecter
+          </button>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={sounds}
+            onClick={() => {
+              setSoundsOn(!sounds);
+              setSounds(!sounds);
+              if (!sounds) play('love');
+            }}
+            className="press flex w-full items-center gap-4 rounded-card border border-line bg-surface p-5 text-left"
+          >
+            <span className="flex-1">
+              <span className="block text-[17px] font-bold text-fg">Sons du site</span>
+              <span className="block text-[14px] text-fg-dim">Ajout au panier, commande envoyée…</span>
+            </span>
+            <span className={`h-[30px] w-[50px] shrink-0 rounded-full p-[3px] transition-colors ${sounds ? 'bg-leaf' : 'bg-white/15'}`}>
+              <span className={`block h-6 w-6 rounded-full transition-transform ${sounds ? 'translate-x-5 bg-on-leaf' : 'bg-fg'}`} />
+            </span>
           </button>
           <p className="flex items-start gap-2 text-[14px] leading-[1.5] text-fg-faint">
             <IoShieldCheckmarkOutline size={17} className="mt-0.5 shrink-0" />

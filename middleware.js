@@ -21,7 +21,7 @@ export function viewOf(cookieHeader, userAgent) {
 }
 
 /** Fichiers de l'application servis quel que soit l'appareil (le site n'en a pas). */
-const APP_ONLY = new Set(['/sw.js']);
+const APP_ONLY = new Set(['/sw.js', '/manifest.webmanifest', '/icone-192.png', '/icone-512.png', '/icone-iphone.png', '/badge-96.png']);
 
 export default function middleware(request) {
   const url = new URL(request.url);

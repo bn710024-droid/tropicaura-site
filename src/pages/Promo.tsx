@@ -4,6 +4,7 @@ import { Countdown, PromoProgressRow } from '../components/PromoBits';
 import { ShelfCard } from '../components/desktop/ShelfCard';
 import { useQuickAdd } from '../components/desktop/useQuickAdd';
 import { money } from '../lib/format';
+import { promoPhoto } from '../lib/heroSlides';
 import { kickerOf, promoProducts } from '../lib/promos';
 import { promoRule, themeOf } from '../lib/promotions';
 import { useStore } from '../store/StoreContext';
@@ -30,7 +31,7 @@ export function PromoPage() {
   const gift = promo.gift ? catalog.byId[promo.gift.productId] : undefined;
   const giftImage = gift ? (gift.formats?.find((f) => f.id === promo.gift?.formatId)?.preview ?? gift.image) : null;
   return (
-    <PageShell poster scene="marche" sceneImage={promo.imageUrl ?? undefined} title={<><span className="mb-2 block text-[17px] font-bold leading-none" style={{ color: t.accent, letterSpacing: '0.1em' }}>{kickerOf(promo)}</span>{promo.name}</>} lead={promo.body || undefined}>
+    <PageShell poster scene="marche" sceneImage={promoPhoto(promo)} title={<><span className="mb-2 block text-[17px] font-bold leading-none" style={{ color: t.accent, letterSpacing: '0.1em' }}>{kickerOf(promo)}</span>{promo.name}</>} lead={promo.body || undefined}>
       <div className="flex items-center gap-8 rounded-card border bg-[rgba(17,21,14,0.86)] p-7" style={{ borderColor: `${t.accent}55` }}>
         {giftImage && <img src={giftImage} alt="" className="h-24 w-24 shrink-0 object-contain" />}
         <div className="min-w-0 flex-1">

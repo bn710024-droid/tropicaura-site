@@ -34,7 +34,7 @@ export function withDiscount(p: Product, promos: Promo[], country: string, now: 
 /** Promotions qui disent quelque chose de vrai à CE visiteur : son pays, sa devise, au moins un produit chiffré. */
 export function relevantPromos(promos: Promo[], products: Product[], country: string, currency: string, now: number): Promo[] {
   return promos.filter((p) => {
-    if (!(Date.parse(p.endsAt) > now) || Date.parse(p.startsAt ?? '') > now || !promoInCountry(p, country) || !promoRule(p, currency, money)) return false;
+    if ((p.endsAt !== null && !(Date.parse(p.endsAt) > now)) || Date.parse(p.startsAt ?? '') > now || !promoInCountry(p, country) || !promoRule(p, currency, money)) return false;
     return promoProducts(p, products).length > 0;
   });
 }

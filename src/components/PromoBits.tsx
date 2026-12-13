@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IoBicycleOutline, IoCheckmark, IoChevronForward, IoGiftOutline, IoPricetagOutline, IoTimeOutline } from 'react-icons/io5';
 import { money } from '../lib/format';
-import { leftText, progressText, promoRule, promoTag, themeOf, type Promo, type PromoProgress } from '../lib/promotions';
+import { leftText, progressText, remaining, promoRule, promoTag, themeOf, type Promo, type PromoProgress } from '../lib/promotions';
 
 /** Étiquette « −20 % » d'un produit remisé. */
 export function PromoBadge({ promo }: { promo?: Promo }) {
@@ -21,12 +21,13 @@ export function WasPrice({ was, currency, className = '' }: { was?: number; curr
 }
 
 /** Compte à rebours, relu chaque demi-minute. */
-export function Countdown({ endsAt, color }: { endsAt: string; color: string }) {
+export function Countdown({ endsAt, color }: { endsAt: string | null; color: string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(id);
   }, []);
+  if (!endsAt) return null;
   return (
     <span className="inline-flex items-center gap-2 text-[15px] font-bold tabular-nums text-fg">
       <IoTimeOutline size={18} color={color} /> Encore {leftText(endsAt, now)}
@@ -55,16 +56,23 @@ export function PromoProgressRow({ x, currency }: { x: PromoProgress; currency: 
   );
 }
 
-/** Offre en cours sur une fiche produit : ouvre la page de la promotion. */
+/** Offre en cours sur une fiche produit : ouvre sa page, sauf la remise propre à ce produit (on y est déjà). */
 export function OfferLink({ promo, currency }: { promo: Promo; currency: string }) {
   const { accent } = themeOf(promo.theme);
-  return (
-    <Link to={`/promo/${promo.id}`} className="press flex items-center gap-4 rounded-[20px] border bg-surface p-3 pr-4 hover:bg-white/[0.08]" style={{ borderColor: `${accent}55` }}>
+  const inner = (
+    <>
       <span className="grid min-h-11 min-w-[76px] max-w-[120px] place-items-center rounded-[14px] px-3 text-center font-label text-[19px] font-black leading-[1.05] text-on-leaf" style={{ background: accent, letterSpacing: 0 }}>{promoTag(promo)}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-bold text-fg">{promo.name}</span>
-        <span className="block text-[14px] leading-[1.4] text-fg-dim">{promo.kind === 'remise' ? `Encore ${leftText(promo.endsAt)}` : promoRule(promo, currency, money)}</span>
+        <span className="block truncate text-[16px] font-bold text-fg">{promo.own ? 'Prix en promotion' : promo.name}</span>
+        <span className="block text-[14px] leading-[1.4] text-fg-dim">{promo.kind === 'remise' ? (remaining(promo) ?? 'En ce moment') : promoRule(promo, currency, money)}</span>
       </span>
+    </>
+  );
+  const cls = 'flex items-center gap-4 rounded-[20px] border bg-surface p-3 pr-4';
+  if (promo.own) return <div className={cls} style={{ borderColor: `${accent}55` }}>{inner}</div>;
+  return (
+    <Link to={`/promo/${promo.id}`} className={`press hover:bg-white/[0.08] ${cls}`} style={{ borderColor: `${accent}55` }}>
+      {inner}
       <IoChevronForward className="shrink-0 text-fg-dim" size={18} />
     </Link>
   );
