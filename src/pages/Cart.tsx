@@ -1,6 +1,5 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { Stepper } from '../components/Stepper';
 import { EmptyState } from '../components/EmptyState';
@@ -25,9 +24,9 @@ export function Cart() {
         {cartLines.length === 0 ? (
           <div>
             <EmptyState
-              icon={<ShoppingBag size={40} />}
+              underPhoto
               title="Votre panier est vide"
-              body="Un kilo de pommes, une botte de carottes, un bouquet de basilic : commencez par ce qui vous fait envie."
+              body="Mangue séchée, poudre de baobab, fleurs d’hibiscus : commencez par ce qui vous fait envie."
               cta="Parcourir l'étal"
               onPress={() => navigate('/')}
             />

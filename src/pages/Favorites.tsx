@@ -23,7 +23,7 @@ export function Favorites() {
             // Catalogue pas encore reçu : on attend, sans annoncer « aucun favori » à tort.
             <p aria-busy="true" className="text-center text-[16px] text-fg-dim">Chargement de vos favoris…</p>
           ) : list.length === 0 ? (
-            <EmptyState icon={<IoHeartOutline size={40} />} title="Aucun favori pour l'instant" body="Touchez le cœur d'un produit pour le retrouver ici." cta="Parcourir l'étal" onPress={() => navigate('/')} />
+            <EmptyState underPhoto={!isPro} icon={isPro ? <IoHeartOutline size={40} /> : undefined} title="Aucun favori pour l'instant" body="Touchez le cœur d'un produit pour le retrouver ici." cta={isPro ? 'Parcourir le catalogue' : "Parcourir l'étal"} onPress={() => navigate('/')} />
           ) : (
             // Même carte que l'accueil (une seule carte produit sur tout le site).
             <div className="grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">

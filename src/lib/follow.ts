@@ -1,5 +1,6 @@
 import { ORDERS_ENDPOINT, TOWER } from './tower';
 import type { Space } from './tower';
+import { isProStage, parseMarks, type ProStage, type StageMark } from './proTrack';
 
 /**
  * Ce que le site lit de la tour en plus du catalogue, comme l'application :
@@ -28,6 +29,9 @@ export type Tracked = {
   statusAt: string;
   /** Étape lisible d'une demande professionnelle (« En discussion », « Contrat conclu »…). */
   stageLabel?: string;
+  /** Étape d'une demande professionnelle, et date de chaque étape franchie. */
+  stage?: ProStage;
+  marks?: StageMark[];
   notifications: { status: TrackedStatus; at: string; title: string; message: string }[];
   /**
    * Champs proposés à la tour (rapport/suivi/etape-1-lecture.md), lus seulement s'ils arrivent :
@@ -54,6 +58,7 @@ function parseTracked(raw: unknown): Tracked | null {
     status: o.status,
     statusAt: at.toISOString(),
     ...(typeof o.stageLabel === 'string' && o.stageLabel ? { stageLabel: o.stageLabel } : null),
+    ...(isProStage(o.stage) ? { stage: o.stage, marks: parseMarks(o.history) } : null),
     notifications: (Array.isArray(o.notifications) ? o.notifications : [])
       .map(obj)
       .filter((n) => isStatus(n.status) && typeof n.title === 'string')
@@ -142,6 +147,16 @@ export async function fetchPublications(space: Space): Promise<Publications | nu
  * Note au livreur (avant « en route ») et avis après livraison : envoyés seulement si la tour les
  * accepte (`canNote` dans le suivi). Format proposé dans rapport/suivi/etape-1-lecture.md.
  */
+/** Demande pro : numéro WhatsApp corrigé par l'acheteur. Vrai : l'équipe a le nouveau numéro. */
+export async function sendProContact(accountId: string, reference: string, whatsapp: string) {
+  try {
+    const r = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'contact-pro', compte: accountId, reference, whatsapp: whatsapp.slice(0, 40) }) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function sendCourierNote(accountId: string, reference: string, text: string): Promise<boolean> {
   try {
     const r = await fetch(ORDERS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'note-livreur', compte: accountId, reference, texte: text.slice(0, 200) }) });

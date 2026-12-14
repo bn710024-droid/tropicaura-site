@@ -1,3 +1,4 @@
+import { isPhone } from '../lib/identity';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -15,7 +16,6 @@ type Step = 1 | 2 | 3 | 4;
 const STEP_TITLE: Record<Step, string> = { 1: 'Vous êtes', 2: 'Vos informations', 3: 'Choix de connexion', 4: 'Recommandation' };
 type Errors = Partial<Record<'name' | 'company' | 'phone' | 'whatsapp' | 'email' | 'country', string>>;
 
-const isPhone = (v: string) => /^\+\d{8,15}$/.test(v.replace(/[\s.-]/g, ''));
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
 function Choice({ selected, onClick, icon, title, detail }: { selected: boolean; onClick: () => void; icon: ReactNode; title: string; detail: string }) {
@@ -68,7 +68,7 @@ export function Auth() {
     if (!isPhone(phone)) e.phone = 'Indiquez un numéro avec l’indicatif du pays, par exemple +221 77 123 45 67.';
     if (!country) e.country = 'Choisissez votre pays : les offres et les produits en dépendent.';
     if (email.trim() && !isEmail(email)) e.email = 'Cette adresse semble incomplète. Corrigez-la ou laissez le champ vide.';
-    if (pro && whatsapp.trim() && !isPhone(whatsapp)) e.whatsapp = 'Ce numéro semble incomplet. Corrigez-le ou laissez le champ vide.';
+    if (pro && !isPhone(whatsapp)) e.whatsapp = 'Indiquez votre numéro WhatsApp avec l’indicatif du pays : c’est là que nous vous écrivons.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -175,10 +175,10 @@ export function Auth() {
                     </Field>
                   )}
                   <Field id="tel" label="Téléphone" error={errors.phone}>
-                    <input id="tel" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" placeholder="+221 77 123 45 67" maxLength={24} className={input(errors.phone)} aria-invalid={!!errors.phone} />
+                    <input id="tel" value={phone} onChange={(e) => { const v = e.target.value; setPhone(v); if (whatsapp === phone) setWhatsapp(v); }} type="tel" autoComplete="tel" placeholder="+221 77 123 45 67" maxLength={24} className={input(errors.phone)} aria-invalid={!!errors.phone} />
                   </Field>
                   {pro && (
-                    <Field id="whatsapp" label="WhatsApp" hint="Facultatif — si différent du téléphone." error={errors.whatsapp}>
+                    <Field id="whatsapp" label="WhatsApp" hint="Nous vous écrivons à ce numéro." error={errors.whatsapp}>
                       <input id="whatsapp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} type="tel" placeholder="+221 77 123 45 67" maxLength={24} className={input(errors.whatsapp)} aria-invalid={!!errors.whatsapp} />
                     </Field>
                   )}

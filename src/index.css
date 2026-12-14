@@ -207,3 +207,14 @@ button > .shelf-medal.is-on { filter: none; box-shadow: 0 0 0 3px rgba(168, 213,
 
 /* Cartes posées sur un décor : verre sombre, les prix et les textes restent lisibles. */
 .over-scene .rounded-card.bg-surface { background-color: rgba(17, 21, 14, 0.86); }
+
+/* Fiche pro : la photo choisie arrive en fondu. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Espace Pros : l'accent passe au doré, comme dans la tour. Deux espaces, deux couleurs. */
+[data-espace='b2b'] {
+  --color-leaf: #f5c344;
+  --color-leaf-deep: #c99a22;
+  --color-leaf-wash: rgba(245, 195, 68, 0.14);
+  --color-on-leaf: #1d1503;
+}

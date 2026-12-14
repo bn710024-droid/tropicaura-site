@@ -24,7 +24,7 @@ export type HeroSlide = {
 export function promoPhoto(p: Promo): string {
   const own = p.imageWideUrl || p.imageUrl;
   if (own) return own;
-  const name = p.kind === 'cadeau' || p.theme === 'fetes' ? 'lumiere' : p.theme === 'blackfriday' || p.kind === 'livraison' ? 'ruban' : 'mix';
+  const name = p.kind === 'cadeau' || p.theme === 'fetes' ? 'coffret' : p.theme === 'blackfriday' || p.kind === 'livraison' ? 'ruban' : 'mix';
   return `/affiches/${name}.webp`;
 }
 
@@ -51,7 +51,7 @@ function campaignSlide(c: TowerCampaign, byId: Record<string, Product>, index: n
   const title = c.title || (link === 'button' ? [product?.name, c.accent].filter(Boolean).join(' ') : '');
   return {
     key: c.key ?? `annonce-${c.id ?? index}`,
-    photo: photo ? photoUrl(photo) : '/decors/marche.webp',
+    photo: photo ? photoUrl(photo) : product?.category.endsWith('-pro') ? '/decors/panier-pro.webp' : '/decors/marche.webp',
     kicker: title ? (c.kicker ?? '') : '',
     title,
     body: c.body,

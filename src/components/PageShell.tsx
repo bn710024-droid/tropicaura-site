@@ -1,8 +1,10 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { IoClose } from 'react-icons/io5';
 import { Header } from './Header';
-import { PageScene, type SceneId } from './PageScene';
+import { PageScene } from './PageScene';
+import { sceneFor, type SceneId } from '../lib/scenes';
 import { CONTAINER } from '../lib/layout';
+import { useStore } from '../store/StoreContext';
 import { SheetContext } from './stage/context';
 
 /**
@@ -17,7 +19,9 @@ export const POSTER_TITLE = 'font-label font-black uppercase text-[56px] text-fg
 /** En style direct : `.font-label` impose son propre interlettrage. */
 export const POSTER_STYLE = { letterSpacing: '-0.01em', lineHeight: 0.95 } as const;
 
-export function PageShell({ title, lead, actions, children, poster = false, scene, sceneImage }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId; sceneImage?: string }) {
+export function PageShell({ title, lead, actions, children, poster = false, scene: wanted, sceneImage }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId; sceneImage?: string }) {
+  const { isPro } = useStore();
+  const scene = sceneImage ? wanted : sceneFor(wanted, isPro);
   // Rideau avec décor : l'en-tête est posé sur l'image, puis reprend son fond dès qu'on défile.
   const topMark = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);

@@ -9,6 +9,7 @@ import type { Product, ProductFormat } from '../../lib/types';
 import { ProgrammeModal } from './ProgrammeModal';
 import { BumpText } from '../BumpText';
 import { WasPrice } from '../PromoBits';
+import { arrivalOf } from '../../lib/proTrack';
 import { offersOn } from '../../lib/promos';
 import { promoRule, promoTag, themeOf } from '../../lib/promotions';
 import { flyToCart } from '../../lib/flight';
@@ -39,15 +40,6 @@ function flyFromStage() {
 
 const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } };
-
-export function countdown(start: string | null | undefined, now = Date.now()) {
-  if (!start) return null;
-  const ms = new Date(`${start}T00:00:00`).getTime() - now;
-  if (!(ms > 0)) return null;
-  const d = Math.floor(ms / 86400000);
-  const h = Math.floor((ms % 86400000) / 3600000);
-  return d > 0 ? `${d} j ${h} h` : `${h} h`;
-}
 
 const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR')} kg` : `${g} g`);
 
@@ -183,7 +175,6 @@ function ProCard({ product }: { product: Product }) {
   const [qty, setQty] = useState(line?.min ?? 0);
   useEffect(() => setQty(line?.min ?? 0), [product.id, i, line?.min]);
   const pro = product.pro;
-  const left = pro?.status === 'bientot' ? countdown(pro.campaign.start) : null;
   if (!line) return null;
   const total = line.noPrice ? null : Math.round(line.price * qty * 100) / 100;
   // Ajout à la demande en cours : rien n'est envoyé. Le pro relit, corrige et envoie depuis « Ma demande ».
@@ -195,8 +186,8 @@ function ProCard({ product }: { product: Product }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        {pro && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{STATUS[pro.status]}{left ? ` · ${left}` : ''}</span>}
-        {pro?.globalgap && <span className="rounded-full border border-[#9fdc84]/60 bg-[#5fb04a]/20 px-3 py-1 text-[14px] font-extrabold text-[#cdf0bd]">Certifié GlobalG.A.P</span>}
+        {/* « Disponible » se tait tant que la campagne n'a pas commencé. */}
+        {pro && (pro.status !== 'disponible' || !arrivalOf(pro.campaign)) && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{STATUS[pro.status]}</span>}
       </div>
       {/* Écran très bas (≤ 700 px) : transport et incoterm sur une seule ligne. */}
       <div className="flex flex-col [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:gap-2">
@@ -235,6 +226,7 @@ function ProCard({ product }: { product: Product }) {
           Faire un programme
         </button>
       )}
+      <p className="mt-3.5 text-center text-[14.5px] text-white/65 [@media(max-height:700px)]:hidden">Aucun paiement ici. Nous vous écrivons sur WhatsApp.</p>
       <ProgrammeModal open={programme} onClose={() => setProgramme(false)} product={product} />
     </>
   );

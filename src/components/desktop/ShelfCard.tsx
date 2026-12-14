@@ -5,7 +5,7 @@ import { priceText, unitTiny } from '../../lib/format';
 import { tintGlow } from '../../lib/tint';
 import { listItem } from '../../lib/motion';
 import { PromoBadge, WasPrice } from '../PromoBits';
-import { countdown } from './BuyCard';
+import { arrivalOf } from '../../lib/proTrack';
 import { Glow } from '../../mobile/kit';
 import type { Product } from '../../lib/types';
 
@@ -16,7 +16,7 @@ export function ShelfCard({ p, index, fav, isPro, onOpen, onFav, onAdd }: { p: P
   // Statut affiché seulement s'il apprend quelque chose : « Disponible » sur chaque carte ne dit rien.
   // Le « + » tourne d'un quart de tour à chaque ajout (vidéo de référence), ressort qui dépasse un peu.
   const [turns, setTurns] = useState(0);
-  const status = isPro && p.pro && p.pro.status !== 'disponible' ? `${STATUS[p.pro.status]}${p.pro.status === 'bientot' && countdown(p.pro.campaign.start) ? ` · ${countdown(p.pro.campaign.start)}` : ''}` : null;
+  const status = isPro && p.pro ? (arrivalOf(p.pro.campaign) ?? (p.pro.status !== 'disponible' ? STATUS[p.pro.status] : null)) : null;
   return (
     <motion.article
       // Entrée : FadeInDown de l'application (lib/motion.ts, listItem).

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { IoDocumentTextOutline } from 'react-icons/io5';
 import { PageShell } from '../components/PageShell';
 import { Stepper } from '../components/Stepper';
 import { BumpText } from '../components/BumpText';
@@ -64,7 +63,7 @@ export function RequestPage() {
     <PageShell scene="panier" title="Ma demande">
       {lines.length === 0 ? (
         <EmptyState
-          icon={<IoDocumentTextOutline size={40} />}
+          underPhoto
           title="Votre demande est vide"
           body="Ajoutez des produits depuis leur fiche : ils s'ajoutent ici, et rien ne part avant que vous envoyiez."
           cta="Voir le catalogue"
@@ -143,7 +142,7 @@ export function RequestPage() {
                 Créer mon compte pour envoyer
               </button>
             )}
-            <p className="mt-3 text-[14px] text-fg-faint">Rien n'est payé ici : notre équipe vous recontacte pour confirmer prix, volumes et transport.</p>
+            <p className="mt-3 text-[14px] text-fg-faint">Rien n'est payé ici. {account ? `Nous vous écrivons sur WhatsApp au ${account.whatsapp || account.phone} pour confirmer prix, volumes et transport.` : 'Nous vous écrivons sur WhatsApp pour confirmer prix, volumes et transport.'}</p>
           </aside>
         </div>
       )}

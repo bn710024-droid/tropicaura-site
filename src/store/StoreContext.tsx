@@ -205,6 +205,7 @@ type StoreValue = {
   isPro: boolean;
   country: string | null;
   setAccountCountry: (country: string) => void;
+  setAccountWhatsapp: (whatsapp: string) => void;
   createAccount: (data: Omit<Account, 'id' | 'createdAt'>) => void;
   logout: () => void;
 
@@ -313,6 +314,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const accountPro = account ? account.type === 'grossiste' || account.type === 'importateur' : null;
   const space: Space = accountPro === null ? (visitor ?? 'b2c') : accountPro ? 'b2b' : 'b2c';
   const isPro = space === 'b2b';
+  useEffect(() => {
+    document.documentElement.dataset.espace = space;
+  }, [space]);
   // Panier et favoris de l'espace affiché ; l'autre espace garde les siens, intacts.
   const favorites = favoritesBySpace[space];
   const cart = cartBySpace[space];
@@ -380,6 +384,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const setAccountCountry = useCallback((c: string) => {
     setAccount((a) => (a ? { ...a, country: c } : a));
   }, []);
+
+  const setAccountWhatsapp = useCallback((whatsapp: string) => setAccount((a) => (a ? { ...a, whatsapp } : a)), []);
 
   const createAccount = useCallback((data: Omit<Account, 'id' | 'createdAt'>) => {
     // Même modèle que l'application : identifiant aléatoire et secret créés sur l'appareil.
@@ -691,7 +697,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         lines: sent.map((x) => ({ productId: x.productId, product: x.product, mode: x.mode, quantity: x.quantity, unit: x.unit, quantityKg: x.quantityKg, unitPrice: x.unitPrice, total: x.total })),
         estimatedTotal: round2(priced.reduce((sum, x) => sum + (x.total ?? 0), 0)),
         unpricedLines: sent.length - priced.length,
-        customer: { accountId: account.id, activity: account.type, company: account.company ?? '', contact: account.name, phone: account.phone ?? '', email: account.email ?? '', whatsapp: account.whatsapp ?? '' },
+        customer: { accountId: account.id, activity: account.type, company: account.company ?? '', contact: account.name, phone: account.phone ?? '', email: account.email ?? '', whatsapp: account.whatsapp || account.phone || '' },
         destination: account.country ?? '',
         note: note.trim().slice(0, 600),
       });
@@ -730,7 +736,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         reference,
         createdAt: new Date().toISOString(),
         country: account.country ?? '',
-        customer: { accountId: account.id, activity: account.type, company: account.company ?? '', contact: account.name, phone: account.phone, email: account.email ?? '', whatsapp: account.whatsapp ?? '' },
+        customer: { accountId: account.id, activity: account.type, company: account.company ?? '', contact: account.name, phone: account.phone, email: account.email ?? '', whatsapp: account.whatsapp || account.phone || '' },
         programme: input,
       });
       return { ok: result === 'sent', reference };
@@ -786,6 +792,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     isPro,
     country,
     setAccountCountry,
+    setAccountWhatsapp,
     createAccount,
     logout,
     favorites,

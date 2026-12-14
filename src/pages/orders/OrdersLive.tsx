@@ -9,6 +9,7 @@ import { CONTAINER } from '../../lib/layout';
 import { JOURNEY_FONTS, JOURNEY_IMAGES, cascadeOf, markScenePlayed, scenePlayed } from '../../lib/suivi/journey';
 import { EmptyCrate, OrderScene } from '../../components/suivi/OrderScene';
 import { CourierBlock, CourierNote, Collapsible, RatingSheet, StepDots } from '../../components/suivi/ui';
+import { ProTracking } from '../../components/pro/ProTracking';
 import { useStore } from '../../store/StoreContext';
 import { sendCourierNote, sendReview } from '../../lib/follow';
 import { isLive, rankOf, sceneOf, stepTitle } from '../../lib/suivi/model';
@@ -29,13 +30,15 @@ const shortDate = (iso: string) => {
 export function OrdersTabs({ live, past }: { live: number; past: number }) {
   const { pathname } = useLocation();
   const history = pathname.startsWith('/commandes/historique');
+  const { isPro } = useStore();
+  const on = isPro ? 'bg-star text-bg-deep' : 'bg-leaf text-on-leaf';
   const tab = 'inline-flex h-11 items-center gap-2 rounded-full px-5 text-[16px] font-extrabold transition-colors';
   return (
     <nav aria-label="Commandes" className="flex gap-1.5 rounded-full border border-white/15 bg-black/45 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)] backdrop-blur-md">
-      <NavLink to="/commandes" aria-current={history ? undefined : 'page'} className={`${tab} ${history ? 'text-white/85 hover:text-white' : 'bg-leaf text-on-leaf'}`}>
+      <NavLink to="/commandes" aria-current={history ? undefined : 'page'} className={`${tab} ${history ? 'text-white/85 hover:text-white' : on}`}>
         En cours {live > 0 && <span className="tabular-nums opacity-80">{live}</span>}
       </NavLink>
-      <NavLink to="/commandes/historique" className={`${tab} ${history ? 'bg-leaf text-on-leaf' : 'text-white/85 hover:text-white'}`}>
+      <NavLink to="/commandes/historique" className={`${tab} ${history ? on : 'text-white/85 hover:text-white'}`}>
         Historique {past > 0 && <span className="tabular-nums opacity-80">{past}</span>}
       </NavLink>
     </nav>
@@ -56,7 +59,7 @@ function LiveCards({ items, current }: { items: OrderItem[]; current: string }) 
             data-press="card"
             aria-pressed={selected}
             onClick={() => navigate(`/commandes/en-cours/${encodeURIComponent(o.ref)}`, { replace: true })}
-            className={`flex w-[300px] shrink-0 snap-start items-center gap-4 rounded-card border p-3.5 text-left transition-colors ${selected ? 'border-leaf/60 bg-leaf-wash/40' : 'border-line bg-surface hover:border-line-strong'}`}
+            className={`flex w-[300px] shrink-0 snap-start items-center gap-4 rounded-card border p-3.5 text-left transition-colors ${selected ? (o.pro ? 'border-star/60 bg-star/10' : 'border-leaf/60 bg-leaf-wash/40') : 'border-line bg-surface hover:border-line-strong'}`}
           >
             {/* Photo détourée, sans cadre (comme dans l'application). */}
             <img src={o.thumb} alt="" className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
@@ -83,7 +86,35 @@ function useWindowSize() {
   return size;
 }
 
+/** Pros : un suivi à eux, sans scène ; l'équipe leur écrit sur WhatsApp, puis règle chaque étape. */
+function ProOrders() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const items = useOrderItems();
+  const live = items.filter((o) => isOnLivePage(o)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const past = items.filter((o) => !isLive(o.status));
+  const order = (id ? items.find((o) => o.ref === id) : undefined) ?? live[0];
+  return (
+    <PageShell poster scene="suivi" title="Mes demandes" actions={<OrdersTabs live={live.length} past={past.length} />}>
+      {order ? (
+        <ProTracking order={order} cards={live.length > 1 ? <LiveCards items={live} current={order.ref} /> : null} />
+      ) : (
+        <div className="max-w-[560px] pt-6">
+          <h2 className="font-display text-[34px] leading-tight text-fg">Aucune demande en cours</h2>
+          <p className="mt-3 text-[17px] leading-[1.6] text-fg-dim">Votre prochaine demande se suivra ici : notre réponse, le contrat, puis la livraison.</p>
+          <button type="button" onClick={() => navigate('/')} className="mt-7 h-[54px] rounded-full bg-star px-8 text-[17px] font-extrabold text-bg-deep hover:brightness-110">Voir le catalogue</button>
+        </div>
+      )}
+    </PageShell>
+  );
+}
+
 export function OrdersLive() {
+  const { isPro } = useStore();
+  return isPro ? <ProOrders /> : <RetailOrdersLive />;
+}
+
+function RetailOrdersLive() {
   const { isPro, account } = useStore();
   const navigate = useNavigate();
   const { id } = useParams();

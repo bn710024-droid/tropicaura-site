@@ -66,8 +66,8 @@ export function HomeDesktop() {
         {query || hero ? (
           <h1 className="sr-only">Le marché</h1>
         ) : (
-          <div className="market-head">
-            <h1 className={POSTER_TITLE} style={{ ...POSTER_STYLE, fontSize: undefined, textShadow: '0 2px 30px rgba(0,0,0,0.35)' }}>
+          <div className={isPro ? 'pb-2 pt-10' : 'market-head'}>
+            <h1 className={POSTER_TITLE} style={{ ...POSTER_STYLE, fontSize: isPro ? 56 : undefined, textShadow: '0 2px 30px rgba(0,0,0,0.35)' }}>
               Le marché
             </h1>
           </div>

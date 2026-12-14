@@ -8,7 +8,9 @@ import { Totals } from '../components/stage/Rolling';
 import { useShownCart } from '../components/stage/useShownCart';
 import { SplitTitle } from '../components/desktop/SplitTitle';
 import { BoundedImage } from '../components/desktop/BoundedImage';
-import { MediaGallery } from '../components/desktop/MediaGallery';
+import { Campaign, Certificates, ProFacts } from '../components/pro/ProSheet';
+import { campaignOf } from '../lib/proTrack';
+import { ProProduct } from './ProProduct';
 import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
@@ -309,9 +311,21 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
   const fav = favorites.includes(product.id);
   const kicker = [product.variety, product.origin].filter(Boolean).join(' · ');
   const pro = product.pro;
-  const hasAbout = !!(product.description || (pro && (pro.varieties.length || pro.calibres.length || pro.packaging || pro.quality)));
-  const hasLogistics = !!(pro && (pro.logistics.port || pro.logistics.airport || pro.logistics.station));
-  const proPanels = [hasAbout, hasLogistics, !!pro?.terms].filter(Boolean).length;
+  // Pros : dès qu'une photo ou une vidéo est ajoutée dans la tour, elle passe en grand en haut de la fiche.
+  if (isPro && pro && pro.media.length > 0 && !boxId) {
+    const bar = (
+      <ProductBar
+        ink="#F5F2E9"
+        readOnly={false}
+        fav={fav}
+        onFav={() => {
+          const on = toggleFavorite(product.id);
+          toast(on ? 'Ajouté à vos favoris' : 'Retiré de vos favoris', { icon: 'heart' });
+        }}
+      />
+    );
+    return <ProProduct key={product.id} product={product} pro={pro} bar={bar} ring={ring} />;
+  }
 
   /**
    * Scène, proportions relevées sur la maquette en 1440 × 900 et suivies par la taille de la scène :
@@ -497,36 +511,13 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
             </div>
           ) : (
             <>
-              <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${Math.max(2, proPanels)}, minmax(0, 1fr))` }}>
-                {hasAbout && (
-                  <Panel title="À propos">
-                    {product.description && <p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p>}
-                    {pro && (pro.varieties.length > 0 || pro.calibres.length > 0) && (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {pro.varieties.map((v) => <span key={v} className="rounded-full border border-white/25 px-3.5 py-1.5 text-[15px] font-bold">{v}</span>)}
-                        {pro.calibres.map((c) => <span key={c} className="rounded-full bg-white/12 px-3.5 py-1.5 text-[15px] font-bold">Calibre {c}</span>)}
-                      </div>
-                    )}
-                    {pro?.packaging && <p className="mt-4 text-[16px]"><span className="text-white/60">Conditionnement export · </span>{pro.packaging}</p>}
-                    {pro?.quality && <p className="mt-1.5 text-[16px]"><span className="text-white/60">Qualité · </span>{pro.quality}</p>}
-                  </Panel>
-                )}
-                {pro && hasLogistics && (
-                  <Panel title="Logistique">
-                    <dl className="space-y-3 text-[16px]">
-                      {([['Port de départ', pro.logistics.port], ['Aéroport de départ', pro.logistics.airport], ['Station de conditionnement', pro.logistics.station]] as const).filter(([, v]) => v).map(([k, v]) => (
-                        <div key={k} className="flex justify-between gap-4"><dt className="text-white/60">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
-                      ))}
-                    </dl>
-                  </Panel>
-                )}
-                {pro?.terms && (
-                  <Panel title="Conditions de paiement"><p className="text-[16px] leading-[1.6] text-white/85">{pro.terms}</p></Panel>
-                )}
+              {pro && campaignOf(pro.campaign) && <div className="mb-6 rounded-[28px] border border-white/12 bg-[#0b0e09]/85 px-10"><div className="[&>section]:border-0"><Campaign campaign={pro.campaign} /></div></div>}
+              <div className="grid grid-cols-2 items-start gap-6">
+                {product.description && <Panel title="À propos"><p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p></Panel>}
+                {pro && <div className="rounded-[28px] border border-white/12 bg-[#0b0e09]/85 p-8 empty:hidden"><ProFacts pro={pro} /></div>}
+                {pro && <div className="rounded-[28px] border border-white/12 bg-[#0b0e09]/85 p-8 empty:hidden"><Certificates pro={pro} /></div>}
+                {pro?.terms && <Panel title="Conditions de paiement"><p className="text-[17px] leading-[1.6] text-white/85">{pro.terms}</p></Panel>}
               </div>
-              {pro && pro.media.length > 0 && (
-                <Panel title="Galerie" className="mt-6"><MediaGallery media={pro.media} /></Panel>
-              )}
             </>
           )}
         </motion.div>

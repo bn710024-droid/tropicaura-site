@@ -49,9 +49,10 @@ export type TowerOffer = {
   FOB: number | null;
 };
 
+export type ProCertificate = { name: string; number: string; holder: string; until: string | null; image: string };
 export type TowerPro = {
   status: 'disponible' | 'bientot' | 'programme' | 'hors_saison';
-  campaign: { start: string | null; end: string | null };
+  campaign: { start: string | null; end: string | null; countdown?: boolean };
   volume: { amount: number; unit: 'tonnes' | 'conteneurs' } | null;
   varieties: string[];
   calibres: string[];
@@ -60,9 +61,13 @@ export type TowerPro = {
   logistics: { port: string; airport: string; station: string };
   terms: string;
   globalgap: boolean;
+  /** Absent : tour d'avant les certificats. */
+  certificates?: ProCertificate[];
   media: { kind: 'photo' | 'video'; url: string; poster?: string; caption: string }[];
   programmes: boolean;
 };
+
+export type ProDoc = TowerPro;
 
 export type TowerProduct = {
   id: string;
