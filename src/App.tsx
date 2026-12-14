@@ -14,6 +14,8 @@ import { OrdersHistory } from './pages/orders/OrdersHistory';
 import { BoxPage } from './pages/Box';
 import { PromoPage } from './pages/Promo';
 import { Favorites } from './pages/Favorites';
+import { VideosPage } from './pages/Videos';
+import { VideoTheatre } from './pages/VideoTheatre';
 import { Profile } from './pages/Profile';
 import { Auth } from './pages/Auth';
 import { Success } from './pages/Success';
@@ -34,7 +36,7 @@ function Press() {
 }
 
 /** Pages qu'on traverse en glissant, dans l'ordre de la barre du haut (comme les onglets de l'application). */
-const SWIPE = ['/', '/favoris', '/commandes', '/profil'];
+const SWIPE = ['/', '/videos', '/favoris', '/commandes', '/profil'];
 
 /** Pages présentées dans le rideau, au-dessus de la page où l'on était. */
 const isSheet = (p: string) => p === '/panier' || p === '/demande' || p === '/commander' || p.startsWith('/commande/');
@@ -42,7 +44,9 @@ const isProduct = (p: string) => p.startsWith('/produit/');
 /** Toutes les fiches produit sont une seule « page » : l'arc, le titre et la couleur s'animent d'un produit à l'autre. */
 /** Commandes en cours : la page reste la même d'une commande à l'autre (seule la scène change). */
 const isLiveOrders = (p: string) => p === '/commandes' || p.startsWith('/commandes/en-cours');
-const stageKeyOf = (p: string) => (isProduct(p) ? '/produit' : isLiveOrders(p) ? '/commandes' : p);
+/** Salle de projection : on passe d'une vidéo à l'autre sans changer de page. */
+const isTheatre = (p: string) => p.startsWith('/videos/');
+const stageKeyOf = (p: string) => (isProduct(p) ? '/produit' : isTheatre(p) ? '/videos/lecture' : isLiveOrders(p) ? '/commandes' : p);
 /** Place d'une adresse dans l'ordre du glisser : en cours et historique comptent pour « Commandes ». */
 const swipeKeyOf = (p: string) => (p.startsWith('/commandes') ? '/commandes' : p);
 
@@ -50,6 +54,8 @@ const swipeKeyOf = (p: string) => (p.startsWith('/commandes') ? '/commandes' : p
 function directionOf(from: string, to: string, type: NavigationType): 1 | -1 {
   if (isProduct(to) && !isProduct(from)) return 1;
   if (isProduct(from) && !isProduct(to)) return -1;
+  if (isTheatre(to) && from === '/videos') return 1;
+  if (isTheatre(from) && to === '/videos') return -1;
   const a = SWIPE.indexOf(swipeKeyOf(from));
   const b = SWIPE.indexOf(swipeKeyOf(to));
   if (a >= 0 && b >= 0 && a !== b) return b > a ? 1 : -1;
@@ -57,6 +63,12 @@ function directionOf(from: string, to: string, type: NavigationType): 1 | -1 {
 }
 
 const OPEN = [0.32, 0.72, 0, 1] as const;
+
+/** Le Marché ; un ancien lien de vidéo (« /?video=… », partagé depuis un téléphone) mène à cette vidéo. */
+function Home({ search }: { search: string }) {
+  const video = new URLSearchParams(search).get('video');
+  return video ? <Navigate to={`/videos/${encodeURIComponent(video)}`} replace /> : <Page><HomeDesktop /></Page>;
+}
 
 type RouteMemo = { key: string; stage: Location; sheetLoc: Location | null; depth: number; nav: NavMotion; prevStage: string; fromRect: CartRect | null };
 
@@ -167,7 +179,7 @@ function AnimatedRoutes() {
 
   // La barre du panier accompagne les achats (accueil, favoris, fiches) ; jamais sur le compte, le
   // profil ni les commandes, où elle recouvrait le contenu.
-  const dockVisible = cartCount > 0 && !sheet && !['/compte', '/profil'].includes(stage.pathname) && !stage.pathname.startsWith('/commandes') && !stage.pathname.startsWith('/produit/');
+  const dockVisible = cartCount > 0 && !sheet && !['/compte', '/profil'].includes(stage.pathname) && !stage.pathname.startsWith('/commandes') && !stage.pathname.startsWith('/produit/') && !isTheatre(stage.pathname);
   const sheetLoc = m.sheetLoc;
   const fill = isPro ? DOCK_FILL.pro : DOCK_FILL.retail;
 
@@ -178,10 +190,12 @@ function AnimatedRoutes() {
           <NavContext.Provider value={m.nav}>
             <AnimatePresence initial={false}>
               <Routes location={stage} key={stageKey}>
-                <Route path="/" element={<Page><HomeDesktop /></Page>} />
+                <Route path="/" element={<Home search={stage.search} />} />
                 <Route path="/produit/:id" element={<ProductPage />} />
                 <Route path="/promo/:id" element={<Page><PromoPage /></Page>} />
                 <Route path="/box/:id" element={<Page><BoxPage /></Page>} />
+                <Route path="/videos" element={<Page><VideosPage /></Page>} />
+                <Route path="/videos/:id" element={<Page><VideoTheatre /></Page>} />
                 <Route path="/favoris" element={<Page><Favorites /></Page>} />
                 <Route path="/commandes" element={<Page><OrdersLive /></Page>} />
                 <Route path="/commandes/en-cours/:id?" element={<Page><OrdersLive /></Page>} />

@@ -17,7 +17,7 @@ const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
  * droite. Fond légèrement transparent + flou. Recherche au centre (560 px au plus), avec des
  * suggestions à vignettes. Au téléphone : rien (comme l'application, navigation en bas).
  */
-export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) => void; /** Posée sur l'affiche du Marché : en verre tant qu'on n'a pas défilé. */ overHero?: boolean }) {
+export function Header({ onSearch, overHero = false, wide = false }: { /** Salle de projection : la barre s'aligne sur sa grille, plus large. */ wide?: boolean; onSearch?: (q: string) => void; /** Posée sur l'affiche du Marché : en verre tant qu'on n'a pas défilé. */ overHero?: boolean }) {
   const desktop = useDesktop();
   const { isPro, account, catalog, setVisitor } = useStore();
   const navigate = useNavigate();
@@ -54,14 +54,14 @@ export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) 
 
   return (
     <header className={`sticky top-0 z-40 h-[76px] border-b transition-colors duration-300 ${glass ? 'border-transparent' : 'border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl'}`}>
-      <div className={`${CONTAINER} flex h-full items-center gap-4 xl:gap-6`}>
+      <div className={`${wide ? 'mx-auto w-full max-w-[1640px] px-12' : CONTAINER} flex h-full items-center gap-3 xl:gap-5`}>
         <div className="flex shrink-0 items-center gap-3">
           <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg transition-[color,text-shadow] duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(168,213,79,0.45)]">TROPICAURA</NavLink>
-          <span className="hidden h-px w-[22px] bg-line-strong xl:block" />
+          <span className="hidden h-px w-[22px] bg-line-strong min-[1400px]:block" />
           {/* Nom de l'espace (jamais « Marché »), masqué sous 1280 px pour laisser la place à la recherche.
               Sans compte, c'est aussi le bouton pour changer d'espace ; avec un compte, son type décide. */}
           {account ? (
-            <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] xl:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
+            <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] min-[1400px]:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
           ) : (
             <button
               type="button"
@@ -71,14 +71,27 @@ export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) 
               }}
               title={isPro ? "Passer à l'espace particuliers" : "Passer à l'espace grossistes et importateurs"}
               aria-label={`${isPro ? 'Grossistes et importateurs' : 'Particuliers'} — passer à l'espace ${isPro ? 'particuliers' : 'grossistes et importateurs'}`}
-              className={`hidden items-center gap-1.5 rounded-full px-2 py-1 font-label text-[15px] font-bold uppercase tracking-[0.08em] transition hover:bg-white/[0.06] xl:inline-flex ${isPro ? 'text-star' : 'text-leaf'}`}
+              className={`hidden items-center gap-1.5 rounded-full px-2 py-1 font-label text-[15px] font-bold uppercase tracking-[0.08em] transition hover:bg-white/[0.06] min-[1400px]:inline-flex ${isPro ? 'text-star' : 'text-leaf'}`}
             >
-              {isPro ? 'Grossistes et importateurs' : 'Particuliers'}
+              {isPro ? 'Professionnels' : 'Particuliers'}
               <IoSwapHorizontal size={15} className="opacity-70" />
             </button>
           )}
         </div>
 
+
+        <nav aria-label="Rayons du site" className="flex shrink-0 items-center gap-1">
+          {[{ to: '/', label: 'Marché', line: 'bg-leaf' }, { to: '/videos', label: 'Vidéos', line: 'bg-sun' }].map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `relative grid h-11 place-items-center rounded-full px-3 text-[16px] font-bold transition-colors hover:text-fg ${isActive ? 'text-fg' : 'text-fg-dim'}`}>
+              {({ isActive }) => (
+                <>
+                  {item.label}
+                  {isActive && <motion.span layoutId="trait-rayon" className={`absolute inset-x-3 bottom-[3px] h-[3px] rounded-full ${item.line}`} transition={spring} />}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
 
         <form
           role="search"
@@ -87,7 +100,7 @@ export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) 
             if (found[0]) navigate(`/produit/${found[0].id}`);
             else onSearch?.(q);
           }}
-          className="relative mx-auto w-full min-w-[180px] max-w-[560px]"
+          className="relative mx-auto w-full min-w-[108px] max-w-[560px]"
         >
           <label className={`flex h-12 items-center gap-2.5 rounded-full border px-4 transition-colors ${glass ? 'bg-[rgba(17,21,14,0.6)] backdrop-blur-md' : focus ? 'bg-white/[0.08]' : 'bg-surface'} ${focus ? 'border-leaf' : 'border-line'}`}>
             <IoSearch size={19} className="shrink-0 text-fg-faint" />
@@ -102,7 +115,7 @@ export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) 
               type="search"
               placeholder="Rechercher"
               aria-label="Rechercher un fruit ou un légume"
-              className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none! placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
+              className="text-ellipsis h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none! placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
             />
           </label>
           <AnimatePresence>
@@ -152,7 +165,7 @@ export function Header({ onSearch, overHero = false }: { onSearch?: (q: string) 
         {/* Sans compte : l'invitation à en créer un. Avec un compte, rien. */}
         {!account && (
           <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
-            Créer mon compte <span aria-hidden>→</span>
+            Créer mon compte <span aria-hidden className="hidden min-[1400px]:inline">→</span>
           </Link>
         )}
       </div>

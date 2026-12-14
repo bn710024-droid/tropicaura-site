@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useReactionsSync } from '../lib/reactions';
 import { play } from '../lib/sounds';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
+
+const TABS = new Set(['/', '/videos', '/favoris', '/commandes', '/profil']);
 
 /**
  * Comme dans l'application (components/LiveSignals.tsx) : le panier, les favoris, un cadeau gagné et
@@ -13,6 +16,21 @@ export function LiveSignals() {
   const toast = useToast();
   const navigate = useNavigate();
   const who = account?.id ?? '';
+  useReactionsSync();
+  // Pages : ouvrir une fiche, une vidéo ou le panier monte ; en revenir descend ; changer d'onglet effleure.
+  const { pathname } = useLocation();
+  const page = useRef(pathname);
+  useEffect(() => {
+    const from = page.current;
+    page.current = pathname;
+    if (from === pathname) return;
+    // D'une vidéo à l'autre : la salle de projection a son propre son.
+    if (from.startsWith('/videos/') && pathname.startsWith('/videos/')) return;
+    const depth = (p: string) => (TABS.has(p) ? 0 : 1);
+    const move = depth(pathname) - depth(from);
+    play(move > 0 ? 'open' : move < 0 ? 'close' : 'select');
+  }, [pathname]);
+
   const won = promoProgress().filter((x) => x.reached).map((x) => x.promo.id).join('|');
   const placed = orders.length + proRequests.length;
 

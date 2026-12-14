@@ -5,7 +5,7 @@ import type { Space } from './tower';
  * Ce que le site lit de la tour en plus du catalogue, comme l'application :
  *  - le suivi des commandes et demandes du compte (`GET /api/orders?compte=…`) : référence,
  *    statut et dates seulement, aucune donnée personnelle ;
- *  - les publications de l'équipe (vidéos et photos) pour Favoris › Découvrir.
+ *  - les publications de l'équipe (vidéos et photos) pour la page Vidéos.
  * Une réponse illisible ou un réseau coupé renvoie `null` : on garde ce qu'on savait.
  */
 
@@ -91,10 +91,21 @@ export async function fetchTracking(accountId: string): Promise<Tracked[] | null
   }
 }
 
-export type TeamVideo = { id: string; title: string; description: string; publishedAt: string; videoUrl: string; posterUrl: string };
-export type TeamPhotoPost = { id: string; description: string; publishedAt: string; images: { url: string; width: number; height: number }[] };
+/** Commentaire d'un autre client, choisi par l'équipe : son prénom seulement. */
+export type PublicComment = { id: string; name: string; text: string };
+export type Topic = 'recolte' | 'recette' | 'coulisses';
+export type TeamVideo = { id: string; title: string; description: string; publishedAt: string; videoUrl: string; posterUrl: string; durationSec: number; topic?: Topic; productIds: string[]; comments: PublicComment[] };
+export type TeamPhotoPost = { id: string; description: string; publishedAt: string; images: { url: string; width: number; height: number }[]; comments: PublicComment[] };
 export type Publications = { videos: TeamVideo[]; photos: TeamPhotoPost[] };
 
+/** Ponctuation double : jamais seule au début d'une ligne. */
+const tidy = (text: string) => text.replace(/ ([:!?;])/g, '\u00a0$1');
+const isTopic = (v: unknown): v is Topic => v === 'recolte' || v === 'recette' || v === 'coulisses';
+const readComments = (v: unknown): PublicComment[] =>
+  (Array.isArray(v) ? v : [])
+    .map(obj)
+    .filter((c) => typeof c.id === 'string' && typeof c.text === 'string' && c.text)
+    .map((c) => ({ id: String(c.id), text: String(c.text), name: typeof c.name === 'string' && c.name ? c.name : 'Client' }));
 const https = (v: unknown) => typeof v === 'string' && /^https:\/\//.test(v);
 const audienceOk = (a: unknown, space: Space) => (a === 'pro' ? space === 'b2b' : a === 'particulier' ? space === 'b2c' : true);
 
@@ -108,7 +119,7 @@ export async function fetchPublications(space: Space): Promise<Publications | nu
     const videos = v
       .map(obj)
       .filter((o) => typeof o.id === 'string' && https(o.videoUrl) && audienceOk(o.audience, space))
-      .map((o) => ({ id: String(o.id), title: typeof o.title === 'string' ? o.title : 'Vidéo', description: typeof o.description === 'string' ? o.description : '', publishedAt: String(o.publishedAt ?? '').slice(0, 10), videoUrl: String(o.videoUrl), posterUrl: https(o.posterUrl) ? String(o.posterUrl) : '' }));
+      .map((o) => ({ id: String(o.id), title: typeof o.title === 'string' ? tidy(o.title) : 'Vidéo', description: typeof o.description === 'string' ? o.description : '', publishedAt: String(o.publishedAt ?? '').slice(0, 10), videoUrl: String(o.videoUrl), posterUrl: https(o.posterUrl) ? String(o.posterUrl) : '', durationSec: Number(o.durationSec) || 0, topic: isTopic(o.topic) ? o.topic : undefined, productIds: (Array.isArray(o.productIds) ? o.productIds : []).filter((x): x is string => typeof x === 'string'), comments: readComments(o.comments) }));
     const photos = p
       .map(obj)
       .filter((o) => typeof o.id === 'string' && audienceOk(o.audience, space))
@@ -116,6 +127,7 @@ export async function fetchPublications(space: Space): Promise<Publications | nu
         id: String(o.id),
         description: typeof o.description === 'string' ? o.description : '',
         publishedAt: String(o.publishedAt ?? '').slice(0, 10),
+        comments: readComments(o.comments),
         images: (Array.isArray(o.images) ? o.images : []).map(obj).filter((i) => https(i.url)).slice(0, 10).map((i) => ({ url: String(i.url), width: Number(i.width) || 0, height: Number(i.height) || 0 })),
       }))
       .filter((o) => o.images.length > 0);

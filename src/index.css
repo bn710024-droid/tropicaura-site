@@ -38,6 +38,13 @@
   --color-star-wash: rgba(245, 195, 68, 0.13);
   --color-danger: #ff8475;
   --color-danger-wash: rgba(255, 132, 117, 0.13);
+  /* Espace vidéo : l'orange de la mangue mûre sur un brun presque noir (lib/theme.ts › V de l'application). */
+  --color-sun: #ffa63d;
+  --color-sun-wash: rgba(255, 166, 61, 0.16);
+  --color-on-sun: #1f1203;
+  --color-night: #120d08;
+  --color-sun-sheet: #1a130c;
+  --color-sun-line: rgba(255, 226, 190, 0.12);
   --color-olive: #5e4e1f;
   --color-moss: #33501c;
 
@@ -69,6 +76,11 @@ html {
     radial-gradient(ellipse 60% 45% at 50% 38%, rgba(94, 78, 31, 0.5), rgba(94, 78, 31, 0) 70%),
     radial-gradient(circle 420px at 0% 0%, rgba(51, 80, 28, 0.42), rgba(51, 80, 28, 0) 70%);
   background-attachment: fixed;
+}
+
+/* Espace vidéo : le même brun jusque derrière la barre de défilement. */
+html:has([data-night]) {
+  background: var(--color-night);
 }
 
 /* Fond d'une page pendant le rideau : le même que celui de <html>, opaque, pour que la page qui

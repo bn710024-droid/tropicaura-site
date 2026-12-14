@@ -18,8 +18,8 @@
         sessionStorage.setItem(essai, '1');
         window.location.reload();
       } else {
-        var fiche = window.location.pathname.match(/^\/produit\/([A-Za-z0-9_-]{1,80})\/?$/);
-        window.location.replace('https://tropicaura-app.vercel.app/' + (fiche ? 'produit/' + fiche[1] : ''));
+        var fiche = window.location.pathname.match(/^\/(produit|videos)\/([A-Za-z0-9_-]{1,80})\/?$/);
+        window.location.replace('https://tropicaura-app.vercel.app/' + (fiche ? fiche[1] + '/' + fiche[2] : ''));
       }
     }
   </script>
