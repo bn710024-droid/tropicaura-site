@@ -8,6 +8,7 @@ import { normalize } from '../lib/rules';
 import { priceText } from '../lib/format';
 import { CONTAINER } from '../lib/layout';
 import { CountryPicker } from './CountryPicker';
+import { InboxBell } from './InboxBell';
 
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
@@ -19,7 +20,7 @@ const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
  */
 export function Header({ onSearch, overHero = false, wide = false }: { /** Salle de projection : la barre s'aligne sur sa grille, plus large. */ wide?: boolean; onSearch?: (q: string) => void; /** Posée sur l'affiche du Marché : en verre tant qu'on n'a pas défilé. */ overHero?: boolean }) {
   const desktop = useDesktop();
-  const { isPro, account, catalog, setVisitor } = useStore();
+  const { isPro, account, catalog, setVisitor, orders, proRequests } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
@@ -40,7 +41,7 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
 
   // Le panier (particuliers) et « Ma demande » (pros) sont dans la barre du bas, qui apparaît dès
   // qu'il y a un article et s'ouvre en rideau (components/stage/CartDock.tsx) : pas de doublon ici.
-  const nav = isPro
+  const links = isPro
     ? [
         { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
         { to: '/commandes', label: 'Mes demandes envoyées', icon: IoReceiptOutline, badge: 0 },
@@ -51,6 +52,8 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
         { to: '/commandes', label: 'Commandes', icon: IoReceiptOutline, badge: 0 },
         { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
       ];
+  // Visiteur qui n'a encore rien commandé : pas d'icône Commandes, la barre reste aérée.
+  const nav = account || orders.length + proRequests.length > 0 ? links : links.filter((l) => l.to !== '/commandes');
 
   return (
     <header className={`sticky top-0 z-40 h-[76px] border-b transition-colors duration-300 ${glass ? 'border-transparent' : 'border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl'}`}>
@@ -141,6 +144,7 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
         </form>
 
         <nav aria-label="Navigation principale" className="flex shrink-0 items-center gap-1">
+          <InboxBell />
           {nav.map((item) => (
             <NavLink key={item.to} to={item.to} aria-label={item.badge > 0 ? `${item.label}, ${item.badge}` : item.label} className="group relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
               {({ isActive }) => (

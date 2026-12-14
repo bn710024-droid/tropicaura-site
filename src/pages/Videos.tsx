@@ -98,7 +98,7 @@ function PhotoCard({ post }: { post: TeamPhotoPost }) {
       <div className="p-5">
         {post.description && <p className="text-[16px] leading-[1.5] text-fg">{post.description}</p>}
         <div className="mt-3 flex items-center gap-2">
-          <button type="button" aria-pressed={liked} aria-label={liked ? 'Retirer mon J’aime' : 'J’aime cette publication'} onClick={() => { if (!liked) play('love'); toggleLike(post.id); }} className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] hover:bg-white/[0.12]">
+          <button type="button" aria-pressed={liked} aria-label={liked ? 'Retirer mon J’aime' : 'J’aime cette publication'} onClick={() => { if (!liked) play('pop'); toggleLike(post.id); }} className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] hover:bg-white/[0.12]">
             {liked ? <IoHeart size={21} className="text-heart" /> : <IoHeartOutline size={21} />}
           </button>
           <button type="button" aria-expanded={talk} aria-label="Commentaires" onClick={() => setTalk((v) => !v)} className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-white/[0.06] px-3 text-[15px] font-bold tabular-nums hover:bg-white/[0.12]">

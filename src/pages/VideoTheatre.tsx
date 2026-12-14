@@ -71,7 +71,7 @@ function Story({ video }: { video: TeamVideo }) {
       <h1 className="font-display text-[clamp(32px,2.9vw,46px)] font-semibold leading-[1.08] tracking-[-0.015em] text-fg [text-wrap:balance]">{video.title}</h1>
       {video.description && <p className="mt-3.5 text-[17px] leading-[1.55] text-fg-dim">{video.description}</p>}
       <div className="mt-5 flex flex-wrap gap-2.5">
-        <button type="button" aria-pressed={liked} onClick={() => { play(liked ? 'close' : 'love'); toggleLike(video.id); }} className={pill}>
+        <button type="button" aria-pressed={liked} onClick={() => { play(liked ? 'close' : 'pop'); toggleLike(video.id); }} className={pill}>
           {liked ? <IoHeart size={21} className="text-heart" /> : <IoHeartOutline size={21} />} J’aime
         </button>
         <button type="button" onClick={() => panel.current?.querySelector('input')?.focus()} className={pill}>
@@ -183,7 +183,7 @@ export function VideoTheatre() {
         <div ref={stage} className="relative h-full min-h-0" style={{ aspectRatio: '9 / 16', maxWidth: '40vw' }}>
           <AnimatePresence initial={false}>
             <motion.div key={video.id} className="absolute inset-0" initial={{ y: way * 90, opacity: 0, scale: 0.97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
-              <Player video={video} onSeen={() => see(video.id)} onLike={() => { play('love'); if (!likes.includes(video.id)) toggleLike(video.id); }} />
+              <Player video={video} onSeen={() => see(video.id)} onLike={() => { play('pop'); if (!likes.includes(video.id)) toggleLike(video.id); }} />
             </motion.div>
           </AnimatePresence>
         </div>

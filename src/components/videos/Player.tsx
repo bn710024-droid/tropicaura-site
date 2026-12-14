@@ -56,15 +56,19 @@ export function Player({ video, onSeen, onLike }: { video: TeamVideo; onSeen: ()
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else media.current?.parentElement?.requestFullscreen?.().catch(() => {});
   };
+  // La pause attend de savoir si un second clic arrive : un J'aime ne coupe jamais la vidéo.
+  const pausing = useRef(0);
+  useEffect(() => () => window.clearTimeout(pausing.current), []);
   const click = () => {
     const now = Date.now();
-    toggle();
-    if (now - lastClick.current < DOUBLE_MS) {
-      // Second clic : la pause du premier est déjà annulée ci-dessus, il reste le cœur.
+    const again = now - lastClick.current < DOUBLE_MS;
+    lastClick.current = now;
+    window.clearTimeout(pausing.current);
+    if (again) {
       setFlash('love');
       onLike();
-      lastClick.current = 0;
-    } else lastClick.current = now;
+    } else if (media.current?.paused) toggle();
+    else pausing.current = window.setTimeout(() => !media.current?.paused && toggle(), DOUBLE_MS);
   };
 
   const keys = useRef({ toggle, sound, full });

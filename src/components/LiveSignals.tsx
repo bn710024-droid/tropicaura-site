@@ -26,6 +26,9 @@ export function LiveSignals() {
     if (from === pathname) return;
     // D'une vidéo à l'autre : la salle de projection a son propre son.
     if (from.startsWith('/videos/') && pathname.startsWith('/videos/')) return;
+    // Une fiche produit s'ouvre et se referme sans bruit : on en parcourt beaucoup.
+    const product = (p: string) => p.startsWith('/produit/');
+    if (product(pathname) || (product(from) && TABS.has(pathname))) return;
     const depth = (p: string) => (TABS.has(p) ? 0 : 1);
     const move = depth(pathname) - depth(from);
     play(move > 0 ? 'open' : move < 0 ? 'close' : 'select');
