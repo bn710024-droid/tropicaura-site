@@ -97,7 +97,14 @@ export default async function handler(req, res) {
   try {
     data = await plans();
   } catch {
+    // Tour injoignable : l'accueil et les fiches ouvrent la boutique, comme avant la vitrine.
+    const path = `/${String(q.p ?? '').replace(/^\/+/, '')}`;
+    const shop = path === '/' ? 'marche' : (path.match(/^\/produit\/([a-z0-9-]{1,80})\/?$/) || [])[1];
     res.setHeader('Cache-Control', 'no-store');
+    if (shop) {
+      res.setHeader('Location', boutiqueLink(shop === 'marche' ? 'marche' : `produit:${shop}`, String(shop).endsWith('-pro') ? 'b2b' : 'b2c'));
+      return res.status(302).end();
+    }
     res.setHeader('Retry-After', '60');
     return res.status(503).send('Service momentanément indisponible.');
   }
