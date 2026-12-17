@@ -1,3 +1,55 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|produce/|decor/|formats/|campaigns/|categories/|favicon).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!assets/|produce/|decor/|formats/|campaigns/|categories/|favicon|api/|vitrine/|_vercel/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "images": {
+    "sizes": [
+      160,
+      240,
+      320,
+      480,
+      640,
+      900,
+      1080,
+      1400
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
+    "minimumCacheTTL": 86400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "tropicaura-tour.vercel.app"
+      },
+      {
+        "protocol": "https",
+        "hostname": "*.supabase.co"
+      }
+    ]
+  },
+  "headers": [
+    {
+      "source": "/vitrine/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(panier|commander|compte|commandes|profil|favoris|demande)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ]
 }

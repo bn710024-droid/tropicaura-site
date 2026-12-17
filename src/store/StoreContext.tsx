@@ -275,7 +275,12 @@ const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(loadPersisted, []);
-  const [visitor, setVisitorState] = useState<Space | null>(initial.visitor);
+  // Arrivée depuis la vitrine (`?espace=pro|particulier`) : l'espace demandé, si aucun compte ne décide.
+  const [visitor, setVisitorState] = useState<Space | null>(() => {
+    const asked = new URLSearchParams(window.location.search).get('espace');
+    if (!initial.account && (asked === 'pro' || asked === 'particulier')) return asked === 'pro' ? 'b2b' : 'b2c';
+    return initial.visitor;
+  });
   const [chosenCountry, setChosenCountry] = useState<string | null>(initial.country);
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [account, setAccount] = useState<Account | null>(initial.account);

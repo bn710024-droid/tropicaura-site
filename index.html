@@ -21,6 +21,10 @@
         var fiche = window.location.pathname.match(/^\/(produit|videos)\/([A-Za-z0-9_-]{1,80})\/?$/);
         window.location.replace('https://tropicaura-app.vercel.app/' + (fiche ? fiche[1] + '/' + fiche[2] : ''));
       }
+    } else {
+      // Ordinateur : la boutique est ouverte, on s'en souvient (middleware.js : l'accueil et les
+      // fiches restent la boutique aux visites suivantes, au lieu de la vitrine).
+      document.cookie = 'tropicaura_vue=site; path=/; max-age=31536000; samesite=lax';
     }
   </script>
 </head>
