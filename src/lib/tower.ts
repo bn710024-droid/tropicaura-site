@@ -116,6 +116,20 @@ export type TowerCatalog = {
   /** Livraison GP convenue, par pays (Commandes › Livraison) ; vide tant que rien n'est réglé. */
   delivery?: { gp?: { country: string; options: string[] }[] };
   productRequest?: { enabled: boolean; title: string; body: string; placeholder: string; button: string; thanks: string } | null;
+  /** Photos des pages et du suivi réglées dans la tour ; absentes : celles du site. */
+  scenes?: TowerScenes;
+};
+
+export type ScenePhotos = { phone?: string; desktop?: string };
+export type TowerScenes = { pages: Record<string, ScenePhotos>; steps: Record<string, ScenePhotos> };
+
+/** « Aucune photo » choisi dans la tour pour cette page (ordinateur). */
+export const sceneOff = (scenes: TowerScenes | undefined, id: string) => scenes?.pages?.[id]?.desktop === 'aucune';
+
+/** Photo « ordinateur » réglée dans la tour, si elle est bien une adresse https. */
+export const sceneUrl = (scenes: TowerScenes | undefined, group: 'pages' | 'steps', id: string): string | null => {
+  const url = scenes?.[group]?.[id]?.desktop;
+  return typeof url === 'string' && /^https:\/\//.test(url) ? url : null;
 };
 
 /**

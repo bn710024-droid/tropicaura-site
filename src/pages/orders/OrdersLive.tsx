@@ -6,7 +6,7 @@ import { Header } from '../../components/Header';
 import { SheetContext } from '../../components/stage/context';
 import { Journey, type JStage } from '../../components/suivi/Journey';
 import { CONTAINER } from '../../lib/layout';
-import { JOURNEY_FONTS, JOURNEY_IMAGES, cascadeOf, markScenePlayed, scenePlayed } from '../../lib/suivi/journey';
+import { JOURNEY_FONTS, cascadeOf, journeyImagesOf, markScenePlayed, scenePlayed } from '../../lib/suivi/journey';
 import { EmptyCrate, OrderScene } from '../../components/suivi/OrderScene';
 import { CourierBlock, CourierNote, Collapsible, RatingSheet, StepDots } from '../../components/suivi/ui';
 import { ProTracking } from '../../components/pro/ProTracking';
@@ -115,7 +115,8 @@ export function OrdersLive() {
 }
 
 function RetailOrdersLive() {
-  const { isPro, account } = useStore();
+  const { isPro, account, doc } = useStore();
+  const images = useMemo(() => journeyImagesOf(doc?.scenes), [doc?.scenes]);
   const navigate = useNavigate();
   const { id } = useParams();
   const { inSheet } = useContext(SheetContext);
@@ -154,7 +155,7 @@ function RetailOrdersLive() {
         <Header />
         <main className="flex-1 pb-24">
           <div className="mx-auto" style={{ width: W }}>
-            <Journey variant="desktop" width={W} stage="vide" transport="moto" images={JOURNEY_IMAGES} fonts={JOURNEY_FONTS} products={[]} title="Aucune commande en cours" sub={isPro ? 'Vos demandes suivies par notre équipe apparaîtront ici, étape par étape.' : 'Votre prochaine commande apparaîtra ici, de la validation à la livraison.'} header={header} play={false} fadeTo="#0B0E09" height={sceneH} />
+            <Journey variant="desktop" width={W} stage="vide" transport="moto" images={images} fonts={JOURNEY_FONTS} products={[]} title="Aucune commande en cours" sub={isPro ? 'Vos demandes suivies par notre équipe apparaîtront ici, étape par étape.' : 'Votre prochaine commande apparaîtra ici, de la validation à la livraison.'} header={header} play={false} fadeTo="#0B0E09" height={sceneH} />
           </div>
           <div className={`${CONTAINER} -mt-24 relative`}>
             <button type="button" onClick={() => navigate('/')} className="h-[54px] rounded-full bg-leaf px-8 text-[17px] font-extrabold text-on-leaf hover:brightness-110">
@@ -189,7 +190,7 @@ function RetailOrdersLive() {
             width={W}
             stage={stage}
             transport={order.transport}
-            images={JOURNEY_IMAGES}
+            images={images}
             fonts={JOURNEY_FONTS}
             products={products}
             overline={`${order.pro ? 'Demande' : 'Commande'} ${order.ref} · ${shortDate(order.createdAt)}`}

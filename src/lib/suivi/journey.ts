@@ -1,4 +1,5 @@
 import type { JourneyImages } from '../../components/suivi/Journey';
+import { sceneUrl, type TowerScenes } from '../tower';
 
 /** Images du suivi immersif, servies par le site (`public/suivi/v2/`). */
 const V2 = '/suivi/v2';
@@ -30,6 +31,17 @@ export const JOURNEY_IMAGES: JourneyImages = {
     livree: `${V2}/medaille-livree.webp`,
   },
 };
+
+/** Fonds du suivi : ceux réglés dans la tour (ordinateur) remplacent ceux du site. */
+export function journeyImagesOf(scenes: TowerScenes | undefined): JourneyImages {
+  const own = Object.fromEntries(Object.keys(desktop).flatMap((id) => {
+    const url = sceneUrl(scenes, 'steps', id);
+    return url ? [[id, url]] : [];
+  }));
+  if (Object.keys(own).length === 0) return JOURNEY_IMAGES;
+  const plates = { ...desktop, ...own };
+  return { ...JOURNEY_IMAGES, plates: { desktop: plates, mobile: plates } };
+}
 
 export const JOURNEY_FONTS = { poster: '"Big Shoulders", "Arial Narrow", sans-serif', display: 'Fraunces, Georgia, serif', sans: 'Manrope, system-ui, sans-serif', bold: 'Manrope, system-ui, sans-serif' };
 

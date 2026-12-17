@@ -3,6 +3,7 @@ import { IoClose } from 'react-icons/io5';
 import { Header } from './Header';
 import { PageScene } from './PageScene';
 import { sceneFor, type SceneId } from '../lib/scenes';
+import { sceneOff, sceneUrl } from '../lib/tower';
 import { CONTAINER } from '../lib/layout';
 import { useStore } from '../store/StoreContext';
 import { SheetContext } from './stage/context';
@@ -20,8 +21,10 @@ export const POSTER_TITLE = 'font-label font-black uppercase text-[56px] text-fg
 export const POSTER_STYLE = { letterSpacing: '-0.01em', lineHeight: 0.95 } as const;
 
 export function PageShell({ title, lead, actions, children, poster = false, scene: wanted, sceneImage }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId; sceneImage?: string }) {
-  const { isPro } = useStore();
-  const scene = sceneImage ? wanted : sceneFor(wanted, isPro);
+  const { isPro, doc } = useStore();
+  // Photo de la tour : une page peut en recevoir une, ou n'en avoir « aucune ».
+  const fromTower = wanted && sceneUrl(doc?.scenes, 'pages', wanted) ? wanted : undefined;
+  const scene = sceneImage ? wanted : wanted && sceneOff(doc?.scenes, wanted) ? undefined : (fromTower ?? sceneFor(wanted, isPro));
   // Rideau avec décor : l'en-tête est posé sur l'image, puis reprend son fond dès qu'on défile.
   const topMark = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
