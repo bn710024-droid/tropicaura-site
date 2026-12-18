@@ -29,6 +29,10 @@ export type TowerFormat = {
   price: number | null;
   currency: Currency;
   noun: [string, string];
+  /** Unité en français (pour l'équipe), quand `noun` est traduit. */
+  teamNoun?: [string, string];
+  /** Nom français de l'emballage, quand `label` est traduit. */
+  teamLabel?: string;
   unitLabel: string;
   step: number;
   min: number | null;
@@ -90,7 +94,7 @@ export type TowerProduct = {
   currency: Currency;
   packed?: boolean;
   formats?: TowerFormat[];
-  retail?: { price: number | null; unit: 'kg' | 'unit'; unitLabel: string; noun: [string, string]; step: number; min?: number; max?: number } | null;
+  retail?: { price: number | null; unit: 'kg' | 'unit'; unitLabel: string; noun: [string, string]; teamNoun?: [string, string]; step: number; min?: number; max?: number } | null;
   /** Pros : offres déjà résolues pour le pays (« Prix sur demande » = `null`). */
   offers?: TowerOffer[];
   pro?: TowerPro;

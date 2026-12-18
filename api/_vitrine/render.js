@@ -244,7 +244,7 @@ export function renderPage(page, ctx) {
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
 <link rel="canonical" href="${esc(canonical)}">
-${alts.length > 1 ? alts.map(([l, p]) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${esc(`${ctx.site.url}${p}`)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(`${ctx.site.url}${page.alternates.fr ?? page.path}`)}">` : ''}
+${alts.length > 1 ? alts.map(([l, p]) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${esc(`${ctx.site.url}${p}`)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(`${ctx.site.url}${page.alternates.en ?? page.alternates.fr ?? page.path}`)}">` : ''}
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0b0e09">
 <meta property="og:type" content="${page.type === 'product' ? 'product' : 'website'}">

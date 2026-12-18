@@ -1,17 +1,17 @@
 /**
  * Traduction du site : `const { t, lang, fmt } = useT();` puis `t.header.market`, `t.auth.stepOf(2, 4)`.
- * Le français est toujours chargé (langue de secours) ; une autre langue est téléchargée à la
+ * Le français et l'anglais (langue par défaut) sont toujours chargés ; une autre langue est téléchargée à la
  * demande, une seule fois. Le sens de lecture (arabe : de droite à gauche) suit la langue.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fr, type Dict } from './fr';
+import { en } from './en';
 import { LANG_INFO, type Lang } from './langs';
 
 export { LANGS, LANG_INFO, browserLang, isLang, type Lang, langsFor, LANG_ORDER } from './langs';
 export type { Dict } from './fr';
 
-const LOADERS: Record<Exclude<Lang, 'fr'>, () => Promise<Dict>> = {
-  en: () => import('./en').then((m) => m.en),
+const LOADERS: Record<Exclude<Lang, 'fr' | 'en'>, () => Promise<Dict>> = {
   es: () => import('./es').then((m) => m.es),
   it: () => import('./it').then((m) => m.it),
   pt: () => import('./pt').then((m) => m.pt),
@@ -19,13 +19,13 @@ const LOADERS: Record<Exclude<Lang, 'fr'>, () => Promise<Dict>> = {
   nl: () => import('./nl').then((m) => m.nl),
   de: () => import('./de').then((m) => m.de),
 };
-const loaded: Partial<Record<Lang, Dict>> = { fr };
+const loaded: Partial<Record<Lang, Dict>> = { fr, en };
 
 /**
  * Langue et dictionnaire affichés, pour le code hors composants (prix, messages calculés dans lib/).
  * Les composants, eux, passent par `useT()` : ils se redessinent au changement de langue.
  */
-let current: { lang: Lang; t: Dict } = { lang: 'fr', t: fr };
+let current: { lang: Lang; t: Dict } = { lang: 'en', t: en };
 export const tNow = () => current.t;
 export const langNow = () => current.lang;
 export const localeNow = () => LANG_INFO[current.lang].locale;
@@ -44,15 +44,15 @@ export function formatters(lang: Lang) {
 }
 
 type Value = { t: Dict; lang: Lang; dir: 'ltr' | 'rtl'; fmt: ReturnType<typeof formatters> };
-const Ctx = createContext<Value>({ t: fr, lang: 'fr', dir: 'ltr', fmt: formatters('fr') });
+const Ctx = createContext<Value>({ t: en, lang: 'en', dir: 'ltr', fmt: formatters('en') });
 
 export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
-  const [dict, setDict] = useState<{ lang: Lang; t: Dict }>(() => ({ lang: loaded[lang] ? lang : 'fr', t: loaded[lang] ?? fr }));
+  const [dict, setDict] = useState<{ lang: Lang; t: Dict }>(() => ({ lang: loaded[lang] ? lang : 'en', t: loaded[lang] ?? en }));
   useEffect(() => {
     let alive = true;
     if (loaded[lang]) setDict({ lang, t: loaded[lang]! });
     else
-      LOADERS[lang as Exclude<Lang, 'fr'>]?.()
+      LOADERS[lang as Exclude<Lang, 'fr' | 'en'>]?.()
         .then((d) => {
           loaded[lang] = d;
           if (alive) setDict({ lang, t: d });

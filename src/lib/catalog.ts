@@ -20,6 +20,8 @@ function formatsOf(p: TowerProduct): ProductFormat[] {
     price: f.price,
     currency: f.currency,
     noun: f.noun,
+    ...(f.teamNoun ? { teamNoun: f.teamNoun } : null),
+    ...(f.teamLabel ? { teamLabel: f.teamLabel } : null),
     description: f.description,
     // Photo « emballage seul » et « produit dans l'emballage » de la tour ; absentes : vides
     // (jamais la photo du produit à la place de celle de l'emballage).
@@ -67,6 +69,7 @@ export function productOf(p: TowerProduct): Product {
     unit: offers.length > 0 ? 'kg' : first ? 'unit' : (retail?.unit ?? 'kg'),
     unitLabel: offers.length > 0 ? 'le kg' : first ? first.noun[0] : (retail?.unitLabel ?? 'le kg'),
     noun: first ? first.noun : (retail?.noun ?? ['kg', 'kg']),
+    ...((first ? first.teamNoun : retail?.teamNoun) ? { teamNoun: (first ? first.teamNoun : retail?.teamNoun)! } : null),
     step: first ? (first.step ?? 1) : (retail?.step ?? 1),
     ...(first?.min ? { min: first.min } : retail?.min ? { min: retail.min } : null),
     ...(first?.max ? { max: first.max } : retail?.max ? { max: retail.max } : null),

@@ -31,6 +31,9 @@ export type ProductFormat = {
   /** Prix normal, quand une promotion a baissé `price`. */
   was?: number;
   noun: [string, string];
+  /** Unité et nom de l'emballage en français (pour l'équipe), quand ils sont traduits. */
+  teamNoun?: [string, string];
+  teamLabel?: string;
   description?: string;
   image?: string;
   /** Photo du produit avec son emballage : habille l'aperçu de la fiche une fois choisi. */
@@ -75,6 +78,8 @@ export type Product = {
   unit: 'kg' | 'unit';
   unitLabel: string;
   noun: [string, string];
+  /** Unité en français (pour l'équipe), quand `noun` est traduit. */
+  teamNoun?: [string, string];
   step: number;
   min?: number;
   max?: number;

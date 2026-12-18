@@ -145,6 +145,10 @@ export type ResolvedLine = {
   currency: string;
   unitLabel: string;
   noun: [string, string];
+  /** Unité en français, envoyée à l'équipe. */
+  teamNoun: [string, string];
+  /** Nom français de l'emballage, envoyé à l'équipe. */
+  teamFormatLabel?: string;
   min: number;
   step: number;
   max: number;
@@ -164,12 +168,14 @@ function resolveLine(lineId: string, byId: Record<string, Product>): ResolvedLin
       format,
       name: product.name,
       formatLabel: `${format.label}${format.detail ? ` · ${format.detail}` : ''}`,
+      teamFormatLabel: `${format.teamLabel ?? format.label}${format.detail ? ` · ${format.detail}` : ''}`,
       image: format.preview || format.image || product.image,
       price: format.price,
       was: format.was,
       currency: format.currency ?? 'EUR',
       unitLabel: format.grams ? `${format.grams}\u00a0g` : format.noun[0],
       noun: format.noun,
+      teamNoun: format.teamNoun ?? format.noun,
       min: format.min ?? 1,
       step: format.step ?? 1,
       max: format.max ?? 999,
@@ -186,6 +192,7 @@ function resolveLine(lineId: string, byId: Record<string, Product>): ResolvedLin
     currency: product.currency,
     unitLabel: product.unitLabel,
     noun: product.noun,
+    teamNoun: product.teamNoun ?? product.noun,
     min: product.min ?? product.step,
     step: product.step,
     max: product.max ?? (product.unit === 'kg' ? 200 : 60),
@@ -548,11 +555,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             productId: r.product.id,
             // Pour l'équipe : le nom français du produit, même si le client le voit traduit.
             name: r.product.teamName ? r.name.replace(r.product.name, r.product.teamName) : r.name,
-            formatLabel: r.formatLabel,
+            formatLabel: r.teamFormatLabel ?? r.formatLabel,
             qty: l.qty,
+            // Pour l'équipe : l'unité en français, même si le client la voit traduite.
             qtyText: r.format
-              ? `${l.qty}\u00a0${l.qty > 1 ? r.noun[1] : r.noun[0]} (${r.unitLabel})`
-              : `${l.qty}\u00a0${r.product.unit === 'kg' ? 'kg' : l.qty > 1 ? r.noun[1] : r.noun[0]}`,
+              ? `${l.qty}\u00a0${l.qty > 1 ? r.teamNoun[1] : r.teamNoun[0]} (${r.unitLabel})`
+              : `${l.qty}\u00a0${r.product.unit === 'kg' ? 'kg' : l.qty > 1 ? r.teamNoun[1] : r.teamNoun[0]}`,
             unitPrice: r.price,
             currency: r.currency,
             lineTotal: round2(r.price * l.qty),

@@ -62,7 +62,7 @@ function sitemap(data) {
   const url = data.site.url;
   const rows = data.pages.map((p) => {
     const alts = Object.entries(p.alternates ?? {});
-    const links = alts.length > 1 ? [...alts.map(([l, path]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${xml(url + path)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${xml(url + (p.alternates.fr ?? p.path))}"/>`].join('') : '';
+    const links = alts.length > 1 ? [...alts.map(([l, path]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${xml(url + path)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${xml(url + (p.alternates.en ?? p.alternates.fr ?? p.path))}"/>`].join('') : '';
     const image = p.type === 'product' && p.product?.photo ? `<image:image><image:loc>${xml(p.product.photo)}</image:loc></image:image>` : '';
     return `<url><loc>${xml(url + p.path)}</loc>${links}${image}</url>`;
   });
