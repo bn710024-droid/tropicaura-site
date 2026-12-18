@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { fr, type Dict } from './fr';
 import { LANG_INFO, type Lang } from './langs';
 
-export { LANGS, LANG_INFO, browserLang, isLang, type Lang } from './langs';
+export { LANGS, LANG_INFO, browserLang, isLang, type Lang, langsFor, LANG_ORDER } from './langs';
 export type { Dict } from './fr';
 
 const LOADERS: Record<Exclude<Lang, 'fr'>, () => Promise<Dict>> = {

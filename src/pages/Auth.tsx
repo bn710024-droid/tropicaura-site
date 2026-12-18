@@ -7,7 +7,7 @@ import { PageShell } from '../components/PageShell';
 import { useStore } from '../store/StoreContext';
 import { COUNTRIES } from '../lib/countries';
 import type { AccountType } from '../lib/types';
-import { LANGS, LANG_INFO, useT, type Lang } from '../i18n';
+import { LANG_INFO, langsFor, useT, type Lang } from '../i18n';
 
 /**
  * Inscription en 4 étapes, comme l'application : 1 « Vous êtes », 2 « Vos informations »,
@@ -198,7 +198,7 @@ export function Auth() {
                   </Field>
                   <Field id="langue" label={a.language} hint={a.languageHint}>
                     <select id="langue" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className={input()}>
-                      {LANGS.map((l) => (
+                      {langsFor(pro).map((l) => (
                         <option key={l} value={l} lang={l}>{LANG_INFO[l].name}</option>
                       ))}
                     </select>

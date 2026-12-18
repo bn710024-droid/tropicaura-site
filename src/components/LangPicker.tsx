@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { IoChevronDown, IoLanguage } from 'react-icons/io5';
 import { useStore } from '../store/StoreContext';
-import { LANGS, LANG_INFO, useT } from '../i18n';
+import { LANG_INFO, langsFor, useT } from '../i18n';
 
 /** Choix de la langue, dans la barre du haut : chaque langue écrite dans sa propre langue. */
 export function LangPicker() {
-  const { lang, setLang } = useStore();
+  const { lang, setLang, isPro } = useStore();
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function LangPicker() {
       </button>
       {open && (
         <ul role="listbox" aria-label={t.common.language} className="absolute end-0 top-[52px] z-50 w-[200px] overflow-hidden rounded-[18px] border border-line-strong bg-sheet/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-          {LANGS.map((l) => (
+          {langsFor(isPro).map((l) => (
             <li key={l}>
               <button
                 type="button"

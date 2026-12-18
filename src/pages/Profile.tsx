@@ -4,7 +4,7 @@ import { PageShell } from '../components/PageShell';
 import { EmptyState } from '../components/EmptyState';
 import { useStore } from '../store/StoreContext';
 import { countriesNamed, countryName } from '../lib/countries';
-import { LANGS, LANG_INFO, useT, type Lang } from '../i18n';
+import { LANG_INFO, langsFor, useT, type Lang } from '../i18n';
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -73,7 +73,7 @@ export function Profile() {
             <span className="mt-1 block text-[14px] font-medium text-fg-faint">{p.languageHint}</span>
           </label>
           <select id="profile-lang" value={lang} onChange={(e) => setLang(e.target.value as Lang)} className={select}>
-            {LANGS.map((l) => (
+            {langsFor(isPro).map((l) => (
               <option key={l} value={l} lang={l}>{LANG_INFO[l].name}</option>
             ))}
           </select>
