@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Heart, Info, Trash2, X } from 'lucide-react';
 import { toastVariants } from '../lib/motion';
+import { useT } from '../i18n';
 
 type ToastAction = { label: string; onPress: () => void };
 type ToastOptions = {
@@ -25,6 +26,7 @@ const ICONS = {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const idRef = useRef(0);
+  const { t } = useT();
 
   const toast = useCallback<ToastValue>((message, options) => {
     const id = ++idRef.current;
@@ -68,7 +70,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <button
                   onClick={() => setItems((list) => list.filter((i) => i.id !== item.id))}
                   className="shrink-0 text-fg-faint hover:text-fg"
-                  aria-label="Fermer"
+                  aria-label={t.common.close}
                 >
                   <X size={14} />
                 </button>

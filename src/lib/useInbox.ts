@@ -4,6 +4,7 @@ import { useStore } from '../store/StoreContext';
 import { heroSlides } from './heroSlides';
 import { EMPTY_BOX, dayStart, isUnread, markRead, moment, parseBox, receive, type Box, type InboxItem } from './inbox';
 import { usePublications } from './videos';
+import { useT } from '../i18n';
 
 /** Un message et la page qu'il ouvre. */
 export type InboxMessage = InboxItem<string, string>;
@@ -47,12 +48,13 @@ function useMessages(): InboxMessage[] {
   const { doc, catalog, promotions, tracking, isPro } = useStore();
   const items = useOrderItems();
   const pubs = usePublications();
+  const { t } = useT();
   return useMemo(() => {
     const orders = items.flatMap((o) =>
       (tracking[o.ref]?.notifications ?? []).flatMap((n): InboxMessage[] => {
         const at = moment(n.at);
         if (at === null) return [];
-        return [{ id: `commande:${o.ref}:${n.status}:${at}`, kind: 'commande', title: n.title, body: n.message.includes(o.ref) ? n.message : [`${isPro ? 'Demande' : 'Commande'} ${o.ref}`, n.message].filter(Boolean).join(' · '), at, image: o.thumb, open: `/commandes/en-cours/${o.ref}` }];
+        return [{ id: `commande:${o.ref}:${n.status}:${at}`, kind: 'commande', title: n.title, body: n.message.includes(o.ref) ? n.message : [isPro ? t.misc.notifications.requestRef(o.ref) : t.misc.notifications.orderRef(o.ref), n.message].filter(Boolean).join(' · '), at, image: o.thumb, open: `/commandes/en-cours/${o.ref}` }];
       }),
     );
     const campaigns = doc?.campaigns ?? [];
@@ -61,10 +63,10 @@ function useMessages(): InboxMessage[] {
       .filter((s) => s.title)
       .map((s): InboxMessage => ({ id: `offre:${s.key}:${starts.get(s.key) ?? ''}`, kind: 'offre', title: s.title, body: s.body, at: moment(starts.get(s.key)), image: s.photo, open: s.to ?? '/' }));
     const published = pubs && pubs !== 'loading' ? pubs : { videos: [], photos: [] };
-    const films = published.videos.map((v): InboxMessage => ({ id: `video:${v.id}`, kind: 'video', title: v.title, body: v.description || 'Nouvelle vidéo', at: dayStart(v.publishedAt), dayOnly: true, image: v.posterUrl, open: `/videos/${v.id}` }));
-    const photos = published.photos.map((p): InboxMessage => ({ id: `photo:${p.id}`, kind: 'photo', title: p.images.length > 1 ? 'Nouvelles photos' : 'Nouvelle photo', body: p.description, at: dayStart(p.publishedAt), dayOnly: true, image: p.images[0].url, open: '/videos' }));
+    const films = published.videos.map((v): InboxMessage => ({ id: `video:${v.id}`, kind: 'video', title: v.title, body: v.description || t.videos.newVideo, at: dayStart(v.publishedAt), dayOnly: true, image: v.posterUrl, open: `/videos/${v.id}` }));
+    const photos = published.photos.map((p): InboxMessage => ({ id: `photo:${p.id}`, kind: 'photo', title: t.videos.newPhotos(p.images.length), body: p.description, at: dayStart(p.publishedAt), dayOnly: true, image: p.images[0].url, open: '/videos' }));
     return [...orders, ...offers, ...films, ...photos];
-  }, [doc, catalog, promotions, tracking, isPro, items, pubs]);
+  }, [doc, catalog, promotions, tracking, isPro, items, pubs, t]);
 }
 
 export function useInbox() {

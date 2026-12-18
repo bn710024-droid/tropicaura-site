@@ -9,25 +9,28 @@ import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
 import { money, unitTiny, qtyLabel } from '../lib/format';
 import { cartLineVariants, pressTap } from '../lib/motion';
+import { useT } from '../i18n';
 
 export function Cart() {
   const { cartLines, resolveLine, setQty, subtotalsByCurrency, singleCurrencyTotal, isPro, account, promoProgress, doc } = useStore();
   const progress = cartLines.length > 0 ? promoProgress() : [];
   const toast = useToast();
   const navigate = useNavigate();
+  const { t } = useT();
+  const c = t.cart;
 
   // Les pros n'ont pas de panier : leurs demandes se suivent dans « Mes demandes ».
   if (isPro) return <Navigate to="/commandes" replace />;
 
   return (
-    <PageShell scene="panier" title="Mon panier">
+    <PageShell scene="panier" title={c.title}>
         {cartLines.length === 0 ? (
           <div>
             <EmptyState
               underPhoto
-              title="Votre panier est vide"
-              body="Mangue séchée, poudre de baobab, fleurs d’hibiscus : commencez par ce qui vous fait envie."
-              cta="Parcourir l'étal"
+              title={c.emptyTitle}
+              body={c.emptyBody}
+              cta={c.emptyCta}
               onPress={() => navigate('/')}
             />
           </div>
@@ -60,7 +63,7 @@ export function Cart() {
                           <p className="truncate text-[17px] font-bold text-fg">{r.name}</p>
                           <p className="truncate text-[15px] text-fg-faint">
                             {r.formatLabel ? `${r.formatLabel} · ` : ''}
-                            {r.price !== null ? `${money(r.price, r.currency)}${r.formatLabel ? '' : ` ${unitTiny(r.product)}`}` : 'Prix à compléter'}{' '}
+                            {r.price !== null ? `${money(r.price, r.currency)}${r.formatLabel ? '' : ` ${unitTiny(r.product)}`}` : t.common.priceToComplete}{' '}
                             <WasPrice was={r.was} currency={r.currency} />
                           </p>
                         </div>
@@ -80,9 +83,9 @@ export function Cart() {
                           onMinus={() => {
                             if (atMin) {
                               setQty(line.id, 0);
-                              toast(`${r.name} retiré du panier`, {
+                              toast(c.removed(r.name), {
                                 icon: 'trash',
-                                action: { label: 'Annuler', onPress: () => setQty(line.id, line.qty) },
+                                action: { label: c.undo, onPress: () => setQty(line.id, line.qty) },
                               });
                             } else {
                               setQty(line.id, Math.round((line.qty - r.step) * 100) / 100);
@@ -102,24 +105,24 @@ export function Cart() {
               ))}
             </div>
 
-            <aside aria-label="Récapitulatif" className="sticky top-[100px] rounded-card border border-line bg-surface p-7 backdrop-blur-xl">
-              <h2 className="mb-4 font-display text-[24px] text-fg">Récapitulatif</h2>
-              {subtotalsByCurrency.map((t) => (
-                <div key={t.currency} className="flex items-baseline justify-between">
+            <aside aria-label={c.summary} className="sticky top-[100px] rounded-card border border-line bg-surface p-7 backdrop-blur-xl">
+              <h2 className="mb-4 font-display text-[24px] text-fg">{c.summary}</h2>
+              {subtotalsByCurrency.map((st) => (
+                <div key={st.currency} className="flex items-baseline justify-between">
                   <span className="text-sm font-semibold text-fg-dim">
-                    Sous-total{subtotalsByCurrency.length > 1 ? ` · ${t.currency}` : ''}
+                    {subtotalsByCurrency.length > 1 ? c.subtotalIn(st.currency) : c.subtotal}
                   </span>
-                  <BumpText className="tabular-nums text-2xl font-extrabold text-fg" value={money(t.amount, t.currency)} />
+                  <BumpText className="tabular-nums text-2xl font-extrabold text-fg" value={money(st.amount, st.currency)} />
                 </div>
               ))}
-              <p className="mt-3 text-[15px] text-fg-faint">Avec ou sans transport : vous choisissez à l'étape suivante.</p>
+              <p className="mt-3 text-[15px] text-fg-faint">{c.transportNext}</p>
               <motion.button
                 {...pressTap}
                 // Commander demande un compte, comme dans l'application : c'est lui qui permet de suivre la commande.
                 onClick={() => navigate(account ? '/commander' : '/compte')}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-4 text-[16px] font-extrabold text-on-leaf hover:brightness-110"
               >
-                {account ? 'Commander' : 'Créer mon compte pour commander'}
+                {account ? c.order : c.createToOrder}
                 {account && singleCurrencyTotal !== null && <span>· {money(singleCurrencyTotal, subtotalsByCurrency[0]?.currency)}</span>}
               </motion.button>
             </aside>

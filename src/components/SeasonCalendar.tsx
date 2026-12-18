@@ -1,6 +1,8 @@
 import { currentMonth } from '../lib/rules';
+import { useT } from '../i18n';
 
-const SHORT_MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+/** Douze mois, de janvier à décembre (le 15 : aucun fuseau ne fait changer de mois). */
+const YEAR = Array.from({ length: 12 }, (_, i) => new Date(2024, i, 15));
 
 /**
  * Calendrier de saison repris fidèlement de la fiche produit de référence : une pastille
@@ -8,15 +10,18 @@ const SHORT_MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'
  * à droite (« En pleine saison » / « Disponible toute l'année » / « Hors saison »).
  */
 export function SeasonCalendar({ season, tint, bare = false }: { season: number[]; tint: string; bare?: boolean }) {
+  const { t, fmt } = useT();
   const month = currentMonth();
+  // Initiale de chaque mois dans la langue affichée (J F M… / J F M… / ي ف م…).
+  const shortMonths = YEAR.map((d) => fmt.date(d, { month: 'narrow' }));
   const allYear = season.length >= 12;
   const inSeason = season.includes(month);
-  const status = allYear ? 'Disponible toute l\u2019année' : inSeason ? 'En pleine saison' : 'Hors saison';
+  const status = allYear ? t.product.seasonStatus.allYear : inSeason ? t.product.seasonStatus.inSeason : t.product.seasonStatus.out;
 
   return (
     <div className={bare ? '' : 'rounded-card border border-line bg-surface p-5'}>
       <div className="flex items-center justify-between">
-        {!bare && <h3 className="font-display text-lg text-fg">Saison</h3>}
+        {!bare && <h3 className="font-display text-lg text-fg">{t.product.season}</h3>}
         <span className={`flex items-center gap-1.5 font-bold ${bare ? 'text-[16px]' : 'text-xs'}`} style={{ color: allYear || inSeason ? '#a8d54f' : undefined }}>
           <span
             className="h-1.5 w-1.5 rounded-full"
@@ -26,7 +31,7 @@ export function SeasonCalendar({ season, tint, bare = false }: { season: number[
         </span>
       </div>
       <div className="mt-4 grid grid-cols-12 gap-1.5">
-        {SHORT_MONTHS.map((label, i) => {
+        {shortMonths.map((label, i) => {
           const m = i + 1;
           const on = season.includes(m);
           const current = m === month;

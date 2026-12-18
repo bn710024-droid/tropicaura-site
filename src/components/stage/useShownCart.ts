@@ -3,6 +3,7 @@ import { useAnimate } from 'framer-motion';
 import { useStore } from '../../store/StoreContext';
 import { round2 } from '../../lib/rules';
 import { flightsPending, onLand } from '../../lib/flight';
+import { useT } from '../../i18n';
 
 export type CartTotal = { currency: string; amount: number };
 
@@ -14,6 +15,7 @@ export type CartTotal = { currency: string; amount: number };
 /** Même le premier article attend son arrivée : la barre du bas monte vide, puis le « 1 » tombe dedans. */
 export function useShownCart() {
   const { cartCount, isPro, cartLines, resolveRequestLine, subtotalsByCurrency } = useStore();
+  const { t } = useT();
   const totals: CartTotal[] = isPro
     ? (() => {
         const m = new Map<string, number>();
@@ -45,5 +47,5 @@ export function useShownCart() {
       }),
     [animateBag, bag],
   );
-  return { shown, bag, isPro, label: isPro ? 'Ma demande' : 'Mon panier' };
+  return { shown, bag, isPro, label: isPro ? t.cart.dockRequest : t.cart.dockCart };
 }

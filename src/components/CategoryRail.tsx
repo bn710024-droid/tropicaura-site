@@ -4,14 +4,17 @@ import { springSnap } from '../lib/motion';
 import { useStore } from '../store/StoreContext';
 import { photoUrl } from '../lib/tower';
 import { shelfMedal } from '../lib/shelfMedals';
+import { useT } from '../i18n';
+import { teamOr } from '../lib/sharedWords';
 
 /** Rayons ronds : « Tout », « De saison » et les rayons publiés par la tour (nom et photo). */
 function useFilters() {
   const { catalog, doc } = useStore();
+  const { t } = useT();
   const season = catalog.products.find((p) => p.season.length < 12 && p.season.includes(new Date().getMonth() + 1));
   return [
-    { id: 'tout', label: doc?.filters?.all.label ?? 'Tout', medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
-    { id: 'saison', label: doc?.filters?.season.label ?? 'De saison', medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') },
+    { id: 'tout', label: teamOr(doc?.filters?.all.label, 'Tout', t.home.all), medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
+    { id: 'saison', label: teamOr(doc?.filters?.season.label, 'De saison', t.home.inSeason), medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') },
     ...catalog.categories.map((c) => ({ id: c.id, label: c.label, medal: shelfMedal(c.id, doc?.categories.find((d) => d.id === c.id)?.image), image: c.image })),
   ];
 }
@@ -24,8 +27,9 @@ type Props = {
 
 export function CategoryRail({ active, onChange, available }: Props) {
   const filters = useFilters().filter((f) => available.includes(f.id));
+  const { t } = useT();
   return (
-    <div role="radiogroup" aria-label="Rayons" className="no-scrollbar flex gap-4 overflow-x-auto px-4 pb-1 pt-3 lg:px-0">
+    <div role="radiogroup" aria-label={t.home.aisles} className="no-scrollbar flex gap-4 overflow-x-auto px-4 pb-1 pt-3 lg:px-0">
       {filters.map((f) => {
         const on = f.id === active;
         return (

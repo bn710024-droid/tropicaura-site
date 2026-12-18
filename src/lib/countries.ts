@@ -249,7 +249,6 @@ export const COUNTRIES: Country[] = [
 ];
 
 const NAME: Record<string, string> = Object.fromEntries(COUNTRIES.map((c) => [c.code, c.name]));
-export const countryName = (code: string) => NAME[code] ?? code;
 export const isCountry = (code: string | null | undefined): code is string => !!code && code in NAME;
 
 // ───────────── Zone de transport (démonstration) — barème forfaitaire par zone de
@@ -284,3 +283,24 @@ export function transportZone(country: string): TransportZone {
   return WORLD;
 }
 export const transportFee = (country: string) => transportZone(country).fee;
+
+/**
+ * Nom d'un pays dans la langue affichée, donné par le navigateur (Intl) : aucune liste à traduire.
+ * Repli sur le nom français de la liste ci-dessus si le navigateur ne le connaît pas.
+ */
+import { localeNow } from '../i18n';
+const names = new Map<string, Intl.DisplayNames>();
+export function countryName(code: string, locale = localeNow()): string {
+  try {
+    if (!names.has(locale)) names.set(locale, new Intl.DisplayNames([locale], { type: 'region' }));
+    const n = names.get(locale)!.of(code.toUpperCase());
+    if (n && n !== code.toUpperCase()) return n;
+  } catch {
+    // Navigateur sans Intl.DisplayNames : nom français.
+  }
+  return NAME[code.toUpperCase()] ?? code;
+}
+/** Tous les pays, nommés et triés dans la langue affichée. */
+export function countriesNamed(locale = localeNow()): Country[] {
+  return COUNTRIES.map((c) => ({ code: c.code, name: countryName(c.code, locale) })).sort((a, b) => a.name.localeCompare(b.name, locale));
+}

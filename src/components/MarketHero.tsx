@@ -4,9 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import { heroSlides, type HeroSlide } from '../lib/heroSlides';
 import { CONTAINER } from '../lib/layout';
-import { remaining, type Promo } from '../lib/promotions';
+import { type Promo } from '../lib/promotions';
+import { remaining } from '../lib/sharedWords';
 import type { TowerCampaign } from '../lib/tower';
 import type { Product } from '../lib/types';
+import { useT } from '../i18n';
 
 const AUTO_MS = 7000;
 const DOWN = 'linear-gradient(180deg, #000 0%, #000 64%, transparent 100%)';
@@ -36,13 +38,14 @@ function Photo({ slide, bare }: { slide: HeroSlide; bare: boolean }) {
 function Poster({ slide, now, onOpen }: { slide: HeroSlide; now: number; onOpen?: () => void }) {
   const bare = !slide.title && !slide.cta;
   const time = slide.endsAt ? remaining({ endsAt: slide.endsAt }, now) : null;
+  const { t } = useT();
   return (
     <div className="absolute inset-0">
       <Photo slide={slide} bare={bare} />
       {/* Toucher l'affiche fait comme le bouton ; le clavier passe par le bouton. */}
-      {onOpen && <button type="button" tabIndex={slide.cta ? -1 : 0} aria-hidden={!!slide.cta} aria-label={slide.cta ? undefined : slide.title || slide.body || 'Voir l’annonce'} onClick={onOpen} className="absolute inset-0 z-[1] cursor-pointer" />}
+      {onOpen && <button type="button" tabIndex={slide.cta ? -1 : 0} aria-hidden={!!slide.cta} aria-label={slide.cta ? undefined : slide.title || slide.body || t.home.hero.seeAnnouncement} onClick={onOpen} className="absolute inset-0 z-[1] cursor-pointer" />}
       {bare ? (
-        <p className="sr-only">{slide.body || 'Annonce'}</p>
+        <p className="sr-only">{slide.body || t.home.hero.announcement}</p>
       ) : (
         <div className={`${CONTAINER} pointer-events-none relative z-[2] hero-copy flex h-full flex-col justify-center pt-[76px]`}>
           <div className="flex max-w-[600px] flex-col items-start">
@@ -66,6 +69,8 @@ function Poster({ slide, now, onOpen }: { slide: HeroSlide; now: number; onOpen?
 /** Haut du Marché : les promotions, puis les annonces, en grand et bord à bord, sous la barre du haut. */
 export function MarketHero({ promos, campaigns, byId, currency }: { promos: Promo[]; campaigns: TowerCampaign[]; byId: Record<string, Product>; currency: string }) {
   const navigate = useNavigate();
+  const { t } = useT();
+  const h = t.home.hero;
   const slides = heroSlides(promos, campaigns, byId, currency);
   const count = slides.length;
   const [at, setAt] = useState(0);
@@ -90,7 +95,7 @@ export function MarketHero({ promos, campaigns, byId, currency }: { promos: Prom
   const slide = slides[index];
   const arrow = 'grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/45 text-fg backdrop-blur-md transition-colors hover:bg-black/70';
   return (
-    <section aria-label="À la une" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className="market-hero relative -mt-[76px] overflow-hidden">
+    <section aria-label={h.label} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className="market-hero relative -mt-[76px] overflow-hidden">
       <AnimatePresence initial={false}>
         <motion.div key={slide.key} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
           <Poster slide={slide} now={now} onOpen={slide.to ? () => navigate(slide.to as string) : undefined} />
@@ -100,14 +105,14 @@ export function MarketHero({ promos, campaigns, byId, currency }: { promos: Prom
         <div className={`${CONTAINER} pointer-events-none absolute inset-x-0 bottom-5 z-[3] flex items-center justify-between`}>
           <span className="pointer-events-auto flex">
             {slides.map((s, i) => (
-              <button key={s.key} type="button" aria-label={`Afficher l’affiche ${i + 1} sur ${count}`} aria-current={i === index} onClick={() => setAt(i)} className="grid h-8 place-items-center pr-2.5">
+              <button key={s.key} type="button" aria-label={h.showPoster(i + 1, count)} aria-current={i === index} onClick={() => setAt(i)} className="grid h-8 place-items-center pe-2.5">
                 <span className={`block h-1.5 w-11 rounded-full transition-colors duration-300 ${i === index ? 'bg-leaf' : 'bg-white/25'}`} />
               </button>
             ))}
           </span>
           <span className="pointer-events-auto flex gap-2">
-            <button type="button" aria-label="Précédent" onClick={() => setAt(index + count - 1)} className={arrow}><IoChevronBack size={20} /></button>
-            <button type="button" aria-label="Suivant" onClick={() => setAt(index + 1)} className={arrow}><IoChevronForward size={20} /></button>
+            <button type="button" aria-label={h.previous} onClick={() => setAt(index + count - 1)} className={arrow}><IoChevronBack size={20} className="rtl:-scale-x-100" /></button>
+            <button type="button" aria-label={h.next} onClick={() => setAt(index + 1)} className={arrow}><IoChevronForward size={20} className="rtl:-scale-x-100" /></button>
           </span>
         </div>
       )}

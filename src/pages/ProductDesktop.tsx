@@ -15,9 +15,10 @@ import { BuyCard } from '../components/desktop/BuyCard';
 import { SeasonCalendar } from '../components/SeasonCalendar';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
-import { boxAmount } from '../lib/box';
+import { boxAmount } from '../lib/sharedWords';
 import { pageTheme } from '../lib/tint';
 import type { Product } from '../lib/types';
+import { useT } from '../i18n';
 
 /**
  * Fiche produit, ordinateur (≥ 1024 px). Mise en page fixe :
@@ -79,6 +80,7 @@ function Leaves() {
 function TopCart({ top }: { top: boolean }) {
   const navigate = useNavigate();
   const { shown, bag, isPro, label } = useShownCart();
+  const { t } = useT();
   const ref = useRef<HTMLButtonElement>(null);
   // Toujours là en haut de la fiche (même vide) : le premier produit ajouté sait où tomber.
   useEffect(() => {
@@ -93,14 +95,14 @@ function TopCart({ top }: { top: boolean }) {
       type="button"
       tabIndex={top ? 0 : -1}
       onClick={() => navigate(isPro ? '/demande' : '/panier')}
-      aria-label={full ? `${label}, ${shown.count} article${shown.count > 1 ? 's' : ''}` : label}
+      aria-label={full ? t.product.cartWithCount(label, shown.count) : label}
       title={label}
       className="flex h-11 min-w-11 items-center justify-center rounded-full border transition-[padding] duration-300"
       style={{ borderColor: 'color-mix(in oklch, currentColor 22%, transparent)', background: 'color-mix(in oklch, currentColor 8%, transparent)', paddingLeft: full ? 6 : 0, paddingRight: full ? 16 : 0 }}
     >
       <span ref={bag} data-cart-icon className="relative grid h-8 w-8 place-items-center">
         <Icon size={20} />
-        {full && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{shown.count}</span>}
+        {full && <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10px] font-extrabold text-on-leaf">{shown.count}</span>}
       </span>
       <AnimatePresence initial={false}>
         {full && (
@@ -126,6 +128,7 @@ function TopCart({ top }: { top: boolean }) {
  */
 function ProductBar({ ink, fav, onFav, readOnly }: { ink: string; fav: boolean; onFav: () => void; readOnly: boolean }) {
   const navigate = useNavigate();
+  const { t } = useT();
   const [top, setTop] = useState(true);
   useEffect(() => {
     // Défilement « logique » : sous le rideau, la page est figée (son défilement vaut alors 0).
@@ -149,12 +152,12 @@ function ProductBar({ ink, fav, onFav, readOnly }: { ink: string; fav: boolean; 
     >
       <div className="mx-auto grid h-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center px-12">
         <div className={top ? 'pointer-events-auto' : ''}>
-          <button type="button" tabIndex={top ? 0 : -1} onClick={back} aria-label="Retour" title="Retour" className={button} style={glass}><IoChevronBack size={21} /></button>
+          <button type="button" tabIndex={top ? 0 : -1} onClick={back} aria-label={t.common.back} title={t.common.back} className={button} style={glass}><IoChevronBack size={21} className="rtl:-scale-x-100" /></button>
         </div>
         <div />
         <div className={`flex justify-end gap-2.5 ${top ? 'pointer-events-auto' : ''}`}>
           {!readOnly && <>
-          <button type="button" tabIndex={top ? 0 : -1} data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favoris" className={button} style={glass}>
+          <button type="button" tabIndex={top ? 0 : -1} data-press="heart" onClick={onFav} aria-pressed={fav} aria-label={fav ? t.product.removeFavorite : t.product.addFavorite} title={t.product.favorites} className={button} style={glass}>
             {fav ? <IoHeart size={20} color="#FF5D62" /> : <IoHeartOutline size={20} />}
           </button>
           <TopCart top={top} />
@@ -186,6 +189,7 @@ function Neighbor({ p, side, box, scene, onGo }: {
   scene: { targetArea: number; maxW: number; maxH: number };
   onGo: () => void;
 }) {
+  const { t } = useT();
   const [hovered, setHovered] = useState(false);
   const [appeared, setAppeared] = useState(false);
   const hop = useAnimation();
@@ -202,7 +206,7 @@ function Neighbor({ p, side, box, scene, onGo }: {
     <motion.button
       type="button"
       onClick={onGo}
-      aria-label={`${side > 0 ? 'Produit suivant' : 'Produit précédent'} : ${p.name}`}
+      aria-label={side > 0 ? t.product.nextOf(p.name) : t.product.prevOf(p.name)}
       className="absolute z-[1] grid place-items-center rounded-full"
       style={box}
       initial={{ opacity: 0, filter: 'blur(2px)', boxShadow: '0 0 0px rgba(0,0,0,0)' }}
@@ -228,6 +232,7 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
   const { catalog, isPro, favorites, toggleFavorite } = useStore();
   const toast = useToast();
   const navigate = useNavigate();
+  const { t } = useT();
   // Produit affiché : il change dès le début de la séquence ; l'adresse, à la fin (900 ms).
   const [shownId, setShownId] = useState(productId);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -320,7 +325,7 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
         fav={fav}
         onFav={() => {
           const on = toggleFavorite(product.id);
-          toast(on ? 'Ajouté à vos favoris' : 'Retiré de vos favoris', { icon: 'heart' });
+          toast(on ? t.product.favAdded : t.product.favRemoved, { icon: 'heart' });
         }}
       />
     );
@@ -387,7 +392,7 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
         fav={fav}
         onFav={() => {
           const on = toggleFavorite(product.id);
-          toast(on ? 'Ajouté à vos favoris' : 'Retiré de vos favoris', { icon: 'heart' });
+          toast(on ? t.product.favAdded : t.product.favRemoved, { icon: 'heart' });
         }}
       />
 
@@ -444,8 +449,8 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
 
           {/* Vignettes de l'étal, en bas de la scène, à 32 px du bas de l'écran. */}
           {ring.length > 1 && (
-            <nav aria-label="Autres produits" className="absolute inset-x-0 bottom-8 z-[3] flex h-16 items-center justify-center gap-3">
-              <button type="button" onClick={() => step(-1)} aria-label="Produit précédent" title="Produit précédent" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/25 text-white backdrop-blur transition hover:bg-black/40"><IoChevronBack size={20} /></button>
+            <nav aria-label={t.product.otherProducts} className="absolute inset-x-0 bottom-8 z-[3] flex h-16 items-center justify-center gap-3">
+              <button type="button" onClick={() => step(-1)} aria-label={t.product.prevProduct} title={t.product.prevProduct} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/25 text-white backdrop-blur transition hover:bg-black/40"><IoChevronBack size={20} className="rtl:-scale-x-100" /></button>
               <div className="flex gap-2.5 p-1.5">
                 {thumbs.map(({ p, k }) => (
                   <motion.button
@@ -464,7 +469,7 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
                   </motion.button>
                 ))}
               </div>
-              <button type="button" onClick={() => step(1)} aria-label="Produit suivant" title="Produit suivant" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/25 text-white backdrop-blur transition hover:bg-black/40"><IoChevronForward size={20} /></button>
+              <button type="button" onClick={() => step(1)} aria-label={t.product.nextProduct} title={t.product.nextProduct} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-black/25 text-white backdrop-blur transition hover:bg-black/40"><IoChevronForward size={20} className="rtl:-scale-x-100" /></button>
             </nav>
           )}
         </div>
@@ -481,11 +486,11 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
                   <div className="rounded-[28px] border border-white/12 bg-black/30 p-7 text-white backdrop-blur-xl">
                     {inBox && (
                       <>
-                        <p className="text-[15px] font-semibold text-white/70">Dans la box</p>
+                        <p className="text-[15px] font-semibold text-white/70">{t.product.inBox}</p>
                         <p className="mt-1 text-[40px] font-extrabold leading-tight tabular-nums">{boxAmount(inBox)}</p>
                       </>
                     )}
-                    <button type="button" onClick={() => (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? navigate(-1) : navigate(`/box/${boxId}`))} className="press mt-5 h-[52px] w-full rounded-full border border-white/25 text-[16px] font-extrabold hover:bg-white/10">Revenir à la box</button>
+                    <button type="button" onClick={() => (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? navigate(-1) : navigate(`/box/${boxId}`))} className="press mt-5 h-[52px] w-full rounded-full border border-white/25 text-[16px] font-extrabold hover:bg-white/10">{t.product.backToBox}</button>
                   </div>
                 ) : (
                   <BuyCard product={product} format={format} formats={formats} onFormat={setFormatId} />
@@ -502,21 +507,21 @@ export function ProductDesktop({ productId, boxId }: { productId: string; /** Ou
           {!isPro ? (
             <div className="grid grid-cols-2 gap-6">
               {((!boxId && format?.description) || product.description) && (
-                <Panel title="À propos">
+                <Panel title={t.product.about}>
                   {!boxId && format?.description && <p className="mb-3 text-[17px] leading-[1.65] text-white">{format.description}</p>}
                   <p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p>
                 </Panel>
               )}
-              <Panel title="Saison"><SeasonCalendar season={product.season} tint={product.tint} bare /></Panel>
+              <Panel title={t.product.season}><SeasonCalendar season={product.season} tint={product.tint} bare /></Panel>
             </div>
           ) : (
             <>
               {pro && campaignOf(pro.campaign) && <div className="mb-6 rounded-[28px] border border-white/12 bg-[#0b0e09]/85 px-10"><div className="[&>section]:border-0"><Campaign campaign={pro.campaign} /></div></div>}
               <div className="grid grid-cols-2 items-start gap-6">
-                {product.description && <Panel title="À propos"><p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p></Panel>}
+                {product.description && <Panel title={t.product.about}><p className="text-[17px] leading-[1.65] text-white/85">{product.description}</p></Panel>}
                 {pro && <div className="rounded-[28px] border border-white/12 bg-[#0b0e09]/85 p-8 empty:hidden"><ProFacts pro={pro} /></div>}
                 {pro && <div className="rounded-[28px] border border-white/12 bg-[#0b0e09]/85 p-8 empty:hidden"><Certificates pro={pro} /></div>}
-                {pro?.terms && <Panel title="Conditions de paiement"><p className="text-[17px] leading-[1.6] text-white/85">{pro.terms}</p></Panel>}
+                {pro?.terms && <Panel title={t.pro.paymentTerms}><p className="text-[17px] leading-[1.6] text-white/85">{pro.terms}</p></Panel>}
               </div>
             </>
           )}

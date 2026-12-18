@@ -7,20 +7,22 @@ import { Campaign, Certificates, ProFacts } from '../components/pro/ProSheet';
 import { campaignOf } from '../lib/proTrack';
 import type { ProDoc } from '../lib/tower';
 import type { Product } from '../lib/types';
+import { useT } from '../i18n';
 
 type Media = ProDoc['media'][number];
 const pictureOf = (m: Media) => (m.kind === 'photo' ? m.url : m.poster);
 
 function VideoDialog({ media, onClose }: { media: Media; onClose: () => void }) {
+  const { t } = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={media.caption || 'Vidéo du produit'} className="fixed inset-0 z-[90] grid place-items-center bg-black/90 p-10 backdrop-blur-md">
+    <div role="dialog" aria-modal="true" aria-label={media.caption || t.pro.media.productVideo} className="fixed inset-0 z-[90] grid place-items-center bg-black/90 p-10 backdrop-blur-md">
       <video src={media.url} poster={media.poster} controls autoPlay playsInline className="max-h-full max-w-full rounded-2xl" />
-      <button type="button" autoFocus onClick={onClose} aria-label="Fermer la vidéo" title="Fermer (Échap)" className="absolute right-8 top-8 grid h-12 w-12 place-items-center rounded-full bg-white/[0.14] text-white hover:bg-white/[0.24]"><IoClose size={22} /></button>
+      <button type="button" autoFocus onClick={onClose} aria-label={t.pro.media.closeVideo} title={t.pro.media.closeEsc} className="absolute end-8 top-8 grid h-12 w-12 place-items-center rounded-full bg-white/[0.14] text-white hover:bg-white/[0.24]"><IoClose size={22} /></button>
     </div>,
     document.body,
   );
@@ -32,6 +34,7 @@ function VideoDialog({ media, onClose }: { media: Media; onClose: () => void }) 
  */
 export function ProProduct({ product, pro, bar, ring }: { product: Product; pro: ProDoc; bar: ReactNode; ring: Product[] }) {
   const navigate = useNavigate();
+  const { t } = useT();
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const media = pro.media;
@@ -54,7 +57,7 @@ export function ProProduct({ product, pro, bar, ring }: { product: Product; pro:
         <div className="min-w-0">
           <div className="flex min-h-[clamp(300px,56vh,560px)] flex-col justify-end pt-[84px]">
             {current.kind === 'video' && (
-              <button type="button" onClick={() => setPlaying(true)} className="mb-8 flex h-14 w-fit items-center gap-3 rounded-full bg-star pl-5 pr-7 text-[17px] font-extrabold text-bg-deep transition hover:brightness-110"><IoPlay size={20} /> Lire la vidéo</button>
+              <button type="button" onClick={() => setPlaying(true)} className="mb-8 flex h-14 w-fit items-center gap-3 rounded-full bg-star ps-5 pe-7 text-[17px] font-extrabold text-bg-deep transition hover:brightness-110"><IoPlay size={20} /> {t.pro.media.play}</button>
             )}
             <h1 className="font-label font-black uppercase text-fg" style={{ fontSize: `clamp(60px, min(${Math.min(10.5, 62 / Math.max(5, ...product.name.split(' ').map((w) => w.length)))}vw, 19vh), 148px)`, lineHeight: 0.9, letterSpacing: '-0.01em', textShadow: '0 4px 40px rgba(0,0,0,0.35)' }}>{product.name}</h1>
             <div className="mt-3 flex items-center gap-4">
@@ -64,9 +67,9 @@ export function ProProduct({ product, pro, bar, ring }: { product: Product; pro:
             </div>
           </div>
           {media.length > 1 && (
-            <div className="-mx-1.5 mt-5 flex gap-3 overflow-x-auto px-1.5 py-1.5 [scrollbar-width:none]" aria-label="Photos et vidéos du produit">
+            <div className="-mx-1.5 mt-5 flex gap-3 overflow-x-auto px-1.5 py-1.5 [scrollbar-width:none]" aria-label={t.pro.media.gallery}>
               {media.map((m, i) => (
-                <button key={`${i}-${m.url}`} type="button" onClick={() => { setIndex(i); if (m.kind === 'video' && i === index) setPlaying(true); }} aria-pressed={i === index} aria-label={`${m.kind === 'video' ? 'Vidéo' : 'Photo'} ${i + 1} sur ${media.length}${m.caption ? ` : ${m.caption}` : ''}`} className={`relative h-[92px] w-[140px] shrink-0 overflow-hidden rounded-2xl bg-raised transition ${i === index ? 'ring-[3px] ring-star ring-offset-[3px] ring-offset-bg' : 'opacity-80 hover:opacity-100'}`}>
+                <button key={`${i}-${m.url}`} type="button" onClick={() => { setIndex(i); if (m.kind === 'video' && i === index) setPlaying(true); }} aria-pressed={i === index} aria-label={((label) => (m.caption ? t.pro.media.withCaption(label, m.caption) : label))(m.kind === 'video' ? t.pro.media.videoOf(i + 1, media.length) : t.pro.media.photoOf(i + 1, media.length))} className={`relative h-[92px] w-[140px] shrink-0 overflow-hidden rounded-2xl bg-raised transition ${i === index ? 'ring-[3px] ring-star ring-offset-[3px] ring-offset-bg' : 'opacity-80 hover:opacity-100'}`}>
                   {pictureOf(m) ? <img src={pictureOf(m)} alt="" className="h-full w-full object-cover" /> : <video src={m.url} muted preload="metadata" className="h-full w-full object-cover" />}
                   {m.kind === 'video' && <IoPlay size={26} className="absolute inset-0 m-auto text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]" />}
                 </button>
@@ -77,7 +80,7 @@ export function ProProduct({ product, pro, bar, ring }: { product: Product; pro:
           <div className="mt-10"><ProFacts pro={pro} /></div>
           {product.description && (
             <section className="mt-10">
-              <h2 className="font-display text-[28px] text-fg">À propos</h2>
+              <h2 className="font-display text-[28px] text-fg">{t.product.about}</h2>
               <p className="mt-3 max-w-[640px] text-[17px] leading-[1.65] text-fg-dim">{product.description}</p>
             </section>
           )}
@@ -87,15 +90,15 @@ export function ProProduct({ product, pro, bar, ring }: { product: Product; pro:
           <Certificates pro={pro} />
           {pro.terms && (
             <section>
-              <h2 className="font-display text-[28px] text-fg">Conditions de paiement</h2>
+              <h2 className="font-display text-[28px] text-fg">{t.pro.paymentTerms}</h2>
               <p className="mt-3 text-[17px] leading-[1.6] text-fg-dim">{pro.terms}</p>
             </section>
           )}
         </div>
       </div>
       {others.length > 0 && (
-        <nav aria-label="Autres produits" className="relative z-10 mx-auto max-w-[1440px] border-t border-line px-12 py-10 xl:px-20">
-          <h2 className="font-display text-[28px] text-fg">Autres produits</h2>
+        <nav aria-label={t.product.otherProducts} className="relative z-10 mx-auto max-w-[1440px] border-t border-line px-12 py-10 xl:px-20">
+          <h2 className="font-display text-[28px] text-fg">{t.product.otherProducts}</h2>
           <div className="mt-5 grid grid-cols-8 gap-4">
             {others.map((p) => (
               <button key={p.id} type="button" onClick={() => { navigate(`/produit/${p.id}`, { replace: true }); window.scrollTo(0, 0); }} className="press flex flex-col items-center gap-3 rounded-2xl py-4 text-[15px] font-bold text-fg-dim transition hover:bg-white/[0.05] hover:text-fg">

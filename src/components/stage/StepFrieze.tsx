@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { IoCheckmark } from 'react-icons/io5';
 import { ORDER_STEPS, type TrackedStatus } from '../../lib/follow';
+import { useT } from '../../i18n';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -13,15 +14,16 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function StepFrieze({ status, dateOf, delay = 0.3 }: { status: TrackedStatus; dateOf: (id: TrackedStatus) => string; delay?: number }) {
   const reached = Math.max(0, ORDER_STEPS.findIndex((s) => s.id === status));
   const last = ORDER_STEPS.length - 1;
-  const time = (iso: string) => (iso ? new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+  const { t, fmt } = useT();
+  const time = (iso: string) => (iso ? fmt.date(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
   return (
-    <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${ORDER_STEPS.length}, minmax(0, 1fr))` }} aria-label="Suivi de la commande">
+    <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${ORDER_STEPS.length}, minmax(0, 1fr))` }} aria-label={t.cart.friezeLabel}>
       {/* Trait de fond, puis trait vert jusqu'à l'étape atteinte (de centre de pastille à centre de pastille). */}
       <span aria-hidden className="absolute top-[17px] h-[3px] rounded-full bg-line-strong" style={{ left: `${50 / ORDER_STEPS.length}%`, right: `${50 / ORDER_STEPS.length}%` }} />
       <motion.span
         aria-hidden
-        className="absolute top-[17px] h-[3px] origin-left rounded-full bg-leaf"
-        style={{ left: `${50 / ORDER_STEPS.length}%`, width: `${(reached / last) * (100 - 100 / ORDER_STEPS.length)}%` }}
+        className="absolute top-[17px] h-[3px] origin-left rounded-full bg-leaf rtl:origin-right"
+        style={{ insetInlineStart: `${50 / ORDER_STEPS.length}%`, width: `${(reached / last) * (100 - 100 / ORDER_STEPS.length)}%` }}
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1, transition: { delay: delay + 0.15, duration: 0.9, ease: EASE } }}
       />

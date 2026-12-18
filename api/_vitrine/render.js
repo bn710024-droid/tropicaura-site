@@ -7,8 +7,9 @@ import { CSS } from './css.js';
 import { UI } from './i18n.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const LANG_LABEL = { fr: 'Français', en: 'English', nl: 'Nederlands', ar: 'العربية' };
-const HREFLANG = { fr: 'fr', en: 'en', nl: 'nl', ar: 'ar' };
+const SKIP = { fr: 'Aller au contenu', en: 'Skip to content', es: 'Ir al contenido', it: 'Vai al contenuto', pt: 'Ir para o conteúdo', ar: 'انتقل إلى المحتوى', nl: 'Naar de inhoud', de: 'Zum Inhalt' };
+const LANG_LABEL = { fr: 'Français', en: 'English', es: 'Español', it: 'Italiano', pt: 'Português', ar: 'العربية', nl: 'Nederlands', de: 'Deutsch' };
+const HREFLANG = { fr: 'fr', en: 'en', es: 'es', it: 'it', pt: 'pt', ar: 'ar', nl: 'nl', de: 'de' };
 
 /** Photo optimisée par Vercel (AVIF/WebP à la bonne taille) en ligne ; telle quelle ailleurs. */
 export function img(src, width, opts) {
@@ -51,8 +52,8 @@ function header(page, ctx) {
   const { lang, space } = page;
   const u = UI[lang];
   const other = (s) => ctx.homeOf(s, lang) ?? ctx.homeOf(s, 'fr');
-  const langs = Object.entries(page.alternates ?? {});
-  return `<a class="skip" href="#main">${lang === 'fr' ? 'Aller au contenu' : lang === 'en' ? 'Skip to content' : lang === 'nl' ? 'Naar de inhoud' : 'انتقل إلى المحتوى'}</a>
+  const langs = (ctx.site.languages ?? ['fr']).map((l) => [l, page.alternates?.[l] ?? ctx.homeOf(space, l) ?? ctx.homeOf('b2c', l)]).filter(([, p]) => p);
+  return `<a class="skip" href="#main">${SKIP[lang] ?? SKIP.fr}</a>
 <header class="hd"><div class="w">
 <a class="logo" href="${esc(ctx.homeOf(space, lang) ?? '/')}" aria-label="Tropicaura">Tropicaura</a>
 <nav class="sp" aria-label="${esc(u.particuliers)} / ${esc(u.prosShort)}"><a href="${esc(other('b2c'))}"${space === 'b2c' ? ' aria-current="page"' : ''}>${esc(u.particuliers)}</a><a href="${esc(other('b2b'))}"${space === 'b2b' ? ' aria-current="page"' : ''}>${esc(u.prosShort)}</a></nav>

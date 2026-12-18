@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { money } from './format';
-import { bestDiscount, cartPromos, promoCovers, promoInCountry, promoPrice, promoRule, themeOf, type Promo, type PromoLine, type PromoProgress } from './promotions';
+import { bestDiscount, cartPromos, promoCovers, promoInCountry, promoPrice, type Promo, type PromoLine, type PromoProgress } from './promotions';
+import { promoRule, themeOf } from './sharedWords';
 import type { Product } from './types';
+import { tNow } from '../i18n';
 
 /**
  * Promotions sur le site : le moteur est dans `promotions.js` (même fichier que la tour et
@@ -51,5 +53,5 @@ export const progressOf = (promos: Promo[], lines: PromoLine[], ctx: { country: 
 /** Surtitre d'une affiche : le temps fort, sauf s'il répète le nom de la promotion. */
 export const kickerOf = (p: Promo) => {
   const label = themeOf(p.theme).label;
-  return p.name.toLowerCase().includes(label.toLowerCase()) ? 'Offre à durée limitée' : label;
+  return p.name.toLowerCase().includes(label.toLowerCase()) ? tNow().promo.limitedOffer : label;
 };

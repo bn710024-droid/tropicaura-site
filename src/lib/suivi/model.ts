@@ -1,19 +1,24 @@
 /**
  * Suivi de commande : quelle scène, quel titre, quelles pastilles pour un statut.
- * Fichier partagé à l'identique avec l'application (`app/lib/suivi/model.ts`).
+ * Partagé avec l'application (`app/lib/suivi/model.ts`), sauf les libellés : ici, ceux de la langue
+ * affichée (dictionnaire `suivi`).
  */
+import { tNow } from '../../i18n';
 
 export type Step = 'attente' | 'confirmee' | 'preparation' | 'expediee' | 'livree' | 'annulee';
 export type Transport = 'moto' | 'avion' | 'bateau';
 export type SceneId = 'S0' | 'S1' | 'S2' | 'S3A' | 'S3B' | 'S3C' | 'S4';
 
 /** Les 4 pastilles de la ligne d'étapes (l'attente de validation n'en a pas). */
-export const DOTS: { id: Step; label: string; icon: 'check' | 'box' | Transport | 'home' }[] = [
-  { id: 'confirmee', label: 'Validée', icon: 'check' },
-  { id: 'preparation', label: 'Préparation', icon: 'box' },
-  { id: 'expediee', label: 'En route', icon: 'moto' },
-  { id: 'livree', label: 'Livrée', icon: 'home' },
-];
+const dot = (id: Step, icon: 'check' | 'box' | Transport | 'home') => ({
+  id,
+  icon,
+  /** Libellé dans la langue affichée. */
+  get label() {
+    return tNow().suivi.steps[id];
+  },
+});
+export const DOTS: { id: Step; label: string; icon: 'check' | 'box' | Transport | 'home' }[] = [dot('confirmee', 'check'), dot('preparation', 'box'), dot('expediee', 'moto'), dot('livree', 'home')];
 
 const FLOW: Step[] = ['attente', 'confirmee', 'preparation', 'expediee', 'livree'];
 /** Rang d'un statut dans le parcours (-1 : annulée). */
@@ -58,23 +63,30 @@ export function sceneOf(status: Step, transport: Transport): SceneSpec {
   }
 }
 
-/** Titre d'étape, affiché par l'application (jamais dans l'image). */
+/** Titre d'étape, affiché par l'application (jamais dans l'image), dans la langue affichée. */
 export function stepTitle(status: Step, transport: Transport, pro: boolean): string {
+  const t = tNow().suivi.titles;
   switch (status) {
     case 'attente':
-      return pro ? 'Demande en cours' : 'En validation';
+      return pro ? t.attentePro : t.attente;
     case 'confirmee':
       // Mêmes mots que la ligne d'étapes (« Validée ») pour tous les clients.
-      return 'Commande validée';
+      return t.confirmee;
     case 'preparation':
-      return 'En préparation';
+      return t.preparation;
     case 'expediee':
-      return transport === 'moto' ? 'Votre livreur est en route' : transport === 'bateau' ? 'Votre commande est en mer' : 'Votre commande est en vol';
+      return t[transport];
     case 'livree':
-      return 'Commande livrée';
+      return t.livree;
     default:
-      return 'Commande annulée';
+      return t.annulee;
   }
+}
+
+/** Phrase sous le titre, construite depuis le statut (remplace le message français de la tour hors français). */
+export function stepNotice(status: Step, transport: Transport): string {
+  const n = tNow().suivi.notices;
+  return status === 'expediee' ? n[transport] : n[status];
 }
 
 /** Catégories de fruits frais : deux feuilles sont posées sur la cagette. */

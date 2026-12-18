@@ -14,7 +14,8 @@ export const ORDERS_ENDPOINT = `${TOWER}/api/orders`;
 export const REFRESH_MS = 60000;
 
 export type Space = 'b2c' | 'b2b';
-export type Lang = 'fr' | 'en' | 'nl' | 'ar';
+export type { Lang } from '../i18n/langs';
+import type { Lang } from '../i18n/langs';
 export type Currency = 'XOF' | 'EUR' | 'USD';
 export type Photo = { url: string } | { asset: string };
 
@@ -72,6 +73,8 @@ export type ProDoc = TowerPro;
 export type TowerProduct = {
   id: string;
   name: string;
+  /** Nom français (envoyé à l'équipe), présent quand le nom affiché est traduit. */
+  teamName?: string;
   variety: string;
   category: string;
   origin: string;
@@ -206,7 +209,4 @@ export function newAccountKeys() {
   return { id: `web-${hex(8)}`, secret: hex(32) };
 }
 
-export function browserLang(): Lang {
-  const two = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-  return (['fr', 'en', 'nl', 'ar'] as Lang[]).includes(two as Lang) ? (two as Lang) : 'fr';
-}
+export { browserLang } from '../i18n/langs';

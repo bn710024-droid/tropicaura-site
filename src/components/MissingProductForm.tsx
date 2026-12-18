@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Send } from 'lucide-react';
 import { useStore } from '../store/StoreContext';
+import { useT } from '../i18n';
 
 export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: string }) {
   const { submitMissingProduct, account, phone: savedPhone, email: savedEmail } = useStore();
@@ -10,17 +11,16 @@ export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: s
   const [email, setEmail] = useState(account?.email ?? savedEmail ?? '');
   const [details, setDetails] = useState('');
   const [sent, setSent] = useState<{ duplicate: boolean } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useT();
+  const m = t.request.missing;
+  const [error, setError] = useState<'errorProduct' | 'errorContact' | null>(null);
 
   if (sent) {
     return (
       <div className="rounded-card border border-leaf/40 bg-leaf-wash/40 p-5 text-center">
-        <p className="font-bold text-fg">Merci, c'est noté.</p>
+        <p className="font-bold text-fg">{m.thanks}</p>
         <p className="mt-1 text-sm text-fg-dim">
-          {sent.duplicate
-            ? 'Vous aviez déjà demandé ce produit : nous l’avons bien en mémoire.'
-            : 'Votre demande est envoyée à notre équipe.'}{' '}
-          Nous revenons vers vous dès que ce produit est disponible.
+          {sent.duplicate ? m.duplicate : m.sent} {m.comeBack}
         </p>
       </div>
     );
@@ -31,11 +31,11 @@ export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: s
       onSubmit={(e) => {
         e.preventDefault();
         if (!product.trim()) {
-          setError('Indiquez le nom du produit recherché.');
+          setError('errorProduct');
           return;
         }
         if (!phone.trim() && !email.trim()) {
-          setError('Indiquez un numéro ou un e-mail pour être recontacté.');
+          setError('errorContact');
           return;
         }
         setError(null);
@@ -44,22 +44,22 @@ export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: s
       }}
       className="space-y-3 rounded-card border border-line bg-surface p-5"
     >
-      <h3 className="font-display text-lg text-fg">Ce produit n'est pas au catalogue ?</h3>
+      <h3 className="font-display text-lg text-fg">{m.title}</h3>
       <p className="text-sm text-fg-dim">
-        Dites-nous ce que vous cherchez : nous vous recontactons dès qu'il est disponible.
+        {m.intro}
       </p>
       <input
         value={product}
         onChange={(e) => setProduct(e.target.value)}
-        placeholder="Quel produit recherchez-vous ?"
-        aria-label="Produit recherché"
+        placeholder={m.productPlaceholder}
+        aria-label={m.productLabel}
         className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
       />
       <textarea
         value={details}
         onChange={(e) => setDetails(e.target.value)}
-        placeholder="Précisions (facultatif)"
-        aria-label="Précisions"
+        placeholder={m.detailsPlaceholder}
+        aria-label={m.detailsLabel}
         rows={2}
         className="w-full resize-none rounded-xl border border-line bg-bg px-3 py-2 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
       />
@@ -67,31 +67,31 @@ export function MissingProductForm({ defaultProduct = '' }: { defaultProduct?: s
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Votre nom"
-          aria-label="Votre nom"
+          placeholder={m.name}
+          aria-label={m.name}
           className="h-11 rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
         />
         <input
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="Téléphone"
-          aria-label="Téléphone"
+          placeholder={m.phone}
+          aria-label={m.phone}
           className="h-11 rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
         />
       </div>
       <input
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="E-mail (facultatif si téléphone renseigné)"
-        aria-label="E-mail"
+        placeholder={m.emailPlaceholder}
+        aria-label={m.emailLabel}
         className="h-11 w-full rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
       />
-      {error && <p className="text-sm text-danger">{error}</p>}
+      {error && <p className="text-sm text-danger">{m[error]}</p>}
       <button
         type="submit"
         className="press flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3 text-sm font-extrabold text-on-leaf hover:brightness-110"
       >
-        <Send size={16} /> Être recontacté
+        <Send size={16} className="rtl:-scale-x-100" /> {m.submit}
       </button>
     </form>
   );

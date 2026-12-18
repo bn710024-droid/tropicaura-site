@@ -4,6 +4,7 @@ import { IoArrowForward, IoBagHandleOutline, IoDocumentTextOutline } from 'react
 import { DOCK, hasTopTarget, subscribeTopTarget } from '../../lib/flight';
 import { Totals } from './Rolling';
 import { useShownCart } from './useShownCart';
+import { useT } from '../../i18n';
 
 const GRADIENT = {
   retail: 'linear-gradient(180deg, #BDE365, #86B833)',
@@ -17,6 +18,7 @@ const GRADIENT = {
  */
 export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen: () => void }) {
   const { shown, bag, isPro, label } = useShownCart();
+  const { t } = useT();
   // En haut d'une fiche, le panier est rangé dans la barre de la fiche (lib/flight.ts).
   const topActive = useSyncExternalStore(subscribeTopTarget, hasTopTarget);
   const visible = wanted && !topActive;
@@ -37,11 +39,11 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
           data-press="dock"
           data-dock
           onClick={onOpen}
-          aria-label={shown.count > 0 ? `${label}, ${shown.count} article${shown.count > 1 ? 's' : ''}` : label}
+          aria-label={shown.count > 0 ? t.cart.dockLabel(label, shown.count) : label}
           initial={{ y: DOCK.height + DOCK.bottom + 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1, transition: { type: 'spring', stiffness: 300, damping: 28 } }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
-          className="fixed z-[60] flex items-center gap-3 rounded-full text-left shadow-[0_18px_44px_rgba(0,0,0,0.45)] transition-[filter] hover:brightness-105"
+          className="fixed z-[60] flex items-center gap-3 rounded-full text-start shadow-[0_18px_44px_rgba(0,0,0,0.45)] transition-[filter] hover:brightness-105"
           style={{
             left: `calc(50% - ${DOCK.width / 2}px)`,
             bottom: DOCK.bottom,
@@ -61,7 +63,7 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
                 initial={{ y: -8, opacity: 0, scale: 0.6 }}
                 animate={{ y: 0, opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 24 } }}
                 exit={{ y: 8, opacity: 0, transition: { duration: 0.12 } }}
-                className="absolute -right-1 -top-1 grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[#11180a] px-1 text-[11px] font-extrabold text-[#e8f5c8]"
+                className="absolute -end-1 -top-1 grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[#11180a] px-1 text-[11px] font-extrabold text-[#e8f5c8]"
               >
                 {shown.count}
               </motion.span>}
@@ -74,7 +76,7 @@ export function CartDock({ visible: wanted, onOpen }: { visible: boolean; onOpen
             </span>
           </span>
           <span className="grid shrink-0 place-items-center rounded-full bg-[#11180a] text-[#e8f5c8]" style={{ width: DOCK.bag, height: DOCK.bag }}>
-            <IoArrowForward size={20} />
+            <IoArrowForward size={20} className="rtl:-scale-x-100" />
           </span>
         </motion.button>
       )}

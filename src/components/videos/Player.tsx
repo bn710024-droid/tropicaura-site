@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { IoExpand, IoHeart, IoPause, IoPlay, IoVolumeHigh, IoVolumeMute } from 'react-icons/io5';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { TeamVideo } from '../../lib/follow';
+import { useT } from '../../i18n';
 
 const SEEN_AFTER_SEC = 3;
 const FLASH_MS = 520;
@@ -23,6 +24,8 @@ export function Player({ video, onSeen, onLike }: { video: TeamVideo; onSeen: ()
   const [flash, setFlash] = useState<'play' | 'pause' | 'love' | null>(null);
   const lastClick = useRef(0);
   const seen = useRef(false);
+  const { t } = useT();
+  const tv = t.videos;
 
   // Départ avec le son ; si le navigateur le refuse (aucun clic encore), sans le son.
   useEffect(() => {
@@ -111,7 +114,7 @@ export function Player({ video, onSeen, onLike }: { video: TeamVideo; onSeen: ()
   return (
     <div className="group relative h-full w-full overflow-hidden rounded-[26px] bg-black shadow-[0_50px_110px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/12">
       <video ref={media} src={video.videoUrl} poster={video.posterUrl || undefined} muted={muted} loop playsInline onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} className="h-full w-full object-cover" />
-      <button type="button" data-press="none" onClick={click} aria-label={playing ? 'Mettre en pause' : 'Lire la vidéo'} className="absolute inset-0 cursor-pointer" />
+      <button type="button" data-press="none" onClick={click} aria-label={playing ? tv.pause : tv.play} className="absolute inset-0 cursor-pointer" />
       <AnimatePresence>
         {(flash || !playing) && !failed && (
           <motion.span key={flash === 'love' ? 'love' : 'etat'} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.15 }} transition={{ duration: 0.18 }} className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -119,16 +122,16 @@ export function Player({ video, onSeen, onLike }: { video: TeamVideo; onSeen: ()
           </motion.span>
         )}
       </AnimatePresence>
-      {failed && <p role="alert" className="absolute inset-0 grid place-items-center bg-black/70 p-8 text-center text-[17px] font-bold text-fg">La vidéo ne s’est pas chargée. Vérifiez votre connexion, puis rechargez la page.</p>}
+      {failed && <p role="alert" className="absolute inset-0 grid place-items-center bg-black/70 p-8 text-center text-[17px] font-bold text-fg">{tv.loadFailed}</p>}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pb-2.5 pt-16">
-        <div role="presentation" onPointerDown={seek} onPointerMove={seek} className="pointer-events-auto relative -mx-1 cursor-pointer touch-none px-1 py-2.5">
+        <div role="presentation" dir="ltr" onPointerDown={seek} onPointerMove={seek} className="pointer-events-auto relative -mx-1 cursor-pointer touch-none px-1 py-2.5">
           <span className="block h-1 overflow-hidden rounded-full bg-white/25 transition-[height] group-hover:h-1.5">
             <span ref={line} style={{ transform: 'scaleX(0)' }} className="block h-full w-full origin-left rounded-full bg-sun" />
           </span>
         </div>
         <div className="pointer-events-auto -mx-2.5 flex items-center justify-between">
-          <button type="button" onClick={sound} aria-label={muted ? 'Activer le son' : 'Couper le son'} className={tool}>{muted ? <IoVolumeMute size={23} /> : <IoVolumeHigh size={23} />}</button>
-          <button type="button" onClick={full} aria-label="Plein écran" className={tool}><IoExpand size={21} /></button>
+          <button type="button" onClick={sound} aria-label={muted ? tv.unmute : tv.mute} className={tool}>{muted ? <IoVolumeMute size={23} /> : <IoVolumeHigh size={23} />}</button>
+          <button type="button" onClick={full} aria-label={tv.fullscreen} className={tool}><IoExpand size={21} /></button>
         </div>
       </div>
     </div>

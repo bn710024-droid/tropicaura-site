@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { checkQuantity as checkQuantityRule, quantityText, resolveOffer, round2 } from '../lib/rules';
 import { browserLang, newAccountKeys, send, watchCatalog, ORDERS_ENDPOINT, REFRESH_MS, type Lang, type Space, type TowerCatalog } from '../lib/tower';
 import { siteCatalog, type SiteCatalog } from '../lib/catalog';
+import { isLang } from '../i18n/langs';
+import { tNow } from '../i18n';
 import { buildCartPayload, useCartSync, type CartTime } from '../lib/cartSync';
 import { promoGains, type Promo, type PromoProgress } from '../lib/promotions';
 import { progressOf, relevantPromos, usePromoClock } from '../lib/promos';
@@ -90,7 +92,7 @@ function loadPersisted(): Persisted {
     return {
       visitor: parsed.visitor === 'b2b' || parsed.visitor === 'b2c' ? parsed.visitor : null,
       country: typeof parsed.country === 'string' ? parsed.country : null,
-      lang: ['fr', 'en', 'nl', 'ar'].includes(parsed.lang) ? parsed.lang : browserLang(),
+      lang: isLang(parsed.lang) ? parsed.lang : browserLang(),
       account: parsed.account ?? null,
       favorites: bySpace(parsed.favorites, isFavs, () => [], true),
       cart: bySpace(parsed.cart, isCart, () => ({}), false),
@@ -544,7 +546,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const line: OrderLine = {
             id: l.id,
             productId: r.product.id,
-            name: r.name,
+            // Pour l'équipe : le nom français du produit, même si le client le voit traduit.
+            name: r.product.teamName ? r.name.replace(r.product.name, r.product.teamName) : r.name,
             formatLabel: r.formatLabel,
             qty: l.qty,
             qtyText: r.format
@@ -712,11 +715,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         reference,
         createdAt: new Date().toISOString(),
         productId: first.productId,
-        productName: sent.length > 1 ? `${first.product} + ${sent.length - 1} autre${sent.length > 2 ? 's' : ''}` : first.product,
+        productName: sent.length > 1 ? tNow().misc.store.moreProducts(first.product, sent.length - 1) : first.product,
         mode: sent.every((x) => x.mode === first.mode) ? first.mode : null,
         incoterm,
         qty: first.quantity,
-        qtyText: sent.length > 1 ? `${sent.length} produits` : first.qtyText,
+        qtyText: sent.length > 1 ? tNow().misc.store.productsCount(sent.length) : first.qtyText,
         status: 'interet',
         statusAt: new Date().toISOString(),
         note: note.trim(),

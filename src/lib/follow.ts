@@ -1,6 +1,7 @@
 import { ORDERS_ENDPOINT, TOWER } from './tower';
 import type { Space } from './tower';
 import { isProStage, parseMarks, type ProStage, type StageMark } from './proTrack';
+import { tNow } from '../i18n';
 
 /**
  * Ce que le site lit de la tour en plus du catalogue, comme l'application :
@@ -12,13 +13,13 @@ import { isProStage, parseMarks, type ProStage, type StageMark } from './proTrac
 
 export type TrackedStatus = 'attente' | 'confirmee' | 'preparation' | 'expediee' | 'livree' | 'annulee';
 /** Étapes d'une commande, dans l'ordre (l'annulation n'en est pas une : elle les arrête). */
-export const ORDER_STEPS: { id: TrackedStatus; label: string }[] = [
-  { id: 'attente', label: 'En validation' },
-  { id: 'confirmee', label: 'Confirmée' },
-  { id: 'preparation', label: 'En préparation' },
-  { id: 'expediee', label: 'Expédiée' },
-  { id: 'livree', label: 'Livrée' },
-];
+export const ORDER_STEPS: { id: TrackedStatus; label: string }[] = (['attente', 'confirmee', 'preparation', 'expediee', 'livree'] as const).map((id) => ({
+  id,
+  /** Libellé dans la langue affichée. */
+  get label() {
+    return tNow().suivi.orderSteps[id];
+  },
+}));
 const STATUSES: TrackedStatus[] = ['attente', 'confirmee', 'preparation', 'expediee', 'livree', 'annulee'];
 const isStatus = (s: unknown): s is TrackedStatus => STATUSES.includes(s as TrackedStatus);
 
@@ -110,7 +111,7 @@ const readComments = (v: unknown): PublicComment[] =>
   (Array.isArray(v) ? v : [])
     .map(obj)
     .filter((c) => typeof c.id === 'string' && typeof c.text === 'string' && c.text)
-    .map((c) => ({ id: String(c.id), text: String(c.text), name: typeof c.name === 'string' && c.name ? c.name : 'Client' }));
+    .map((c) => ({ id: String(c.id), text: String(c.text), name: typeof c.name === 'string' && c.name ? c.name : tNow().suivi.fallbackClient }));
 const https = (v: unknown) => typeof v === 'string' && /^https:\/\//.test(v);
 const audienceOk = (a: unknown, space: Space) => (a === 'pro' ? space === 'b2b' : a === 'particulier' ? space === 'b2c' : true);
 
@@ -124,7 +125,7 @@ export async function fetchPublications(space: Space): Promise<Publications | nu
     const videos = v
       .map(obj)
       .filter((o) => typeof o.id === 'string' && https(o.videoUrl) && audienceOk(o.audience, space))
-      .map((o) => ({ id: String(o.id), title: typeof o.title === 'string' ? tidy(o.title) : 'Vidéo', description: typeof o.description === 'string' ? o.description : '', publishedAt: String(o.publishedAt ?? '').slice(0, 10), videoUrl: String(o.videoUrl), posterUrl: https(o.posterUrl) ? String(o.posterUrl) : '', durationSec: Number(o.durationSec) || 0, topic: isTopic(o.topic) ? o.topic : undefined, productIds: (Array.isArray(o.productIds) ? o.productIds : []).filter((x): x is string => typeof x === 'string'), comments: readComments(o.comments) }));
+      .map((o) => ({ id: String(o.id), title: typeof o.title === 'string' ? tidy(o.title) : tNow().suivi.fallbackVideo, description: typeof o.description === 'string' ? o.description : '', publishedAt: String(o.publishedAt ?? '').slice(0, 10), videoUrl: String(o.videoUrl), posterUrl: https(o.posterUrl) ? String(o.posterUrl) : '', durationSec: Number(o.durationSec) || 0, topic: isTopic(o.topic) ? o.topic : undefined, productIds: (Array.isArray(o.productIds) ? o.productIds : []).filter((x): x is string => typeof x === 'string'), comments: readComments(o.comments) }));
     const photos = p
       .map(obj)
       .filter((o) => typeof o.id === 'string' && audienceOk(o.audience, space))

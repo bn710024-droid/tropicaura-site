@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { BumpText } from './BumpText';
 import { springSnap } from '../lib/motion';
+import { useT } from '../i18n';
 
 type Props = {
   label: string;
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function Stepper({ label, onMinus, onPlus, minusRemoves, canPlus = true, compact }: Props) {
+  const s = useT().t.cart.stepper;
   return (
     <div
       className={`inline-flex items-center gap-1 rounded-full border border-line bg-surface ${compact ? 'h-9 px-1' : 'h-11 px-1.5'}`}
@@ -21,7 +23,7 @@ export function Stepper({ label, onMinus, onPlus, minusRemoves, canPlus = true, 
         transition={springSnap}
         type="button"
         onClick={onMinus}
-        aria-label={minusRemoves ? `Retirer ${label}` : `Diminuer la quantité, ${label}`}
+        aria-label={minusRemoves ? s.remove(label) : s.decrease(label)}
         className={`flex items-center justify-center rounded-full ${compact ? 'h-7 w-7' : 'h-8 w-8'} ${
           minusRemoves ? 'text-danger hover:bg-danger-wash' : 'text-fg hover:bg-white/10'
         }`}
@@ -38,7 +40,7 @@ export function Stepper({ label, onMinus, onPlus, minusRemoves, canPlus = true, 
         type="button"
         onClick={onPlus}
         disabled={!canPlus}
-        aria-label={`Augmenter la quantité, ${label}`}
+        aria-label={s.increase(label)}
         className={`flex items-center justify-center rounded-full ${compact ? 'h-7 w-7' : 'h-8 w-8'} text-on-leaf bg-leaf hover:brightness-110 disabled:opacity-40`}
       >
         <Plus size={15} />

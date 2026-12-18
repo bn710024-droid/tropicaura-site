@@ -11,10 +11,13 @@ import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
 import type { FilterId } from '../lib/types';
 import { isAllYear, isInSeason, normalize } from '../lib/rules';
+import { useT, type Dict } from '../i18n';
 
 export function Home() {
   const { visibleCatalog, isPro, favorites, toggleFavorite, addToCart, formatsFor } = useStore();
   const toast = useToast();
+  const { t } = useT();
+  const m = t.home;
   const navigate = useNavigate();
   const [filter, setFilter] = useState<FilterId>('tout');
   const [query, setQuery] = useState('');
@@ -54,12 +57,12 @@ export function Home() {
       return;
     }
     addToCart(id);
-    toast(`${product.name} ajouté${isPro ? ' à votre demande' : ' au panier'}`, { icon: 'check' });
+    toast(isPro ? m.phone.addedToRequest(product.name) : m.phone.addedToCart(product.name), { icon: 'check' });
   };
 
   const onFav = (id: string) => {
     const added = toggleFavorite(id);
-    if (added) toast('Ajouté à vos favoris', { icon: 'heart' });
+    if (added) toast(m.phone.addedToFavorites, { icon: 'heart' });
   };
 
   return (
@@ -74,10 +77,8 @@ export function Home() {
 
         {isPro && !searching && (
           <div className="mt-4 rounded-card border border-line bg-surface p-4">
-            <p className="font-bold text-fg">Prix de gros</p>
-            <p className="mt-1 text-sm text-fg-dim">
-              Minimum 500 kg par avion (paliers de 500 kg) ou 1 conteneur par bateau (référence 22 000 kg, Europe).
-            </p>
+            <p className="font-bold text-fg">{m.phone.wholesaleTitle}</p>
+            <p className="mt-1 text-sm text-fg-dim">{m.phone.wholesaleBody}</p>
           </div>
         )}
 
@@ -85,23 +86,21 @@ export function Home() {
 
         <div className="mt-7 flex items-center justify-between">
           <h2 className="font-display text-xl text-fg">
-            {searching ? 'Résultats' : filter === 'tout' ? (isPro ? 'Catalogue professionnel' : "Tout l'étal") : FILTER_LABEL(filter)}
+            {searching ? m.results : filter === 'tout' ? (isPro ? m.proCatalog : m.wholeStall) : filterLabel(m, filter)}
           </h2>
           <span className="text-xs font-semibold text-fg-faint">
-            {list.length} produit{list.length > 1 ? 's' : ''}
+            {m.productCount(list.length)}
           </span>
         </div>
 
         {list.length === 0 ? (
           <div className="mt-6">
             <EmptyState
-              title="Rien à ce nom-là"
+              title={m.phone.nothingNamed}
               body={
-                searching
-                  ? `Aucun produit ne correspond à « ${query.trim()} » dans tout le catalogue.`
-                  : 'Ce rayon est vide pour le moment.'
+                searching ? m.phone.noMatchCatalog(query.trim()) : m.emptyAisle
               }
-              cta={searching ? undefined : "Voir tout l'étal"}
+              cta={searching ? undefined : m.phone.seeWholeStall}
               onPress={() => {
                 setQuery('');
                 setFilter('tout');
@@ -125,17 +124,7 @@ export function Home() {
   );
 }
 
-function FILTER_LABEL(f: FilterId) {
-  const map: Record<string, string> = {
-    saison: 'De saison',
-    fruits: 'Fruits',
-    legumes: 'Légumes',
-    agrumes: 'Agrumes',
-    rouges: 'Fruits rouges',
-    exotiques: 'Exotiques',
-    seches: 'Séchés',
-    transformes: 'Transformés',
-    aromates: 'Aromates',
-  };
-  return map[f] ?? 'Tout';
+function filterLabel(m: Dict['home'], f: FilterId) {
+  const map: Record<string, string> = m.categories;
+  return map[f] ?? m.all;
 }

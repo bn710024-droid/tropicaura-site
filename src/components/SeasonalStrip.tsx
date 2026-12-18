@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import type { Product } from '../lib/types';
 import { priceText, unitTiny } from '../lib/format';
-import { MONTHS, currentMonth } from '../lib/rules';
+import { currentMonth } from '../lib/rules';
+import { useT } from '../i18n';
 
 export function SeasonalStrip({ products }: { products: Product[] }) {
+  const { t, fmt } = useT();
   if (products.length === 0) return null;
   return (
     <section className="mt-7">
       <div className="flex items-center justify-between px-4 lg:px-0">
-        <h2 className="font-display text-xl text-fg">En ce moment</h2>
+        <h2 className="font-display text-xl text-fg">{t.product.rightNow}</h2>
         <span className="rounded-full bg-leaf-wash px-3 py-1 text-xs font-bold capitalize text-leaf">
-          {MONTHS[currentMonth() - 1]}
+          {fmt.date(new Date(2024, currentMonth() - 1, 15), { month: 'long' })}
         </span>
       </div>
       <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto px-4 pb-1 lg:flex-wrap lg:px-0">
@@ -18,7 +20,7 @@ export function SeasonalStrip({ products }: { products: Product[] }) {
           <Link
             key={p.id}
             to={`/produit/${p.id}`}
-            className="card-hover flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 pr-4 lg:w-64"
+            className="card-hover flex w-60 shrink-0 items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 pe-4 lg:w-64"
           >
             <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
               <div className="absolute h-12 w-12 rounded-full opacity-60 blur-xl" style={{ backgroundColor: p.tint }} />

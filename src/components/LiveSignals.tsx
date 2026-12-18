@@ -4,6 +4,7 @@ import { useReactionsSync } from '../lib/reactions';
 import { play } from '../lib/sounds';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
+import { useT } from '../i18n';
 
 const TABS = new Set(['/', '/videos', '/favoris', '/commandes', '/profil']);
 
@@ -14,6 +15,7 @@ const TABS = new Set(['/', '/videos', '/favoris', '/commandes', '/profil']);
 export function LiveSignals() {
   const { account, cart, favorites, orders, proRequests, tracking, promoProgress } = useStore();
   const toast = useToast();
+  const { t: tr } = useT();
   const navigate = useNavigate();
   const who = account?.id ?? '';
   useReactionsSync();
@@ -66,7 +68,7 @@ export function LiveSignals() {
     const last = moved?.[1].notifications.at(-1);
     if (!last) return;
     play('notice', false);
-    toast(`${last.title} · ${moved?.[0]}`, { action: { label: 'Suivre', onPress: () => navigate('/commandes') }, durationMs: 6000 });
-  }, [who, tracking, toast, navigate]);
+    toast(`${last.title} · ${moved?.[0]}`, { action: { label: tr.misc.follow, onPress: () => navigate('/commandes') }, durationMs: 6000 });
+  }, [who, tracking, toast, navigate, tr]);
   return null;
 }

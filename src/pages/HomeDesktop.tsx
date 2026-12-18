@@ -7,19 +7,23 @@ import { isAllYear, isInSeason, normalize } from '../lib/rules';
 import { photoUrl } from '../lib/tower';
 import { Backdrop } from '../mobile/kit';
 import { ShelfCard } from '../components/desktop/ShelfCard';
-import { COUNTRIES } from '../lib/countries';
+import { countryName as nameOf } from '../lib/countries';
+import { useT } from '../i18n';
 import { MarketHero } from '../components/MarketHero';
 import { heroSlides } from '../lib/heroSlides';
 import { PageScene } from '../components/PageScene';
 import { POSTER_STYLE, POSTER_TITLE } from '../components/PageShell';
 import { shelfMedal } from '../lib/shelfMedals';
 import { useQuickAdd } from '../components/desktop/useQuickAdd';
+import { teamOr } from '../lib/sharedWords';
 
 
 /** Marché, ordinateur : comme l'application, en grand (spécification 4.2). */
 export function HomeDesktop() {
   const { catalog, doc, isPro, favorites, toggleFavorite, country, promotions } = useStore();
-  const countryName = COUNTRIES.find((c) => c.code === country)?.name ?? country;
+  const { t, fmt } = useT();
+  const m = t.home;
+  const countryName = country ? nameOf(country, fmt.locale) : '';
   const navigate = useNavigate();
   const [picked, setFilter] = useState('tout');
   const [query, setQuery] = useState('');
@@ -32,13 +36,13 @@ export function HomeDesktop() {
   const shelves = useMemo(() => {
     const season = seasonal[0];
     return [
-      { id: 'tout', label: doc?.filters?.all.label ?? 'Tout', medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
+      { id: 'tout', label: teamOr(doc?.filters?.all.label, 'Tout', m.all), medal: shelfMedal('tout', doc?.filters?.all.image), image: photoUrl(doc?.filters?.all.image, '/categories/tout.webp') },
       // Rayon « En promo » : tant qu'un produit est remisé, jamais vide.
-      ...(products.some((p) => p.promo) ? [{ id: 'promos', label: 'En promo', medal: '/rayons/rayon-promos.webp', image: '' }] : []),
-      ...(seasonal.length ? [{ id: 'saison', label: doc?.filters?.season.label ?? 'De saison', medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') }] : []),
+      ...(products.some((p) => p.promo) ? [{ id: 'promos', label: m.onSale, medal: '/rayons/rayon-promos.webp', image: '' }] : []),
+      ...(seasonal.length ? [{ id: 'saison', label: teamOr(doc?.filters?.season.label, 'De saison', m.inSeason), medal: shelfMedal('saison', doc?.filters?.season.image), image: photoUrl(doc?.filters?.season.image, season?.image ?? '') }] : []),
       ...(isPro ? [] : catalog.categories.filter((c) => products.some((p) => p.category === c.id)).map((c) => ({ ...c, medal: shelfMedal(c.id, doc?.categories.find((d) => d.id === c.id)?.image) }))),
     ];
-  }, [catalog.categories, doc, isPro, products, seasonal]);
+  }, [catalog.categories, doc, isPro, products, seasonal, m]);
   // Dernière promotion finie : son rayon n'existe plus, on montre tout l'étal.
   const filter = picked === 'promos' && !products.some((p) => p.promo) ? 'tout' : picked;
   const list = useMemo(() => {
@@ -64,11 +68,11 @@ export function HomeDesktop() {
       {!query && hero && <MarketHero promos={posters} campaigns={campaigns} byId={catalog.byId} currency={currency} />}
       <main className="relative z-10 mx-auto w-full max-w-[1280px] px-12 pb-24">
         {query || hero ? (
-          <h1 className="sr-only">Le marché</h1>
+          <h1 className="sr-only">{m.market}</h1>
         ) : (
           <div className={isPro ? 'pb-2 pt-10' : 'market-head'}>
             <h1 className={POSTER_TITLE} style={{ ...POSTER_STYLE, fontSize: isPro ? 56 : undefined, textShadow: '0 2px 30px rgba(0,0,0,0.35)' }}>
-              Le marché
+              {m.market}
             </h1>
           </div>
         )}
@@ -86,7 +90,7 @@ export function HomeDesktop() {
                   {f.image && <img src={f.image} alt="" className="h-11 w-11 object-contain" />}
                 </span>
                 )}
-                <span className={`on-scene w-full truncate text-center text-[14px] ${on ? 'font-extrabold text-fg' : 'font-bold text-fg/90'}`}>{f.label}</span>
+                <span title={f.label} className={`on-scene line-clamp-2 -mx-3 w-[calc(100%+24px)] text-center text-[14px] leading-tight [hyphens:auto] ${on ? 'font-extrabold text-fg' : 'font-bold text-fg/90'}`}>{f.label}</span>
               </motion.button>
             );
           })}
@@ -96,8 +100,8 @@ export function HomeDesktop() {
 
         <section className="mt-10 [@media(max-height:700px)]:mt-5">
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-[30px] text-fg">{query ? 'Résultats' : filter === 'tout' ? (isPro ? 'Catalogue professionnel' : 'Tout l’étal') : (shelves.find((s) => s.id === filter)?.label ?? '')}</h2>
-            {doc && <span className="on-scene text-[14px] font-bold text-fg-dim">{list.length} produit{list.length > 1 ? 's' : ''}</span>}
+            <h2 className="font-display text-[30px] text-fg">{query ? m.results : filter === 'tout' ? (isPro ? m.proCatalog : m.wholeStall) : (shelves.find((s) => s.id === filter)?.label ?? '')}</h2>
+            {doc && <span className="on-scene text-[14px] font-bold text-fg-dim">{m.productCount(list.length)}</span>}
           </div>
           <div className="mt-6 grid grid-cols-4 gap-x-5 gap-y-2 xl:grid-cols-5">
             {/* AnimatePresence propre à la grille : celui des pages (initial={false}) bloquerait l'entrée des cartes (FadeInDown de l'application). */}
@@ -108,8 +112,8 @@ export function HomeDesktop() {
             </AnimatePresence>
           </div>
           {/* Catalogue du pays pas encore reçu (premier chargement, changement de pays) : on attend, sans annoncer un rayon vide. */}
-          {!doc && <p aria-busy="true" className="mt-10 text-center text-[16px] text-fg-dim">Chargement du catalogue…</p>}
-          {doc && list.length === 0 && <p className="mt-10 text-center text-[16px] text-fg-dim">{query ? `Aucun produit ne correspond à « ${query} ».` : catalog.products.length === 0 && doc ? `Aucun produit n’est encore proposé pour ce pays (${countryName}). Choisissez un autre pays en haut à droite.` : 'Ce rayon est vide pour le moment.'}</p>}
+          {!doc && <p aria-busy="true" className="mt-10 text-center text-[16px] text-fg-dim">{m.loadingCatalog}</p>}
+          {doc && list.length === 0 && <p className="mt-10 text-center text-[16px] text-fg-dim">{query ? m.noMatch(query) : catalog.products.length === 0 && doc ? m.noProductsForCountry(countryName) : m.emptyAisle}</p>}
         </section>
       </main>
     </>

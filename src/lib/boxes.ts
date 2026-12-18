@@ -1,6 +1,7 @@
 import { boxPrice, type Box } from './box';
 import { photoUrl, type TowerCampaign } from './tower';
 import type { CategoryId, Product } from './types';
+import { tNow } from '../i18n';
 
 /**
  * Box d'une annonce, comme un article du panier (même règle que l'application, lib/boxes.ts) : une
@@ -19,7 +20,7 @@ function boxProduct(c: TowerCampaign, currency: string): (Product & { box: Box }
     price,
     currency,
     unit: 'unit',
-    unitLabel: 'la box',
+    unitLabel: tNow().cart.boxUnit,
     noun: ['box', 'box'],
     step: 1,
     tint: '#C9922E',

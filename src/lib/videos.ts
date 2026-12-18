@@ -3,22 +3,22 @@ import { useStore } from '../store/StoreContext';
 import { fetchPublications, type Publications, type TeamVideo, type Topic } from './follow';
 import { REFRESH_MS } from './tower';
 import type { Product } from './types';
+import { localeNow, tNow } from '../i18n';
 
-/** Catégories de l'équipe (tour : shared/videos.js), dans l'ordre des filtres. */
-export const TOPICS: { id: Topic; label: string; one: string }[] = [
-  { id: 'recolte', label: 'Récoltes', one: 'Récolte' },
-  { id: 'recette', label: 'Recettes', one: 'Recette' },
-  { id: 'coulisses', label: 'Coulisses', one: 'Coulisses' },
-];
+/** Catégories de l'équipe (tour : shared/videos.js), dans l'ordre des filtres. Noms : dictionnaire « videos ». */
+export const TOPICS: Topic[] = ['recolte', 'recette', 'coulisses'];
 export type TopicFilter = Topic | 'tout';
-export const FILTERS: { id: TopicFilter; label: string }[] = [{ id: 'tout', label: 'Tout' }, ...TOPICS];
-export const topicFilter = (v: string | null): TopicFilter => FILTERS.find((f) => f.id === v)?.id ?? 'tout';
-export const topicName = (t?: Topic) => TOPICS.find((x) => x.id === t)?.one ?? '';
+export const FILTERS: TopicFilter[] = ['tout', ...TOPICS];
+export const topicFilter = (v: string | null): TopicFilter => FILTERS.find((f) => f === v) ?? 'tout';
+/** Nom d'un filtre (« Récoltes »), dans la langue affichée. */
+export const filterLabel = (f: TopicFilter) => tNow().videos.filters[f];
+/** Nom d'une catégorie au singulier (« Récolte ») ; vide si inconnue. */
+export const topicName = (t?: Topic) => (t ? (tNow().videos.topic[t] ?? '') : '');
 
 export const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec) % 60).padStart(2, '0')}`;
 export const dateText = (iso: string) => {
   const d = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(localeNow(), { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
 /** Dernière lecture, par espace : passer de la galerie à une vidéo n'attend pas le réseau. */

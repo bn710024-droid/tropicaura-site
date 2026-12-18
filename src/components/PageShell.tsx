@@ -7,6 +7,7 @@ import { sceneOff, sceneUrl } from '../lib/tower';
 import { CONTAINER } from '../lib/layout';
 import { useStore } from '../store/StoreContext';
 import { SheetContext } from './stage/context';
+import { useT } from '../i18n';
 
 /**
  * Cadre commun des pages (ordinateur) : même conteneur que la barre du haut (1280 px, marges de
@@ -22,6 +23,7 @@ export const POSTER_STYLE = { letterSpacing: '-0.01em', lineHeight: 0.95 } as co
 
 export function PageShell({ title, lead, actions, children, poster = false, scene: wanted, sceneImage }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; children: ReactNode; poster?: boolean; scene?: SceneId; sceneImage?: string }) {
   const { isPro, doc } = useStore();
+  const { t } = useT();
   // Photo de la tour : une page peut en recevoir une, ou n'en avoir « aucune ».
   const fromTower = wanted && sceneUrl(doc?.scenes, 'pages', wanted) ? wanted : undefined;
   const scene = sceneImage ? wanted : wanted && sceneOff(doc?.scenes, wanted) ? undefined : (fromTower ?? sceneFor(wanted, isPro));
@@ -45,7 +47,7 @@ export function PageShell({ title, lead, actions, children, poster = false, scen
             <h1 className={scene ? `${POSTER_TITLE} min-w-0` : 'min-w-0 font-display text-[38px] leading-[1.08] tracking-[-0.01em] text-fg'} style={scene ? { ...POSTER_STYLE, textShadow: '0 2px 30px rgba(0,0,0,0.35)' } : undefined}>{title}</h1>
             <div className="flex shrink-0 items-center gap-3">
               {actions}
-              <button type="button" onClick={close} aria-label="Fermer" title="Fermer (Échap)" className={`grid h-12 w-12 place-items-center rounded-full text-fg transition-colors ${scene && !scrolled ? 'bg-black/55 backdrop-blur-md hover:bg-black/75' : 'bg-white/[0.07] hover:bg-white/[0.14]'}`}>
+              <button type="button" onClick={close} aria-label={t.common.close} title={t.misc.closeEsc} className={`grid h-12 w-12 place-items-center rounded-full text-fg transition-colors ${scene && !scrolled ? 'bg-black/55 backdrop-blur-md hover:bg-black/75' : 'bg-white/[0.07] hover:bg-white/[0.14]'}`}>
                 <IoClose size={22} />
               </button>
             </div>

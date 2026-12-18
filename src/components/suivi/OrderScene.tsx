@@ -7,6 +7,7 @@ import { CrateScene } from './CrateScene';
 import { DoorScene } from './DoorScene';
 import { asset, SCENE_BG } from '../../lib/suivi/assets';
 import { useOnline, usePreload, useWidth } from './hooks';
+import { useT } from '../../i18n';
 
 /**
  * Scène de la commande en cours (§ 3) : scène composée (cagette, porte) ou vidéo en boucle selon
@@ -51,6 +52,7 @@ function Composed({ spec, wares, seed, fresh, width }: { spec: SceneSpec; wares:
 }
 
 export function OrderScene({ spec, wares, seed, fresh, className = '' }: { spec: SceneSpec; wares: Ware[]; seed: string; fresh: boolean; className?: string }) {
+  const { t } = useT();
   const [ref, width] = useWidth<HTMLDivElement>();
   const isOnline = useOnline();
   const shownKey = `${seed}:${spec.id}`;
@@ -69,8 +71,8 @@ export function OrderScene({ spec, wares, seed, fresh, className = '' }: { spec:
         </motion.div>
       </AnimatePresence>
       {!isOnline && (
-        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-1.5 text-[14px] font-bold text-white backdrop-blur">
-          <IoCloudOfflineOutline size={17} /> Hors connexion
+        <span className="absolute start-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-1.5 text-[14px] font-bold text-white backdrop-blur">
+          <IoCloudOfflineOutline size={17} /> {t.suivi.offline}
         </span>
       )}
     </div>

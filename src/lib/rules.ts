@@ -2,6 +2,7 @@
 // viennent TOUS de la tour (catalogue déjà calculé pour le visiteur, lib/tower.ts) : rien n'est
 // décidé ici. Les minimum, palier, maximum et le poids d'un conteneur sont ceux de la tour.
 import type { Mode, Product, QuantityRules, WholesaleOffer } from './types';
+import { localeNow, tNow } from '../i18n';
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -96,6 +97,25 @@ export function quantityText(line: Pick<Orderable, 'unit' | 'noun'>, qty: number
     : `${thousands(qty)}\u00A0${qty > 1 ? line.noun[1] : line.noun[0]}`;
 }
 
+/**
+ * Quantité À AFFICHER, dans la langue du visiteur (« 1,000 kg », « 2 containers »). `quantityText`
+ * reste en français : son texte part à la tour dans les demandes (qtyText).
+ */
+export function quantityShown(line: Pick<Orderable, 'unit' | 'noun'>, qty: number) {
+  const q = tNow().request.qty;
+  const n = new Intl.NumberFormat(localeNow(), { maximumFractionDigits: 2 }).format(qty);
+  if (line.unit === 'kg') return q.kg(n);
+  if (line.noun[0] === 'conteneur') return q.containers(qty, n);
+  // Noms d'unité venus de la tour : affichés tels quels.
+  return `${n}\u00A0${qty > 1 ? line.noun[1] : line.noun[0]}`;
+}
+
+/** « le kg », « le conteneur » (valeurs de `shownUnit`) à afficher dans la langue du visiteur. */
+export function shownUnitText(unit: string) {
+  const q = tNow().request.qty;
+  return unit === 'le kg' ? q.perKg : unit === 'le conteneur' ? q.perContainer : unit;
+}
+
 export function kgEquivalent(line: Pick<Orderable, 'unit' | 'containerKg'>, qty: number) {
   if (line.unit === 'kg') return qty;
   return line.containerKg ? qty * line.containerKg : null;
@@ -116,29 +136,23 @@ export function checkQuantity(
   typed: number,
   current: number,
 ): { qty: number; note: string | null } {
-  const say = (n: number) => quantityText(line, n);
-  const what = line.unit === 'kg' ? 'de kilos' : 'de conteneurs';
+  const say = (n: number) => quantityShown(line, n);
+  const c = tNow().request.check;
   if (!Number.isFinite(typed) || typed <= 0) {
-    return { qty: current, note: `Saisissez un nombre ${what} supérieur à zéro. La quantité reste à ${say(current)}.` };
+    return { qty: current, note: c.notPositive(line.unit === 'kg', say(current)) };
   }
-  const by = line.mode ? ` par ${line.mode}` : '';
   if (typed < line.min) {
-    return { qty: line.min, note: `Le minimum${by} est de ${say(line.min)} : quantité portée à ${say(line.min)}.` };
+    return { qty: line.min, note: c.belowMin(say(line.min), line.mode) };
   }
   if (typed > line.max) {
-    return {
-      qty: line.max,
-      note: `Jusqu’à ${say(line.max)} par ligne : quantité ramenée à ${say(line.max)}. Pour davantage, précisez-le dans votre demande.`,
-    };
+    return { qty: line.max, note: c.aboveMax(say(line.max)) };
   }
   const qty = nearestValid(line, typed);
   if (qty !== typed) {
     return {
       qty,
       note:
-        line.unit === 'kg'
-          ? `${say(typed)} n’est pas un palier de ${say(line.step)} : quantité arrondie à ${say(qty)}.`
-          : `Un conteneur ne se divise pas : quantité arrondie à ${say(qty)}.`,
+        line.unit === 'kg' ? c.offStep(say(typed), say(line.step), say(qty)) : c.container(say(qty)),
     };
   }
   return { qty, note: null };

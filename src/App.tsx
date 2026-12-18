@@ -1,3 +1,4 @@
+import { I18nProvider, useT } from './i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BrowserRouter, Navigate, NavigationType, Route, Routes, useLocation, useNavigate, useNavigationType, type Location } from 'react-router-dom';
 import { animate, AnimatePresence, MotionConfig, motion } from 'framer-motion';
@@ -104,6 +105,7 @@ function AnimatedRoutes() {
   const navType = useNavigationType();
   const navigate = useNavigate();
   const { isPro, cartCount } = useStore();
+  const { t } = useT();
   const sheet = isSheet(location.pathname);
 
   const [memo, setMemo] = useState<RouteMemo>(() => {
@@ -220,7 +222,7 @@ function AnimatedRoutes() {
             closeToCart={cartCount > 0 || hasTopTarget()}
             onClose={close}
             scrollKey={sheetLoc.pathname}
-            label={isPro ? 'Ma demande' : 'Mon panier'}
+            label={isPro ? t.misc.app.myRequest : t.misc.app.myCart}
           >
             <SheetContext.Provider value={{ inSheet: true, close }}>
               <SheetRoutes location={sheetLoc} />
@@ -257,6 +259,12 @@ function SheetRoutes({ location }: { location: Location }) {
   );
 }
 
+/** Le site entier suit la langue choisie (store : compte ou visiteur). */
+function Translated({ children }: { children: React.ReactNode }) {
+  const { lang } = useStore();
+  return <I18nProvider lang={lang}>{children}</I18nProvider>;
+}
+
 /** Première visite : le visiteur dit qui il est. Le choix est mémorisé, modifiable dans le Profil. */
 function VisitorGate({ children }: { children: React.ReactNode }) {
   const { visitor, account } = useStore();
@@ -273,12 +281,13 @@ function openApp(e: React.MouseEvent) {
 
 /** Fenêtre réduite sous 1024 px après l'ouverture : le site propose l'application web. */
 function PhoneFallback() {
+  const { t } = useT();
   return (
     <main className="grid min-h-dvh place-items-center px-6 text-center">
       <div>
         <p className="font-label text-[28px] font-black tracking-[0.1em]">TROPICAURA</p>
-        <p className="mt-3 text-[15px] text-fg-dim">Sur téléphone, TROPICAURA s’ouvre dans son application.</p>
-        <a href="/" onClick={openApp} className="mt-6 inline-flex h-12 items-center rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">Ouvrir l’application</a>
+        <p className="mt-3 text-[15px] text-fg-dim">{t.misc.app.phoneLead}</p>
+        <a href="/" onClick={openApp} className="mt-6 inline-flex h-12 items-center rounded-full bg-leaf px-6 text-[15px] font-extrabold text-on-leaf">{t.misc.app.openApp}</a>
       </div>
     </main>
   );
@@ -299,6 +308,7 @@ export default function App() {
     <MotionConfig reducedMotion="never">
       <Press />
       <StoreProvider>
+        <Translated>
         <ToastProvider>
           <BrowserRouter>
             <LiveSignals />
@@ -307,6 +317,7 @@ export default function App() {
             </VisitorGate>
           </BrowserRouter>
         </ToastProvider>
+        </Translated>
       </StoreProvider>
     </MotionConfig>
   );

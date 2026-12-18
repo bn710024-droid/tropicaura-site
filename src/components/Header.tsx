@@ -9,6 +9,8 @@ import { priceText } from '../lib/format';
 import { CONTAINER } from '../lib/layout';
 import { CountryPicker } from './CountryPicker';
 import { InboxBell } from './InboxBell';
+import { LangPicker } from './LangPicker';
+import { useT } from '../i18n';
 
 const spring = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
@@ -22,6 +24,8 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
   const desktop = useDesktop();
   const { isPro, account, catalog, setVisitor, orders, proRequests } = useStore();
   const navigate = useNavigate();
+  const { t } = useT();
+  const h = t.header;
   const [q, setQ] = useState('');
   const [focus, setFocus] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -43,14 +47,14 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
   // qu'il y a un article et s'ouvre en rideau (components/stage/CartDock.tsx) : pas de doublon ici.
   const links = isPro
     ? [
-        { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-        { to: '/commandes', label: 'Mes demandes envoyées', icon: IoReceiptOutline, badge: 0 },
-        { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
+        { to: '/favoris', label: h.favorites, icon: IoHeartOutline, badge: 0 },
+        { to: '/commandes', label: h.proRequestsSent, icon: IoReceiptOutline, badge: 0 },
+        { to: '/profil', label: h.profile, icon: IoPersonOutline, badge: 0 },
       ]
     : [
-        { to: '/favoris', label: 'Favoris', icon: IoHeartOutline, badge: 0 },
-        { to: '/commandes', label: 'Commandes', icon: IoReceiptOutline, badge: 0 },
-        { to: '/profil', label: 'Profil', icon: IoPersonOutline, badge: 0 },
+        { to: '/favoris', label: h.favorites, icon: IoHeartOutline, badge: 0 },
+        { to: '/commandes', label: h.orders, icon: IoReceiptOutline, badge: 0 },
+        { to: '/profil', label: h.profile, icon: IoPersonOutline, badge: 0 },
       ];
   // Visiteur qui n'a encore rien commandé : pas d'icône Commandes, la barre reste aérée.
   const nav = account || orders.length + proRequests.length > 0 ? links : links.filter((l) => l.to !== '/commandes');
@@ -59,12 +63,12 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
     <header className={`sticky top-0 z-40 h-[76px] border-b transition-colors duration-300 ${glass ? 'border-transparent' : 'border-line bg-[rgba(11,14,9,0.94)] backdrop-blur-xl'}`}>
       <div className={`${wide ? 'mx-auto w-full max-w-[1640px] px-12' : CONTAINER} flex h-full items-center gap-3 xl:gap-5`}>
         <div className="flex shrink-0 items-center gap-3">
-          <NavLink to="/" aria-label="TROPICAURA, accueil" className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg transition-[color,text-shadow] duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(168,213,79,0.45)]">TROPICAURA</NavLink>
+          <NavLink to="/" aria-label={h.homeLabel} className="font-label text-[30px] font-black leading-none tracking-[0.1em] text-fg transition-[color,text-shadow] duration-300 hover:text-white hover:[text-shadow:0_0_18px_rgba(168,213,79,0.45)]">TROPICAURA</NavLink>
           <span className="hidden h-px w-[22px] bg-line-strong min-[1400px]:block" />
           {/* Nom de l'espace (jamais « Marché »), masqué sous 1280 px pour laisser la place à la recherche.
               Sans compte, c'est aussi le bouton pour changer d'espace ; avec un compte, son type décide. */}
           {account ? (
-            <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] min-[1400px]:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? 'Grossistes et importateurs' : 'Particuliers'}</span>
+            <span className={`hidden font-label text-[15px] font-bold uppercase tracking-[0.08em] min-[1400px]:inline ${isPro ? 'text-star' : 'text-leaf'}`}>{isPro ? t.common.grossistesImportateurs : t.common.particuliers}</span>
           ) : (
             <button
               type="button"
@@ -72,19 +76,19 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
                 setVisitor(isPro ? 'b2c' : 'b2b');
                 navigate('/');
               }}
-              title={isPro ? "Passer à l'espace particuliers" : "Passer à l'espace grossistes et importateurs"}
-              aria-label={`${isPro ? 'Grossistes et importateurs' : 'Particuliers'} — passer à l'espace ${isPro ? 'particuliers' : 'grossistes et importateurs'}`}
+              title={isPro ? h.switchToParticuliers : h.switchToPros}
+              aria-label={h.switchLabel(isPro ? t.common.grossistesImportateurs : t.common.particuliers, isPro ? h.otherParticuliers : h.otherPros)}
               className={`hidden items-center gap-1.5 rounded-full px-2 py-1 font-label text-[15px] font-bold uppercase tracking-[0.08em] transition hover:bg-white/[0.06] min-[1400px]:inline-flex ${isPro ? 'text-star' : 'text-leaf'}`}
             >
-              {isPro ? 'Professionnels' : 'Particuliers'}
+              {isPro ? t.common.professionnels : t.common.particuliers}
               <IoSwapHorizontal size={15} className="opacity-70" />
             </button>
           )}
         </div>
 
 
-        <nav aria-label="Rayons du site" className="flex shrink-0 items-center gap-1">
-          {[{ to: '/', label: 'Marché', line: 'bg-leaf' }, { to: '/videos', label: 'Vidéos', line: 'bg-sun' }].map((item) => (
+        <nav aria-label={h.sections} className="flex shrink-0 items-center gap-1">
+          {[{ to: '/', label: h.market, line: 'bg-leaf' }, { to: '/videos', label: h.videos, line: 'bg-sun' }].map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => `relative grid h-11 place-items-center rounded-full px-3 text-[16px] font-bold transition-colors hover:text-fg ${isActive ? 'text-fg' : 'text-fg-dim'}`}>
               {({ isActive }) => (
                 <>
@@ -116,8 +120,8 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
               onFocus={() => setFocus(true)}
               onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               type="search"
-              placeholder="Rechercher"
-              aria-label="Rechercher un fruit ou un légume"
+              placeholder={h.searchPlaceholder}
+              aria-label={h.searchLabel}
               className="text-ellipsis h-full min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-fg outline-none! placeholder:font-medium placeholder:text-fg-faint [&::-webkit-search-cancel-button]:hidden"
             />
           </label>
@@ -143,7 +147,7 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
           </AnimatePresence>
         </form>
 
-        <nav aria-label="Navigation principale" className="flex shrink-0 items-center gap-1">
+        <nav aria-label={h.mainNav} className="flex shrink-0 items-center gap-1">
           <InboxBell />
           {nav.map((item) => (
             <NavLink key={item.to} to={item.to} aria-label={item.badge > 0 ? `${item.label}, ${item.badge}` : item.label} className="group relative grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-white/[0.06] focus-visible:bg-white/[0.06]">
@@ -164,12 +168,12 @@ export function Header({ onSearch, overHero = false, wide = false }: { /** Salle
 
         <CountryPicker />
 
-        {/* Choix de la langue : masqué tant que les langues ne sont pas faites (rien qui ne marche pas). */}
+        <LangPicker />
 
         {/* Sans compte : l'invitation à en créer un. Avec un compte, rien. */}
         {!account && (
           <Link to="/compte" className="press flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-star px-4 text-[15px] font-extrabold text-bg-deep">
-            Créer mon compte <span aria-hidden className="hidden min-[1400px]:inline">→</span>
+            {t.common.createAccount} <span aria-hidden className="hidden min-[1400px]:inline">→</span>
           </Link>
         )}
       </div>

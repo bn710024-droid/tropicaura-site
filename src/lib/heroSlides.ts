@@ -1,7 +1,9 @@
 import { money } from './format';
-import { promoRule, promoTag, themeOf, type Promo } from './promotions';
+import { type Promo } from './promotions';
+import { promoRule, promoTag, themeOf } from './sharedWords';
 import { photoUrl, type TowerCampaign } from './tower';
 import type { Product } from './types';
+import { tNow } from '../i18n';
 
 /** Une affiche en haut du Marché : promotion ou annonce, toutes deux composées pareil (comme l'application). */
 export type HeroSlide = {
@@ -34,7 +36,7 @@ const promoSlide = (p: Promo, currency: string): HeroSlide => ({
   kicker: '',
   title: p.name,
   body: p.body || promoRule(p, currency, money) || '',
-  cta: p.cta || 'Voir l’offre',
+  cta: p.cta || tNow().home.hero.seeOffer,
   accent: themeOf(p.theme).accent,
   tag: p.kind === 'remise' ? promoTag(p) : null,
   endsAt: p.endsAt,
@@ -55,7 +57,7 @@ function campaignSlide(c: TowerCampaign, byId: Record<string, Product>, index: n
     kicker: title ? (c.kicker ?? '') : '',
     title,
     body: c.body,
-    cta: (link === 'button' && product) || link === 'box' ? c.cta || 'Découvrir' : null,
+    cta: (link === 'button' && product) || link === 'box' ? c.cta || tNow().home.hero.discover : null,
     accent: '#A8D54F',
     tag: null,
     endsAt: null,

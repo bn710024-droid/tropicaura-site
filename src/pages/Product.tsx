@@ -12,11 +12,13 @@ import { DemoBadge, Pill } from '../components/Badge';
 import { BumpText } from '../components/BumpText';
 import { useStore } from '../store/StoreContext';
 import { useToast } from '../store/ToastContext';
-import { priceText, qtyLabel } from '../lib/format';
+import { priceText, qtyLabel, unitTiny } from '../lib/format';
 import { pageVariants, springSnap } from '../lib/motion';
 import { ProductDesktop } from './ProductDesktop';
 import { Page } from '../components/stage/Page';
 import { useDesktop } from '../lib/useDesktop';
+import { useT } from '../i18n';
+import { unitLabelOf } from '../lib/sharedWords';
 
 export function ProductPage() {
   const { id = '' } = useParams();
@@ -24,6 +26,7 @@ export function ProductPage() {
   const boxId = useSearchParams()[0].get('box') ?? undefined;
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useT();
   const { isPro, favorites, toggleFavorite, formatsFor, isVisible, cart, setQty, addToCart, incoterm, setIncoterm, catalog, loaded } =
     useStore();
 
@@ -68,12 +71,12 @@ export function ProductPage() {
       <>
         <Header />
         <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-          <h1 className="font-display text-2xl text-fg">Produit introuvable</h1>
+          <h1 className="font-display text-2xl text-fg">{t.product.notFound.title}</h1>
           <p className="mt-2 text-sm text-fg-dim">
-            Ce produit n'existe pas, ou n'est pas proposé dans votre pays actuel.
+            {t.product.notFound.text}
           </p>
           <Link to="/" className="press mt-6 rounded-full bg-leaf px-6 py-3 text-sm font-extrabold text-on-leaf">
-            Retour à l'étal
+            {t.product.notFound.cta}
           </Link>
         </main>
       </>
@@ -100,15 +103,15 @@ export function ProductPage() {
 
   const onFav = () => {
     const added = toggleFavorite(product.id);
-    toast(added ? 'Ajouté à vos favoris' : 'Retiré de vos favoris', { icon: 'heart' });
+    toast(added ? t.product.favAdded : t.product.favRemoved, { icon: 'heart' });
   };
 
   const onAddToCart = () => {
     if (price === null) return;
     addToCart(lineId, Math.max(qty, min));
-    toast(`${product.name}${selectedFormat ? ` · ${selectedFormat.label}` : ''} ajouté au panier`, {
+    toast(t.product.addedToCart(`${product.name}${selectedFormat ? ` · ${selectedFormat.label}` : ''}`), {
       icon: 'check',
-      action: { label: 'Voir le panier', onPress: () => navigate('/panier') },
+      action: { label: t.product.seeCart, onPress: () => navigate('/panier') },
     });
   };
 
@@ -140,9 +143,9 @@ export function ProductPage() {
             <div className="space-y-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {product.bio && <Pill tone="leaf">Bio</Pill>}
+                  {product.bio && <Pill tone="leaf">{t.product.bio}</Pill>}
                   <Pill>{catalog.categories.find((c) => c.id === product.category)?.label ?? ''}</Pill>
-                  {product.demo && <Pill tone="star">Démonstration</Pill>}
+                  {product.demo && <Pill tone="star">{t.product.demo}</Pill>}
                 </div>
 
                 <div className="mt-2 flex items-start justify-between gap-3">
@@ -160,10 +163,10 @@ export function ProductPage() {
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <p className="tabular-nums font-display text-2xl text-fg">
                     {priceText(product)}
-                    <span className="ml-1 font-sans text-sm font-semibold text-fg-faint">{product.unitLabel}</span>
+                    <span className="ms-1 font-sans text-sm font-semibold text-fg-faint">{unitLabelOf(product.unitLabel)}</span>
                   </p>
                   {product.reviews > 0 && (
-                    <span className="shrink-0 text-xs font-semibold text-fg-faint">{product.reviews} avis</span>
+                    <span className="shrink-0 text-xs font-semibold text-fg-faint">{t.product.reviews(product.reviews)}</span>
                   )}
                 </div>
               </div>
@@ -197,7 +200,7 @@ export function ProductPage() {
                   />
                 ) : (
                   <p className="rounded-xl border border-line bg-surface p-4 text-sm text-fg-dim">
-                    Ce produit n'est pas proposé aux professionnels pour le moment.
+                    {t.product.notForPros}
                   </p>
                 )
               )}
@@ -208,7 +211,7 @@ export function ProductPage() {
 
               {siblings.length > 1 && (
                 <section>
-                  <h2 className="font-display text-lg text-fg">Dans le même rayon</h2>
+                  <h2 className="font-display text-lg text-fg">{t.product.sameAisle}</h2>
                   <div className="no-scrollbar mt-3 flex gap-5 overflow-x-auto pb-1">
                     {siblings
                       .filter((p) => p.id !== product.id)
@@ -230,7 +233,7 @@ export function ProductPage() {
                           </span>
                           <span className="w-full truncate text-sm font-bold text-fg">{p.name}</span>
                           <span className="w-full truncate text-xs text-fg-faint">
-                            {priceText(p)} {p.unit === 'kg' ? 'le kg' : `la ${p.noun[0]}`}
+                            {priceText(p)} {unitTiny(p)}
                           </span>
                         </Link>
                       ))}
@@ -250,7 +253,7 @@ export function ProductPage() {
             <div className="flex items-center gap-2 lg:gap-3">
               <div className="contents">
                 <div className="shrink-0">
-                  <p className="text-xs font-semibold text-fg-faint">Quantité</p>
+                  <p className="text-xs font-semibold text-fg-faint">{t.product.quantity}</p>
                   <div className="mt-1.5">
                     <Stepper
                       label={qtyLabel({ unit: product.unit, noun: selectedFormat?.noun ?? product.noun }, Math.max(qty, min))}
@@ -261,13 +264,13 @@ export function ProductPage() {
                     />
                   </div>
                 </div>
-                <div className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 py-2 text-right">
-                  <p className="text-xs font-semibold text-fg-faint">Total</p>
+                <div className="min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 py-2 text-end">
+                  <p className="text-xs font-semibold text-fg-faint">{t.product.total}</p>
                   <BumpText
                     as="p"
                     ariaLive="polite"
                     className="tabular-nums font-display text-xl text-fg"
-                    value={total === null ? 'À compléter' : priceText({ ...product, price: total })}
+                    value={total === null ? t.product.toComplete : priceText({ ...product, price: total })}
                   />
                 </div>
               </div>
@@ -277,13 +280,13 @@ export function ProductPage() {
                 transition={springSnap}
                 onClick={onAddToCart}
                 disabled={price === null}
-                aria-label={`Ajouter ${product.name} au panier`}
-                className="flex shrink-0 items-center gap-2 self-center rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] py-2 pl-2 pr-4 text-on-leaf shadow-[0_10px_28px_rgba(0,0,0,0.5)] disabled:opacity-40"
+                aria-label={t.product.addToCartNamed(product.name)}
+                className="flex shrink-0 items-center gap-2 self-center rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] py-2 ps-2 pe-4 text-on-leaf shadow-[0_10px_28px_rgba(0,0,0,0.5)] disabled:opacity-40"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/10">
                   <Plus size={20} />
                 </span>
-                <span className="whitespace-nowrap text-[15px] font-extrabold">Ajouter</span>
+                <span className="whitespace-nowrap text-[15px] font-extrabold">{t.product.add}</span>
               </motion.button>
             </div>
           </div>

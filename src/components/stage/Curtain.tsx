@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useIsPresent } from 'framer-motion';
 import { cartRect, type CartRect } from '../../lib/flight';
+import { useT } from '../../i18n';
 
 /**
  * Le rideau (vidéo de référence du 04/12/2026) : c'est la barre du bas elle-même qui devient le
@@ -50,6 +51,7 @@ export function Curtain({ fill, startRect, closeToCart, onClose, scrollKey, labe
   const isPresent = useIsPresent();
   const end = isPresent ? '' : clipFrom(box, closeToCart ? cartRect() : null);
   const scroller = useRef<HTMLDivElement>(null);
+  const { t } = useT();
 
   // Échap ferme ; le focus passe dans le rideau.
   useEffect(() => {
@@ -70,7 +72,7 @@ export function Curtain({ fill, startRect, closeToCart, onClose, scrollKey, labe
       <motion.button
         type="button"
         data-press="none"
-        aria-label="Fermer"
+        aria-label={t.common.close}
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-[65] cursor-default bg-black"

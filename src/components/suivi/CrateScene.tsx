@@ -4,6 +4,7 @@ import { CRATE, layoutPieces, leafSpots, quadCenter, rng, seedOf, type Ware } fr
 import { droplet, s1Camera, s1Crate, s1Flash, s1Mark, s1Ring, s1Sheen, s1Stamp, s2Camera, s2Crate, s2Land, s2LastImpact, s2Leaf, s2Piece, S2 } from '../../lib/suivi/timeline';
 import { asset, poseCss, put, SCENE_BG } from '../../lib/suivi/assets';
 import { InkMark, Shadow } from './parts';
+import { useT } from '../../i18n';
 
 /**
  * Scènes composées de la cagette, avec les produits de la commande (§ 4) :
@@ -27,6 +28,7 @@ const LEAF_LEN = 300;
 type Props = { mode: 'S0' | 'S1' | 'S2'; wares: Ware[]; seed: string; fresh: boolean; width: number };
 
 export function CrateScene({ mode, wares, seed, fresh, width }: Props) {
+  const { t: words } = useT();
   const W = width;
   const H = width * 1.25;
   const k = (0.88 * W) / CW;
@@ -144,9 +146,9 @@ export function CrateScene({ mode, wares, seed, fresh, width }: Props) {
               />
             ))}
             <img src={asset.crateFront} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
-            {mode === 'S1' && <InkMark ref={mark} glowRef={glow} label="VALIDÉ" quad={CRATE.label} />}
+            {mode === 'S1' && <InkMark ref={mark} glowRef={glow} label={words.suivi.stampValidated} quad={CRATE.label} />}
             {/* Préparation : la commande a été validée, la marque reste sur l'étiquette. */}
-            {mode === 'S2' && <InkMark label="VALIDÉ" quad={CRATE.label} settled />}
+            {mode === 'S2' && <InkMark label={words.suivi.stampValidated} quad={CRATE.label} settled />}
             {mode !== 'S2' && (
               // Reflet de lumière diagonal, découpé à la forme de la cagette.
               <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ WebkitMaskImage: `url(${asset.crateBack})`, maskImage: `url(${asset.crateBack})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }}>

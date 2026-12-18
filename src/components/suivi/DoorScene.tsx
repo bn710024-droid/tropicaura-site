@@ -4,6 +4,7 @@ import { DOOR, layoutPieces, leafSpots, quadCenter, rng, seedOf, type Piece, typ
 import { s4Camera, s4Foliage, s4Leaf, sparkle } from '../../lib/suivi/timeline';
 import { asset, poseCss, put } from '../../lib/suivi/assets';
 import { InkMark } from './parts';
+import { useT } from '../../i18n';
 
 /**
  * Scène S4 « Livrée » composée (§ 4.5) : porte-fond → produits de la commande → porte-avant,
@@ -98,6 +99,7 @@ async function compose(pieces: Piece[], leaves: ReturnType<typeof leafSpots>): P
 type Props = { wares: Ware[]; seed: string; fresh: boolean; width: number; onFail: () => void };
 
 export function DoorScene({ wares, seed, fresh, width, onFail }: Props) {
+  const { t: words } = useT();
   const k = width / DW;
   const pieces = useMemo(() => layoutPieces(DOOR, wares, seed), [wares, seed]);
   const leaves = useMemo(() => (fresh ? leafSpots(DOOR, LEAF_LEN) : []), [fresh]);
@@ -171,7 +173,7 @@ export function DoorScene({ wares, seed, fresh, width, onFail }: Props) {
           <div className="absolute left-0 top-0" style={{ width: DW, height: DH, transform: `scale(${k})`, transformOrigin: '0 0' }}>
             <img src={image} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
             <img ref={foliage} src={asset.foliage} alt="" draggable={false} className="absolute -left-[100px] -top-[100px]" style={{ width: DW + 200, height: DH + 200, mixBlendMode: 'multiply', opacity: 0.6 }} />
-            <InkMark ref={mark} glowRef={glow} label="LIVRÉ" quad={DOOR.label} />
+            <InkMark ref={mark} glowRef={glow} label={words.suivi.stampDelivered} quad={DOOR.label} />
             {fx.sparks.map((s, i) => (
               <div
                 key={i}

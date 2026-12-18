@@ -165,4 +165,6 @@ export const UI = {
     noJs: 'للطلب، افتح المتجر.',
   },
 };
+import { UI_PLUS } from './i18n-plus.js';
+Object.assign(UI, UI_PLUS);
 export const LANGS = Object.keys(UI);

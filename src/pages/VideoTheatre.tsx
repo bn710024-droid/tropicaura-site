@@ -11,19 +11,21 @@ import { useReactions } from '../lib/reactions';
 import { play } from '../lib/sounds';
 import { clock, topicFilter, topicName, usePublications, useVideoProducts } from '../lib/videos';
 import { useToast } from '../store/ToastContext';
+import { useT } from '../i18n';
 
 /** Entre deux vidéos à la molette : un geste, une vidéo. */
 const WHEEL_LOCK_MS = 750;
 
 function UpNext({ list, current, to }: { list: TeamVideo[]; current: string; to: (id: string) => string }) {
   const here = useRef<HTMLAnchorElement>(null);
+  const { t } = useT();
   useEffect(() => {
     // Accolades voulues : Chrome renvoie une promesse, que React prendrait pour un nettoyage.
     here.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [current]);
   return (
-    <aside aria-label="À suivre" className="hidden min-h-0 flex-col xl:flex">
-      <h2 className="font-display text-[26px] font-semibold leading-none text-fg">À suivre</h2>
+    <aside aria-label={t.videos.upNext} className="hidden min-h-0 flex-col xl:flex">
+      <h2 className="font-display text-[26px] font-semibold leading-none text-fg">{t.videos.upNext}</h2>
       <ul className="no-scrollbar -mx-2 mt-5 min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
         {list.map((v) => {
           const on = v.id === current;
@@ -32,7 +34,7 @@ function UpNext({ list, current, to }: { list: TeamVideo[]; current: string; to:
               <Link ref={on ? here : undefined} to={to(v.id)} replace aria-current={on} className={`flex items-center gap-4 rounded-[20px] p-2 transition-colors ${on ? 'bg-sun-wash ring-2 ring-sun' : 'hover:bg-white/[0.06]'}`}>
                 <span className="relative block h-[112px] w-[84px] shrink-0 overflow-hidden rounded-[14px] bg-white/[0.06]">
                   {v.posterUrl && <img src={v.posterUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                  {v.durationSec > 0 && <span className="absolute bottom-1.5 right-1.5 rounded-full bg-black/65 px-1.5 text-[12px] font-bold tabular-nums">{clock(v.durationSec)}</span>}
+                  {v.durationSec > 0 && <span className="absolute bottom-1.5 end-1.5 rounded-full bg-black/65 px-1.5 text-[12px] font-bold tabular-nums">{clock(v.durationSec)}</span>}
                 </span>
                 <span className="min-w-0">
                   <span className="line-clamp-3 text-[16px] font-bold leading-[1.35] text-fg">{v.title}</span>
@@ -51,6 +53,8 @@ function Story({ video }: { video: TeamVideo }) {
   const { likes, toggleLike, comments } = useReactions();
   const products = useVideoProducts(video);
   const toast = useToast();
+  const { t } = useT();
+  const v = t.videos;
   const liked = likes.includes(video.id);
   const count = new Set([...(comments[video.id] ?? []), ...video.comments].map((c) => c.id)).size;
   const panel = useRef<HTMLElement>(null);
@@ -59,45 +63,45 @@ function Story({ video }: { video: TeamVideo }) {
     const url = `${window.location.origin}/videos/${video.id}`;
     try {
       await navigator.clipboard.writeText(url);
-      toast('Lien de la vidéo copié');
+      toast(v.linkCopied);
     } catch {
       toast(url, { durationMs: 9000 });
     }
   };
   const pill = 'press flex h-12 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[16px] font-bold text-fg transition-colors hover:bg-white/[0.13]';
   return (
-    <section ref={panel} aria-label="À propos de la vidéo" className="no-scrollbar -mx-1 flex min-h-0 flex-col overflow-y-auto px-1 pb-1">
+    <section ref={panel} aria-label={v.about} className="no-scrollbar -mx-1 flex min-h-0 flex-col overflow-y-auto px-1 pb-1">
       {video.topic && <p className="mb-4 inline-flex h-8 shrink-0 items-center self-start rounded-full bg-sun-wash px-3.5 text-[14px] font-extrabold uppercase tracking-[0.07em] text-sun">{topicName(video.topic)}</p>}
       <h1 className="font-display text-[clamp(32px,2.9vw,46px)] font-semibold leading-[1.08] tracking-[-0.015em] text-fg [text-wrap:balance]">{video.title}</h1>
       {video.description && <p className="mt-3.5 text-[17px] leading-[1.55] text-fg-dim">{video.description}</p>}
       <div className="mt-5 flex flex-wrap gap-2.5">
         <button type="button" aria-pressed={liked} onClick={() => { play(liked ? 'close' : 'pop'); toggleLike(video.id); }} className={pill}>
-          {liked ? <IoHeart size={21} className="text-heart" /> : <IoHeartOutline size={21} />} J’aime
+          {liked ? <IoHeart size={21} className="text-heart" /> : <IoHeartOutline size={21} />} {v.like}
         </button>
         <button type="button" onClick={() => panel.current?.querySelector('input')?.focus()} className={pill}>
-          <IoChatbubbleOutline size={20} /> Commenter{count > 0 && <span className="tabular-nums text-fg-dim">{count}</span>}
+          <IoChatbubbleOutline size={20} /> {v.comment}{count > 0 && <span className="tabular-nums text-fg-dim">{count}</span>}
         </button>
         <button type="button" onClick={share} className={pill}>
-          <IoShareSocialOutline size={20} /> Partager
+          <IoShareSocialOutline size={20} /> {v.share}
         </button>
       </div>
       {products.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-[19px] font-extrabold text-fg">Dans cette vidéo</h2>
+          <h2 className="text-[19px] font-extrabold text-fg">{v.inThisVideo}</h2>
           <ul className="mt-3.5 grid grid-cols-2 gap-3.5">
             {products.map((p) => (
               <li key={p.id}>
-                <Link to={`/produit/${p.id}`} data-press="card" aria-label={`Voir ${p.name}`} className="group flex h-full flex-col rounded-[20px] bg-sun-sheet p-4 ring-1 ring-sun-line transition-colors hover:ring-sun">
+                <Link to={`/produit/${p.id}`} data-press="card" aria-label={v.seeProduct(p.name)} className="group flex h-full flex-col rounded-[20px] bg-sun-sheet p-4 ring-1 ring-sun-line transition-colors hover:ring-sun">
                   <span className="grid h-[72px] place-items-center"><img src={p.image} alt="" className="max-h-[72px] max-w-[80%] object-contain transition-transform duration-300 group-hover:scale-105" /></span>
                   <span className="mt-2.5 truncate text-[17px] font-bold text-fg">{p.name}</span>
-                  <span className="mt-2.5 grid h-11 place-items-center rounded-full bg-sun text-[16px] font-extrabold text-on-sun">Voir</span>
+                  <span className="mt-2.5 grid h-11 place-items-center rounded-full bg-sun text-[16px] font-extrabold text-on-sun">{v.see}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
       )}
-      <h2 className="mb-3.5 mt-6 text-[19px] font-extrabold text-fg">Commentaires</h2>
+      <h2 className="mb-3.5 mt-6 text-[19px] font-extrabold text-fg">{v.comments}</h2>
       <CommentsPanel id={video.id} others={video.comments} fill />
     </section>
   );
@@ -110,6 +114,8 @@ export function VideoTheatre() {
   const navigate = useNavigate();
   const pubs = usePublications();
   const { see, likes, toggleLike } = useReactions();
+  const { t } = useT();
+  const v = t.videos;
   const topic = topicFilter(params.get('categorie'));
   const videos = pubs === 'loading' || pubs === null ? [] : pubs.videos;
   const inTopic = videos.filter((v) => topic === 'tout' || v.topic === topic);
@@ -164,7 +170,7 @@ export function VideoTheatre() {
       <div data-night className="min-h-dvh bg-night">
         <Header />
         <main className="mx-auto max-w-[720px] px-12 pt-24" style={{ '--color-leaf': 'var(--color-sun)', '--color-leaf-wash': 'var(--color-sun-wash)', '--color-on-leaf': 'var(--color-on-sun)' } as CSSProperties}>
-          {pubs === 'loading' ? <p aria-busy="true" className="text-center text-[16px] text-fg-dim">Chargement de la vidéo…</p> : <EmptyState icon={<IoHeartOutline size={40} />} title="Vidéo introuvable" body="Elle n’est plus publiée, ou la connexion ne répond pas." cta="Voir les vidéos" onPress={() => navigate('/videos')} />}
+          {pubs === 'loading' ? <p aria-busy="true" className="text-center text-[16px] text-fg-dim">{v.loadingVideo}</p> : <EmptyState icon={<IoHeartOutline size={40} />} title={v.notFoundTitle} body={v.notFoundBody} cta={v.seeVideos} onPress={() => navigate('/videos')} />}
         </main>
       </div>
     );
@@ -188,8 +194,8 @@ export function VideoTheatre() {
           </AnimatePresence>
         </div>
         <div className="flex flex-col justify-center gap-3.5">
-          <button type="button" aria-label="Vidéo précédente" disabled={at === 0} onClick={() => step(-1)} className={arrow}><IoArrowUp size={24} /></button>
-          <button type="button" aria-label="Vidéo suivante" disabled={at === list.length - 1} onClick={() => step(1)} className={arrow}><IoArrowDown size={24} /></button>
+          <button type="button" aria-label={v.prevVideo} disabled={at === 0} onClick={() => step(-1)} className={arrow}><IoArrowUp size={24} /></button>
+          <button type="button" aria-label={v.nextVideo} disabled={at === list.length - 1} onClick={() => step(1)} className={arrow}><IoArrowDown size={24} /></button>
         </div>
         <Story key={video.id} video={video} />
       </main>

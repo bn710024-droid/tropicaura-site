@@ -57,6 +57,7 @@ export function productOf(p: TowerProduct): Product {
   return {
     id: p.id,
     name: p.name,
+    ...(p.teamName ? { teamName: p.teamName } : null),
     variety: p.variety,
     category: p.category,
     origin: p.origin,

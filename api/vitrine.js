@@ -133,7 +133,7 @@ export default async function handler(req, res) {
     res.setHeader('Location', boutiqueLink(`produit:${shop[1]}`, shop[1].endsWith('-pro') ? 'b2b' : 'b2c'));
     return res.status(302).end();
   }
-  const lang = ['en', 'nl', 'ar'].find((l) => path === `/${l}` || path.startsWith(`/${l}/`)) ?? 'fr';
+  const lang = ['en', 'es', 'it', 'pt', 'ar', 'nl', 'de'].find((l) => path === `/${l}` || path.startsWith(`/${l}/`)) ?? 'fr';
   res.setHeader('X-Robots-Tag', 'noindex');
   return send(404, 'text/html; charset=utf-8', renderNotFound(lang, ctx), 'public, max-age=0, s-maxage=60');
 }

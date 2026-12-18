@@ -11,8 +11,9 @@ import { BumpText } from '../BumpText';
 import { WasPrice } from '../PromoBits';
 import { arrivalOf } from '../../lib/proTrack';
 import { offersOn } from '../../lib/promos';
-import { promoRule, promoTag, themeOf } from '../../lib/promotions';
+import { promoRule, promoTag, themeOf, unitLabelOf } from '../../lib/sharedWords';
 import { flyToCart } from '../../lib/flight';
+import { useT } from '../../i18n';
 
 /** « Ajouté » sur le bouton pendant 1,6 s après un ajout, comme le dock de l'application (screens/ProductScreen.tsx). */
 const ADDED_MS = 1600;
@@ -38,10 +39,9 @@ function flyFromStage() {
   flyToCart(el, el?.dataset.flySource);
 }
 
-const STATUS: Record<string, string> = { disponible: 'Disponible', bientot: 'Bientôt', programme: 'Sur programme', hors_saison: 'Hors saison' };
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.3 } };
 
-const grams = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR')} kg` : `${g} g`);
+const grams = (g: number, num: (n: number, digits?: number) => string) => (g >= 1000 ? `${num(g / 1000, 3)}\u00a0kg` : `${num(g)}\u00a0g`);
 
 /**
  * Photo « emballage seul » envoyée par la tour. Sans photo, rien : ni icône générique, ni photo
@@ -59,13 +59,14 @@ function PackThumb({ format }: { format: ProductFormat }) {
 }
 
 function Qty({ label, onMinus, onPlus, canMinus, canPlus }: { label: string; onMinus: () => void; onPlus: () => void; canMinus: boolean; canPlus: boolean }) {
+  const { t } = useT();
   return (
     <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/25 p-1">
-      <button type="button" onClick={onMinus} disabled={!canMinus} aria-label={`Diminuer, ${label}`} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
+      <button type="button" onClick={onMinus} disabled={!canMinus} aria-label={t.product.decrease(label)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
         <IoRemove size={18} />
       </button>
       <span className="min-w-[96px] text-center text-[16px] font-extrabold tabular-nums">{label}</span>
-      <button type="button" onClick={onPlus} disabled={!canPlus} aria-label={`Augmenter, ${label}`} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
+      <button type="button" onClick={onPlus} disabled={!canPlus} aria-label={t.product.increase(label)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20 disabled:opacity-30">
         <IoAdd size={18} />
       </button>
     </div>
@@ -79,6 +80,7 @@ function Qty({ label, onMinus, onPlus, canMinus, canPlus }: { label: string; onM
 function RetailCard({ product, format, formats, onFormat }: { product: Product; format: ProductFormat | null; formats: ProductFormat[]; onFormat: (id: string) => void }) {
   const { addToCart, promotions } = useStore();
   const navigate = useNavigate();
+  const { t, fmt } = useT();
   const offers = offersOn(product, promotions).slice(0, 2);
   const was = format ? format.was : product.was;
   const min = format ? (format.min ?? 1) : (product.min ?? product.step);
@@ -102,10 +104,10 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
     <>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={format?.id ?? 'unite'} {...FADE}>
-          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : product.unitLabel}</p>
-          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? 'Prix à compléter' : money(price, currency)} <WasPrice was={was} currency={currency} className="!text-white/55 font-sans text-[20px]" /></p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/60">{format ? format.label : unitLabelOf(product.unitLabel)}</p>
+          <p className="mt-1 font-display text-[44px] leading-none tabular-nums">{price === null ? t.common.priceToComplete : money(price, currency)} <WasPrice was={was} currency={currency} className="!text-white/55 font-sans text-[20px]" /></p>
           {/* « LE KG » est déjà au-dessus : pas de « Prix le kg » répété (ni sous « Prix à compléter »). */}
-          {(format?.grams || format?.detail) && <p className="mt-2 text-[16px] text-white/75">{format.grams ? `Contient ${grams(format.grams)}` : format.detail}</p>}
+          {(format?.grams || format?.detail) && <p className="mt-2 text-[16px] text-white/75">{format.grams ? t.product.contains(grams(format.grams, fmt.number)) : format.detail}</p>}
           {/* Ce que contient l'emballage choisi (box, paquet, pot…), tel que saisi dans la tour. */}
           {format?.description && <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug text-white/70">{format.description}</p>}
         </motion.div>
@@ -113,14 +115,14 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
 
       {/* Offres en cours sur ce produit : chacune ouvre sa page. */}
       {offers.map((o) => (
-        <button key={o.id} type="button" onClick={() => navigate(`/promo/${o.id}`)} className="mt-2.5 flex w-full items-center gap-2.5 rounded-full border border-white/15 bg-black/25 p-1 pr-4 text-left transition hover:border-white/40">
+        <button key={o.id} type="button" onClick={() => navigate(`/promo/${o.id}`)} className="mt-2.5 flex w-full items-center gap-2.5 rounded-full border border-white/15 bg-black/25 p-1 pe-4 text-start transition hover:border-white/40">
           <span className="shrink-0 rounded-full px-3 py-1 font-label text-[16px] font-black leading-[1.2] text-on-leaf" style={{ background: themeOf(o.theme).accent, letterSpacing: 0 }}>{promoTag(o)}</span>
           <span className="min-w-0 truncate text-[14px] font-bold text-white/90">{o.kind === 'remise' ? o.name : promoRule(o, currency, money)}</span>
         </button>
       ))}
 
       {formats.length > 0 && (
-        <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:860px)]:mt-3.5" role="radiogroup" aria-label="Emballage">
+        <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:860px)]:mt-3.5" role="radiogroup" aria-label={t.product.pack}>
           {/* Tous les emballages visibles d'un coup (une rangée qui défile en cachait), 3 par ligne,
               photo comprise : le bouton d'ajout reste à l'écran même avec 5 ou 6 emballages. */}
           <div className="grid grid-cols-3 gap-2">
@@ -133,12 +135,12 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
                   role="radio"
                   aria-checked={on}
                   onClick={() => onFormat(f.id)}
-                  className={`flex min-w-0 items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-left transition ${on ? 'border-white/80 bg-white/[0.16]' : 'border-white/15 bg-black/20 hover:border-white/40'}`}
+                  className={`flex min-w-0 items-center gap-2 rounded-2xl border px-2.5 py-1.5 text-start transition ${on ? 'border-white/80 bg-white/[0.16]' : 'border-white/15 bg-black/20 hover:border-white/40'}`}
                 >
                   <PackThumb format={f} />
                   <span className="min-w-0">
                     <span className="line-clamp-2 block text-[14.5px] font-bold leading-tight [overflow-wrap:anywhere]" title={f.label}>{f.label}</span>
-                    <span className="block whitespace-nowrap text-[14px] tabular-nums text-white/75">{f.price === null ? 'Prix à compléter' : money(f.price, f.currency ?? currency)}</span>
+                    <span className="block whitespace-nowrap text-[14px] tabular-nums text-white/75">{f.price === null ? t.common.priceToComplete : money(f.price, f.currency ?? currency)}</span>
                   </span>
                 </button>
               );
@@ -149,14 +151,14 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
 
       <div className="mt-5 [@media(max-height:860px)]:mt-3.5 flex items-center justify-between gap-3">
         <Qty label={qtyLabel({ unit, noun }, qty)} onMinus={() => setQty((q) => Math.max(min, q - step))} onPlus={() => setQty((q) => Math.min(max, q + step))} canMinus={qty > min} canPlus={qty + step <= max} />
-        <div className="text-right">
-          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
+        <div className="text-end">
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">{t.product.total}</p>
           {/* Le total « saute » quand il change, comme dans le dock de l'application (BumpText). */}
           <BumpText as="p" ariaLive="polite" className="font-display text-[28px] tabular-nums leading-tight" value={total === null ? '—' : money(total, currency)} />
         </div>
       </div>
       <button type="button" data-press="dock" onClick={add} disabled={price === null} className="mt-5 [@media(max-height:860px)]:mt-3.5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#BDE365] to-[#86B833] text-[16px] font-extrabold text-on-leaf shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
-        {added.on ? <IoCheckmark size={21} /> : <IoAdd size={21} />} {added.on ? 'Ajouté' : 'Ajouter au panier'}
+        {added.on ? <IoCheckmark size={21} /> : <IoAdd size={21} />} {added.on ? t.product.added : t.product.addToCart}
       </button>
     </>
   );
@@ -166,6 +168,7 @@ function RetailCard({ product, format, formats, onFormat }: { product: Product; 
 function ProCard({ product }: { product: Product }) {
   const { catalog, incoterm, setIncoterm, addToRequest, account } = useStore();
   const navigate = useNavigate();
+  const { t } = useT();
   const offers = product.wholesale ?? [];
   const [i, setI] = useState(0);
   const [programme, setProgramme] = useState(false);
@@ -187,46 +190,46 @@ function ProCard({ product }: { product: Product }) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         {/* « Disponible » se tait tant que la campagne n'a pas commencé. */}
-        {pro && (pro.status !== 'disponible' || !arrivalOf(pro.campaign)) && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{STATUS[pro.status]}</span>}
+        {pro && (pro.status !== 'disponible' || !arrivalOf(pro.campaign)) && <span className="rounded-full bg-white/15 px-3 py-1 text-[14px] font-extrabold">{t.pro.status[pro.status]}</span>}
       </div>
       {/* Écran très bas (≤ 700 px) : transport et incoterm sur une seule ligne. */}
       <div className="flex flex-col [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:flex-row [@media(max-height:700px)]:gap-2">
       {offers.length > 1 && (
-        <div className="mt-4 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label="Mode de transport">
+        <div className="mt-4 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label={t.pro.transportMode}>
           {offers.map((o, k) => (
             <button key={k} type="button" role="radio" aria-checked={k === i} onClick={() => setI(k)} className={`h-10 flex-1 rounded-full text-[14.5px] font-extrabold transition ${k === i ? 'bg-white text-black' : 'text-white/75 hover:text-white'}`}>
-              {o.mode === 'avion' ? 'Avion' : o.mode === 'bateau' ? 'Bateau' : 'Standard'}
+              {t.pro.mode[o.mode ?? 'standard']}
             </button>
           ))}
         </div>
       )}
-      <div className="mt-3 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label="Incoterm">
-        {(['EXW', 'FOB'] as const).map((t) => (
-          <button key={t} type="button" role="radio" aria-checked={t === incoterm} onClick={() => setIncoterm(t)} className={`h-9 flex-1 rounded-full text-[14px] font-extrabold transition ${t === incoterm ? 'bg-white/90 text-black' : 'text-white/70'}`}>
-            {t}
+      <div className="mt-3 flex flex-1 gap-1 rounded-full bg-black/25 p-1 [@media(max-height:700px)]:mt-0" role="radiogroup" aria-label={t.pro.incoterm}>
+        {(['EXW', 'FOB'] as const).map((term) => (
+          <button key={term} type="button" role="radio" aria-checked={term === incoterm} onClick={() => setIncoterm(term)} className={`h-9 flex-1 rounded-full text-[14px] font-extrabold transition ${term === incoterm ? 'bg-white/90 text-black' : 'text-white/70'}`}>
+            {term}
           </button>
         ))}
       </div>
       </div>
-      <p className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-3 font-display text-[42px] [@media(max-height:700px)]:text-[34px] leading-none">{line.noPrice ? 'Prix sur demande' : money(line.shownPrice ?? line.price, product.currency)}</p>
+      <p className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-3 font-display text-[42px] [@media(max-height:700px)]:text-[34px] leading-none">{line.noPrice ? t.common.priceOnRequest : money(line.shownPrice ?? line.price, product.currency)}</p>
       {!line.noPrice && <p className="mt-1 text-[15px] text-white/70">{line.shownUnit} · {incoterm}</p>}
-      <p className="mt-2 [@media(max-height:700px)]:mt-1 text-[15px] [@media(max-height:700px)]:text-[14px] text-white/70">Minimum {quantityText(line, line.min)} · palier {quantityText(line, line.step)}</p>
+      <p className="mt-2 [@media(max-height:700px)]:mt-1 text-[15px] [@media(max-height:700px)]:text-[14px] text-white/70">{t.pro.minStep(quantityText(line, line.min), quantityText(line, line.step))}</p>
       <div className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-2.5 flex items-center justify-between gap-3">
         <Qty label={quantityText(line, qty)} onMinus={() => setQty((q) => Math.max(line.min, q - line.step))} onPlus={() => setQty((q) => Math.min(line.max, q + line.step))} canMinus={qty > line.min} canPlus={qty + line.step <= line.max} />
-        <div className="text-right">
-          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">Total</p>
-          <BumpText as="p" ariaLive="polite" className="font-display text-[26px] tabular-nums leading-tight" value={total === null ? 'Sur demande' : money(total, product.currency)} />
+        <div className="text-end">
+          <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-white/55">{t.product.total}</p>
+          <BumpText as="p" ariaLive="polite" className="font-display text-[26px] tabular-nums leading-tight" value={total === null ? t.pro.onRequest : money(total, product.currency)} />
         </div>
       </div>
       <button type="button" data-press="dock" onClick={ask} className="mt-5 [@media(max-height:860px)]:mt-3.5 [@media(max-height:700px)]:mt-2.5 flex h-14 [@media(max-height:700px)]:h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#ffd97a] to-[#e0a92c] text-[16px] font-extrabold text-black shadow-[0_14px_34px_rgba(0,0,0,0.35)] transition hover:brightness-105 active:scale-[0.98]">
-        {added.on ? 'Ajouté à ma demande' : 'Ajouter à ma demande'}
+        {added.on ? t.pro.addedToRequest : t.pro.addToRequest}
       </button>
       {pro?.programmes !== false && (
         <button type="button" onClick={() => (account ? setProgramme(true) : navigate('/compte'))} className="mt-2.5 [@media(max-height:700px)]:mt-2 flex h-12 [@media(max-height:700px)]:h-10 w-full items-center justify-center rounded-full border border-white/30 text-[15px] font-extrabold transition hover:bg-white/10">
-          Faire un programme
+          {t.pro.makeProgramme}
         </button>
       )}
-      <p className="mt-3.5 text-center text-[14.5px] text-white/65 [@media(max-height:700px)]:hidden">Aucun paiement ici. Nous vous écrivons sur WhatsApp.</p>
+      <p className="mt-3.5 text-center text-[14.5px] text-white/65 [@media(max-height:700px)]:hidden">{t.pro.noPayment}</p>
       <ProgrammeModal open={programme} onClose={() => setProgramme(false)} product={product} />
     </>
   );

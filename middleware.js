@@ -35,7 +35,7 @@ const SITE_ONLY = /^\/(?:vitrine\/|api\/|_vercel\/)/;
 /** Fichiers publics de référencement. */
 const SEO_FILES = { '/sitemap.xml': 'sitemap', '/robots.txt': 'robots', '/llms.txt': 'llms', '/flux/google-senegal.xml': 'flux-sn', '/flux/google-international.xml': 'flux-monde' };
 /** Adresses qui n'existent que dans la vitrine. */
-const VITRINE_ONLY = /^\/(?:(?:en|nl|ar)(?:\/.*)?|pro(?:\/.*)?|rayon\/[^/]+|origine\/[^/]+|marche\/[^/]+|campagnes|a-propos|livraison|paiement|contact|conditions-export|qualite)\/?$/;
+const VITRINE_ONLY = /^\/(?:(?:en|es|it|pt|ar|nl|de)(?:\/.*)?|pro(?:\/.*)?|rayon\/[^/]+|origine\/[^/]+|marche\/[^/]+|campagnes|a-propos|livraison|paiement|contact|conditions-export|qualite)\/?$/;
 /** Adresses partagées : vitrine pour un nouveau visiteur, boutique pour qui y est entré. */
 const SHARED = /^\/(?:|produit\/[a-z0-9-]{1,80}\/?)$/;
 

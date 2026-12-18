@@ -63,6 +63,8 @@ export type WholesaleOffer = {
 export type Product = {
   id: string;
   name: string;
+  /** Nom français (envoyé à l'équipe), quand le nom affiché est traduit. */
+  teamName?: string;
   variety: string;
   category: CategoryId;
   origin: string;
@@ -149,6 +151,8 @@ export type Account = {
   country: string | null;
   /** Identifiant choisi pour retrouver le compte (étape « Choix de connexion »). */
   login?: 'tel' | 'email';
+  /** Langue choisie à l'inscription (le site et les messages de l'équipe). */
+  lang?: import('../i18n/langs').Lang;
   createdAt: string;
 };
 

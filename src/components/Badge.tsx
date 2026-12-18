@@ -1,10 +1,12 @@
 import { Info } from 'lucide-react';
+import { useT } from '../i18n';
 
-export function DemoBadge({ text = "Données de démonstration — à remplacer par le catalogue réel publié par la tour de contrôle." }: { text?: string }) {
+export function DemoBadge({ text }: { text?: string }) {
+  const { t } = useT();
   return (
     <div className="flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-fg-faint">
       <Info size={14} className="mt-0.5 shrink-0" />
-      <span>{text}</span>
+      <span>{text ?? t.product.demoData}</span>
     </div>
   );
 }

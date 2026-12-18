@@ -4,6 +4,7 @@ import type { Incoterm, Product } from '../lib/types';
 import { resolveOffer, quantityText, lineTotal, checkQuantity } from '../lib/rules';
 import { money } from '../lib/format';
 import { useStore } from '../store/StoreContext';
+import { useT } from '../i18n';
 
 type Props = {
   product: Product;
@@ -19,6 +20,8 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
   const offers = product.wholesale ?? [];
   const [typed, setTyped] = useState('');
   const [note, setNote] = useState<string | null>(null);
+  const { t, fmt } = useT();
+  const to = t.pro.offer;
   if (offers.length === 0) return null;
   const offer = offers[Math.min(offerIndex, offers.length - 1)];
   // Règles de quantité publiées par la tour (minimum, palier, poids d'un conteneur).
@@ -30,7 +33,7 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
   return (
     <div className="space-y-4 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-display text-lg text-fg">Offre professionnelle</h3>
+        <h3 className="font-display text-lg text-fg">{to.title}</h3>
         <div className="inline-flex rounded-full border border-line bg-bg p-1">
           {(['EXW', 'FOB'] as Incoterm[]).map((i) => (
             <button
@@ -59,7 +62,7 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
               }`}
             >
               {o.mode === 'avion' ? <Plane size={16} /> : o.mode === 'bateau' ? <Ship size={16} /> : null}
-              {o.mode === 'avion' ? 'Avion' : o.mode === 'bateau' ? 'Bateau' : 'Standard'}
+              {t.pro.mode[o.mode ?? 'standard']}
             </button>
           ))}
         </div>
@@ -67,21 +70,21 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
 
       <p className="text-sm text-fg-dim">
         {line.unit === 'kg'
-          ? `Minimum ${quantityText(line, line.min)}, puis par paliers de ${quantityText(line, line.step)}.`
-          : `Minimum ${quantityText(line, line.min)} · ${
-              line.containerKg ? `${line.containerKg.toLocaleString('fr-FR')}\u00a0kg par conteneur` : 'poids par conteneur non défini'
-            }.`}
+          ? to.kgRule(quantityText(line, line.min), quantityText(line, line.step))
+          : line.containerKg
+            ? to.containerRule(quantityText(line, line.min), fmt.number(line.containerKg))
+            : to.containerRuleNoWeight(quantityText(line, line.min))}
       </p>
 
       {line.noPrice ? (
         <div className="rounded-xl border border-star/40 bg-star-wash px-3 py-2.5 text-sm text-star">
           {line.missing === 'poids'
-            ? 'Le poids du conteneur n’est pas défini pour cette offre : le total ne peut pas être calculé. Notre équipe vous le confirmera.'
-            : 'Prix non communiqué pour cette offre. Vous pouvez envoyer votre demande : notre équipe vous indiquera le prix.'}
+            ? to.missingWeight
+            : to.missingPrice}
         </div>
       ) : (
         <p className="tabular-nums text-sm font-bold text-fg">
-          {line.noPrice ? 'Prix sur demande' : `${money(line.shownPrice ?? 0, product.currency)} ${line.shownUnit}`}
+          {line.noPrice ? t.common.priceOnRequest : `${money(line.shownPrice ?? 0, product.currency)} ${line.shownUnit}`}
         </p>
       )}
 
@@ -111,8 +114,8 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
             if (result.qty !== qty) onQty(result.qty);
           }}
           inputMode="numeric"
-          placeholder={line.unit === 'kg' ? 'Saisir un nombre de kilos' : 'Nombre de conteneurs'}
-          aria-label="Saisir une quantité"
+          placeholder={line.unit === 'kg' ? to.typeKg : to.typeContainers}
+          aria-label={to.typeQty}
           className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 text-sm text-fg placeholder:text-fg-faint focus:border-leaf focus:outline-none"
         />
         <span className="tabular-nums rounded-xl bg-bg px-3 py-2.5 text-sm font-bold text-fg">
@@ -122,9 +125,9 @@ export function OfferPicker({ product, incoterm, onIncoterm, qty, onQty, offerIn
       {note && <p className="text-xs text-star">{note}</p>}
 
       <div className="flex items-center justify-between border-t border-line pt-3">
-        <span className="text-sm text-fg-dim">Total estimé</span>
+        <span className="text-sm text-fg-dim">{to.estimatedTotal}</span>
         <span className="tabular-nums text-xl font-extrabold text-fg">
-          {total === null ? 'Prix sur demande' : money(total, product.currency)}
+          {total === null ? t.common.priceOnRequest : money(total, product.currency)}
         </span>
       </div>
     </div>

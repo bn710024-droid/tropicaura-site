@@ -2,32 +2,28 @@
  * Espace Pros : étapes d'une demande et campagne agricole. Fichier PARTAGÉ, copié à l'identique
  * dans l'application (`app/lib/proTrack.ts`) et dans le site (`site/src/lib/proTrack.ts`).
  * Les étapes sont celles que l'équipe règle dans la tour (shared/orders.js).
+ * Site : libellés et dates dans la langue affichée (dictionnaire `suivi`), identifiants inchangés.
  */
+import { langNow, localeNow, tNow } from '../i18n';
+
 export type ProStage = 'interet' | 'contacte' | 'discussion' | 'contrat' | 'preparation' | 'livraison' | 'livree' | 'annulee';
 
-export const PRO_STEPS: { id: ProStage; label: string }[] = [
-  { id: 'interet', label: 'Demande reçue' },
-  { id: 'contacte', label: 'Contacté' },
-  { id: 'discussion', label: 'En discussion' },
-  { id: 'contrat', label: 'Contrat conclu' },
-  { id: 'preparation', label: 'Préparation' },
-  { id: 'livraison', label: 'En livraison' },
-  { id: 'livree', label: 'Livrée' },
-];
+const ORDER: ProStage[] = ['interet', 'contacte', 'discussion', 'contrat', 'preparation', 'livraison', 'livree'];
 
-/** Où en est la demande, et ce qui vient ensuite. */
-export const PRO_NOW: Record<ProStage, { title: string; text: string }> = {
-  interet: { title: 'Nous avons votre demande', text: 'Notre équipe la lit, puis vous écrit sur WhatsApp. Rien n’est payé ici.' },
-  contacte: { title: 'Nous vous avons écrit', text: 'Regardez vos messages WhatsApp et répondez-nous pour avancer.' },
-  discussion: { title: 'Nous discutons avec vous', text: 'Quantités, prix, transport et paiement se règlent avec notre équipe sur WhatsApp.' },
-  contrat: { title: 'Le contrat est conclu', text: 'Votre commande est ferme. La préparation commence.' },
-  preparation: { title: 'Nous préparons votre commande', text: 'Calibrage, conditionnement et documents.' },
-  livraison: { title: 'Votre commande est en route', text: 'Elle voyage selon les conditions de votre contrat.' },
-  livree: { title: 'Votre commande est livrée', text: 'Merci de votre confiance.' },
-  annulee: { title: 'Demande classée sans suite', text: 'Vous pouvez envoyer une nouvelle demande quand vous voulez.' },
-};
+/** Les sept étapes ; le libellé suit la langue affichée. */
+export const PRO_STEPS: { id: ProStage; label: string }[] = ORDER.map((id) => ({
+  id,
+  get label() {
+    return tNow().suivi.pro.steps[id];
+  },
+}));
 
-const IDS: string[] = [...PRO_STEPS.map((s) => s.id), 'annulee'];
+/** Où en est la demande, et ce qui vient ensuite (dans la langue affichée). */
+export const PRO_NOW = new Proxy({} as Record<ProStage, { title: string; text: string }>, {
+  get: (_, stage) => tNow().suivi.pro.now[stage as ProStage],
+});
+
+const IDS: string[] = [...ORDER, 'annulee'];
 export const isProStage = (v: unknown): v is ProStage => typeof v === 'string' && IDS.includes(v);
 
 /** Étape d'une demande dont on ne connaît que le statut (pas encore suivie par la tour). */
@@ -52,7 +48,8 @@ export function proSteps(stage: ProStage, marks: StageMark[], createdAt: string)
   const reached = stage === 'annulee' ? PRO_STEPS.findIndex((s) => s.id === [...marks].reverse().find((m) => m.stage !== 'annulee')?.stage) : PRO_STEPS.findIndex((s) => s.id === stage);
   const rank = Math.max(0, reached);
   return PRO_STEPS.map((s, i) => ({
-    ...s,
+    id: s.id,
+    label: s.label,
     state: stage === 'annulee' ? (i <= rank ? 'done' : 'todo') : i < rank || stage === 'livree' ? 'done' : i === rank ? 'now' : 'todo',
     at: i > rank ? null : ([...marks].reverse().find((m) => m.stage === s.id)?.at ?? (i === 0 ? createdAt : null)),
   }));
@@ -61,23 +58,36 @@ export function proSteps(stage: ProStage, marks: StageMark[], createdAt: string)
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const pad = (n: number) => String(n).padStart(2, '0');
+const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(localeNow(), opts).format(d);
 
-/** « 10 déc. · 09:12 », heure de l'appareil. */
+/** « 10 déc. · 09:12 », heure de l'appareil (mois et ordre selon la langue affichée). */
 export function stampOf(iso: string | null) {
   if (!iso) return '';
   const d = new Date(iso);
-  return Number.isFinite(d.getTime()) ? `${d.getDate()} ${MONTHS[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+  if (!Number.isFinite(d.getTime())) return '';
+  const day = langNow() === 'fr' ? `${d.getDate()} ${MONTHS[d.getMonth()]}` : fmt(d, { day: 'numeric', month: 'short' });
+  return `${day} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-/** « 10 décembre ». */
+/** « 10 décembre » (« 1er » en français). */
 export function dayOf(iso: string) {
   const d = new Date(iso);
-  return Number.isFinite(d.getTime()) ? `${d.getDate() === 1 ? '1er' : d.getDate()} ${LONG[d.getMonth()]}` : '';
+  return Number.isFinite(d.getTime()) ? longDay(d, false) : '';
 }
 
 // ───────────── Campagne agricole
 
 const at0 = (iso: string) => new Date(`${iso}T00:00:00`);
-const longDay = (d: Date, year: boolean) => `${d.getDate() === 1 ? '1er' : d.getDate()} ${LONG[d.getMonth()]}${year ? ` ${d.getFullYear()}` : ''}`;
+function longDay(d: Date, year: boolean) {
+  if (langNow() !== 'fr') return fmt(d, { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : null) });
+  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${LONG[d.getMonth()]}${year ? ` ${d.getFullYear()}` : ''}`;
+}
+/** Nom du mois : abrégé (« Janv ») et initiale, dans la langue affichée. */
+function monthNames(m: number) {
+  const d = new Date(2000, m, 1);
+  const cap = (v: string) => v.charAt(0).toLocaleUpperCase(localeNow()) + v.slice(1);
+  if (langNow() === 'fr') return { letter: LONG[m][0].toUpperCase(), short: `${LONG[m][0].toUpperCase()}${MONTHS[m].replace('.', '').slice(1)}` };
+  return { letter: cap(fmt(d, { month: 'narrow' })), short: cap(fmt(d, { month: 'short' }).replace('.', '')) };
+}
 /** « 30 juin 2027 ». */
 export const longDate = (iso: string) => longDay(at0(iso), true);
 
@@ -108,17 +118,17 @@ export function campaignOf(c: { start: string | null; end: string | null; countd
   const n = before ? until(start!) : end ? until(end) : null;
   const show = c.countdown !== false && n !== null && n > 0;
   const sameYear = !!start && !!end && start.getFullYear() === end.getFullYear();
-  const detail = start && end ? `Du ${longDay(start, !sameYear)} au ${longDay(end, true)}` : start ? `${before ? 'À partir du' : 'Depuis le'} ${longDay(start, true)}` : `Jusqu’au ${longDay(end!, true)}`;
+  const w = tNow().suivi.campaign;
+  const detail = start && end ? w.range(longDay(start, !sameYear), longDay(end, true)) : start ? (before ? w.startsOn : w.since)(longDay(start, true)) : w.until(longDay(end!, true));
   const from = clamp(start ? position(start) : 0);
   const to = clamp(end ? position(end) + 1 / 365 : 1);
-  const word = n === 1 ? 'jour' : 'jours';
   return {
     days: show ? n : null,
-    title: show ? (before ? `${word} avant le début de la campagne` : `${word} avant la fin de la campagne`) : before ? 'La campagne arrive' : 'Campagne en cours',
+    title: show ? (before ? w.daysToStart(n!) : w.daysToEnd(n!)) : before ? w.coming : w.running,
     detail,
     months: Array.from({ length: 12 }, (_, i) => {
       const m = (today.getMonth() + i) % 12;
-      return { letter: LONG[m][0].toUpperCase(), short: `${LONG[m][0].toUpperCase()}${MONTHS[m].replace('.', '').slice(1)}`, on: (i + 1) / 12 > from && i / 12 < to };
+      return { ...monthNames(m), on: (i + 1) / 12 > from && i / 12 < to };
     }),
     today: clamp(position(today)),
     from,
@@ -130,5 +140,5 @@ export function campaignOf(c: { start: string | null; end: string | null; countd
 export function arrivalOf(c: Parameters<typeof campaignOf>[0], now = new Date()): string | null {
   if (!c?.start || c.countdown === false || at0(c.start).getTime() <= now.getTime()) return null;
   const days = campaignOf(c, now)?.days;
-  return days ? `Dans ${days} jour${days > 1 ? 's' : ''}` : null;
+  return days ? tNow().suivi.campaign.inDays(days) : null;
 }

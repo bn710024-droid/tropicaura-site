@@ -5,6 +5,7 @@ import type { Product } from '../lib/types';
 import { priceText, unitTiny } from '../lib/format';
 import { isAllYear, isInSeason } from '../lib/rules';
 import { listItem, pressTap, springSnap } from '../lib/motion';
+import { useT } from '../i18n';
 
 type Props = {
   product: Product;
@@ -17,6 +18,7 @@ type Props = {
 export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: Props) {
   // « de saison » n'a de sens que pour un produit qui n'est pas disponible toute l'année.
   const season = isInSeason(p) && !isAllYear(p);
+  const { t } = useT();
   return (
     <motion.div
       layout
@@ -34,8 +36,8 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
         data-press="heart"
         onClick={() => onToggleFav(p.id)}
         aria-pressed={fav}
-        aria-label={fav ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
-        className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-bg/70 text-fg-dim backdrop-blur hover:text-heart"
+        aria-label={fav ? t.product.removeFavoriteOf(p.name) : t.product.addFavoriteOf(p.name)}
+        className="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-bg/70 text-fg-dim backdrop-blur hover:text-heart"
       >
         <motion.span
           animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }}
@@ -46,14 +48,14 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
         </motion.span>
       </motion.button>
       {p.bio && (
-        <span className="absolute left-3 top-3 z-10 rounded-full border border-leaf/40 bg-leaf-wash px-2 py-0.5 text-[14px] font-bold text-leaf">
-          Bio
+        <span className="absolute start-3 top-3 z-10 rounded-full border border-leaf/40 bg-leaf-wash px-2 py-0.5 text-[14px] font-bold text-leaf">
+          {t.product.bio}
         </span>
       )}
       <Link
         to={`/produit/${p.id}`}
         className="relative -mt-6 mb-2 flex h-28 items-center justify-center rounded-2xl focus-visible:outline-leaf"
-        aria-label={`Voir la fiche ${p.name} ${p.variety}`}
+        aria-label={t.product.seeProduct(`${p.name} ${p.variety}`)}
       >
         <div
           className="absolute h-20 w-20 rounded-full opacity-60 blur-2xl"
@@ -73,7 +75,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
         <h3 className="truncate font-bold text-fg">{p.name}</h3>
         <p className="truncate text-xs text-fg-faint">
           {p.origin}
-          {season && <span className="ml-1.5 text-leaf">· de saison</span>}
+          {season && <span className="ms-1.5 text-leaf">· {t.product.inSeasonTag}</span>}
         </p>
       </Link>
       <div className="mt-2.5 flex items-center justify-between gap-2">
@@ -85,7 +87,7 @@ export function ProductCard({ product: p, fav, onToggleFav, onAdd, index = 0 }: 
           type="button"
           data-press="add"
           onClick={() => onAdd(p.id)}
-          aria-label={`Ajouter ${p.name} au panier`}
+          aria-label={t.product.addToCartNamed(p.name)}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf text-on-leaf hover:brightness-110"
         >
           <Plus size={17} />

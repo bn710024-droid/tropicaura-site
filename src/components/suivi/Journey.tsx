@@ -34,6 +34,20 @@ export type JourneyTimes = Partial<Record<'confirmee' | 'preparation' | 'pret' |
 
 export type JourneyFonts = { poster: string; display: string; sans: string; bold: string };
 
+/**
+ * Mots de la scène dans la langue affichée (le site les tire de son dictionnaire). Absents : le
+ * français ci-dessous, pour que le fichier reste identique dans l'application.
+ */
+export type JourneyWords = {
+  /** Les 4 libellés de la ligne d'étapes, transport déjà choisi pour la 3e. */
+  rail: (transport: JTransport) => [string, string, string, string];
+  /** Libellé accessible de la ligne d'étapes : « Étape 2 sur 4 : Préparation ». */
+  railLabel: (step: number, total: number, label: string) => string;
+  /** Date sous un médaillon : « 10 déc. · 14:32 ». */
+  stamp: (d: Date) => string;
+  cue: string;
+};
+
 export type JourneyProps = {
   variant: JVariant;
   width: number;
@@ -58,6 +72,8 @@ export type JourneyProps = {
   bottomInset?: number;
   onScrollCue?: () => void;
   cueLabel?: string;
+  /** Libellés traduits (ligne d'étapes, dates) ; absent : français. */
+  words?: JourneyWords;
   /** Marge du haut (encoche) : la ligne d'étapes reste sous le titre de l'en-tête. */
   topInset?: number;
   /** Couleur de la page sous la scène : le bas de la scène s'y fond, sans bord net. */
@@ -188,17 +204,23 @@ function rng(seed: number) {
 /* ───────────── Ligne d'étapes : médaillons sur un fil lumineux ───────────── */
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const FRENCH: JourneyWords = {
+  rail: (transport) => ['Validée', 'Préparation', transport === 'avion' ? 'En vol' : transport === 'bateau' ? 'En mer' : 'En route', 'Livrée'],
+  railLabel: (step, total, label) => `Étape ${step} sur ${total} : ${label}`,
+  stamp: (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+  cue: 'Voir ma commande',
+};
 /** « 10 déc. · 14:32 » (heure de l'appareil), ou rien si la date est illisible. */
-function stamp(iso?: string) {
+function stamp(words: JourneyWords, iso?: string) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return words.stamp(d);
 }
 
-type RailProps = { width: number; variant: JVariant; rank: number; transport: JTransport; fonts: JourneyFonts; delay: number; images: JourneyImages; times?: JourneyTimes; medal: number };
+type RailProps = { width: number; variant: JVariant; rank: number; transport: JTransport; fonts: JourneyFonts; delay: number; images: JourneyImages; times?: JourneyTimes; medal: number; words: JourneyWords };
 
-function Rail({ width, variant, rank, transport, fonts, delay, images, times, medal }: RailProps) {
+function Rail({ width, variant, rank, transport, fonts, delay, images, times, medal, words }: RailProps) {
   const desktop = variant === 'desktop';
   const col = width / 4;
   const big = Math.round(medal * 1.16);
@@ -220,7 +242,7 @@ function Rail({ width, variant, rank, transport, fonts, delay, images, times, me
   for (let k = 1; k <= N; k++) len += Math.hypot(width / N, yAt((width * k) / N) - yAt((width * (k - 1)) / N));
   len = Math.ceil(len) + 2;
   const keys: (keyof JourneyTimes)[] = ['confirmee', 'preparation', 'expediee', 'livree'];
-  const label = ['Validée', 'Préparation', transport === 'avion' ? 'En vol' : transport === 'bateau' ? 'En mer' : 'En route', 'Livrée'];
+  const label = words.rail(transport);
   const medals = [images.medals.validee, images.medals.preparation, images.medals[transport], images.medals.livree];
   const id = `j-rail-${variant}`;
   const drawMs = 1300;
@@ -228,7 +250,7 @@ function Rail({ width, variant, rank, transport, fonts, delay, images, times, me
   const rowTop = Math.ceil(big + lift * 0.6 + (desktop ? 14 : 10));
   const h = Math.ceil(rowTop + labelSize * 1.25 + 5 + timeSize * 1.3);
   return (
-    <div data-rail style={{ position: 'relative', width, height: h, pointerEvents: 'none' }} aria-label={`Étape ${Math.max(0, rank) + 1} sur 4 : ${label[Math.max(0, rank)]}`}>
+    <div data-rail style={{ position: 'relative', width, height: h, pointerEvents: 'none' }} aria-label={words.railLabel(Math.max(0, rank) + 1, 4, label[Math.max(0, rank)])}>
       <svg width={width} height={big + lift} viewBox={`0 0 ${width} ${big + lift}`} style={{ ...abs, left: 0, top: 0, overflow: 'visible', animation: anim('j-fade', 600, delay) }} aria-hidden>
         <defs>
           <filter id={`${id}-glow`} x="-10%" y="-400%" width="120%" height="900%">
@@ -265,7 +287,7 @@ function Rail({ width, variant, rank, transport, fonts, delay, images, times, me
         const current = i === rank;
         const size = current ? big : medal;
         const y = yAt(x);
-        const t = stamp(times?.[keys[i]] ?? (i === 1 ? times?.pret : undefined));
+        const t = stamp(words, times?.[keys[i]] ?? (i === 1 ? times?.pret : undefined));
         return (
           <div key={i} style={{ ...abs, left: x, top: y, width: 0, height: 0 }}>
             <div style={{ ...abs, left: -size / 2, top: -size / 2, width: size, height: size, opacity: 0, animation: anim('j-medal', 700, delay + 120 + i * 110, 'cubic-bezier(.3,1.3,.5,1)') }}>
@@ -509,6 +531,7 @@ function Vehicle({ W, H, variant, transport, images, play, view }: { W: number; 
 export function Journey(p: JourneyProps) {
   useStyleSheet();
   const { variant, width: W, stage, transport, images, fonts } = p;
+  const words = p.words ?? FRENCH;
   const PH = W * RATIO[variant];
   const shift = LAYOUT[variant].shift;
   // Encoche (application installée) : toute la scène descend d'autant, l'en-tête garde sa place.
@@ -603,7 +626,7 @@ export function Journey(p: JourneyProps) {
 
       {showRail && !desktop && (
         <div style={{ ...abs, left: LAYOUT.mobile.rail.side, top: (p.topInset ?? 0) + LAYOUT.mobile.rail.top }}>
-          <Rail width={W - LAYOUT.mobile.rail.side * 2} variant={variant} rank={rank} transport={transport} fonts={fonts} delay={uiDelay} images={images} times={p.times} medal={Math.round(Math.min(44, (W - 24) / 8.4))} />
+          <Rail width={W - LAYOUT.mobile.rail.side * 2} variant={variant} rank={rank} transport={transport} fonts={fonts} delay={uiDelay} images={images} times={p.times} words={words} medal={Math.round(Math.min(44, (W - 24) / 8.4))} />
         </div>
       )}
 
@@ -638,7 +661,7 @@ export function Journey(p: JourneyProps) {
 
       {showRail && desktop && (
         <div style={{ ...abs, left: textLeft, top: LAYOUT.desktop.rail.top * H }}>
-          <Rail width={Math.min(640, textWidth + 12)} variant={variant} rank={rank} transport={transport} fonts={fonts} delay={uiDelay} images={images} times={p.times} medal={Math.round(Math.max(46, Math.min(62, H * 0.074)))} />
+          <Rail width={Math.min(640, textWidth + 12)} variant={variant} rank={rank} transport={transport} fonts={fonts} delay={uiDelay} images={images} times={p.times} words={words} medal={Math.round(Math.max(46, Math.min(62, H * 0.074)))} />
         </div>
       )}
 
@@ -667,7 +690,7 @@ export function Journey(p: JourneyProps) {
             animation: anim('j-fade', 700, uiDelay + 900),
           }}
         >
-          {p.cueLabel ?? 'Voir ma commande'}
+          {p.cueLabel ?? words.cue}
           <svg width="14" height="14" viewBox="0 0 24 24" style={{ animation: loop('j-cue', 1800) }} aria-hidden>
             <path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

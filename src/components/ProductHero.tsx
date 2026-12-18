@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Heart, ShoppingBag } from 'lucide-react';
 import { imageSwapVariants, pressTap, springSnap } from '../lib/motion';
 import type { Product } from '../lib/types';
+import { useT } from '../i18n';
 
 type Props = {
   image: string;
@@ -40,6 +41,7 @@ export function ProductHero({
   onGoPrev,
   onGoNext,
 }: Props) {
+  const { t } = useT();
   return (
     <div className="relative -mx-4 overflow-hidden bg-bg-deep lg:mx-0 lg:rounded-card-xl lg:border lg:border-line">
       <div
@@ -56,10 +58,10 @@ export function ProductHero({
           <motion.button
             {...pressTap}
             onClick={onBack}
-            aria-label="Retour"
+            aria-label={t.common.back}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-bg/60 text-fg backdrop-blur-md"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={20} className="rtl:-scale-x-100" />
           </motion.button>
           <div className="flex items-center gap-2">
             {!isPro && (
@@ -67,7 +69,7 @@ export function ProductHero({
                 {...pressTap}
                 onClick={onFav}
                 aria-pressed={fav}
-                aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                aria-label={fav ? t.product.removeFavorite : t.product.addFavorite}
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-bg/60 text-fg backdrop-blur-md"
               >
                 <motion.span animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.32 }} className="flex">
@@ -78,7 +80,7 @@ export function ProductHero({
             <motion.button
               {...pressTap}
               onClick={onCart}
-              aria-label={isPro ? 'Voir ma demande' : 'Voir le panier'}
+              aria-label={isPro ? t.product.seeRequest : t.product.seeCart}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-bg/60 text-fg backdrop-blur-md"
             >
               <ShoppingBag size={19} />
@@ -90,8 +92,8 @@ export function ProductHero({
           <motion.button
             {...pressTap}
             onClick={onGoPrev}
-            aria-label={`Voir ${prev.name}, produit précédent du rayon`}
-            className="absolute left-3 bottom-16 flex h-14 w-14 items-center justify-center rounded-full bg-bg/40 opacity-70 backdrop-blur-sm sm:left-6"
+            aria-label={t.product.prevInAisle(prev.name)}
+            className="absolute start-3 bottom-16 flex h-14 w-14 items-center justify-center rounded-full bg-bg/40 opacity-70 backdrop-blur-sm sm:start-6"
           >
             <img src={prev.image} alt="" className="h-10 w-10 object-contain" />
           </motion.button>
@@ -100,8 +102,8 @@ export function ProductHero({
           <motion.button
             {...pressTap}
             onClick={onGoNext}
-            aria-label={`Voir ${next.name}, produit suivant du rayon`}
-            className="absolute right-3 bottom-16 flex h-14 w-14 items-center justify-center rounded-full bg-bg/40 opacity-70 backdrop-blur-sm sm:right-6"
+            aria-label={t.product.nextInAisle(next.name)}
+            className="absolute end-3 bottom-16 flex h-14 w-14 items-center justify-center rounded-full bg-bg/40 opacity-70 backdrop-blur-sm sm:end-6"
           >
             <img src={next.image} alt="" className="h-10 w-10 object-contain" />
           </motion.button>
