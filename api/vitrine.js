@@ -11,6 +11,7 @@
  *   /api/vitrine?r=llms                llms.txt (résumé pour les assistants IA)
  *   /api/vitrine?r=flux-sn|flux-monde  flux Google Merchant Center (F CFA, dollars)
  */
+import { LAUNCHED, CLOSED_ROBOTS } from './_vitrine/launch.js';
 import { renderPage, renderNotFound, boutiqueLink } from './_vitrine/render.js';
 import { UI } from './_vitrine/i18n.js';
 
@@ -111,9 +112,17 @@ export default async function handler(req, res) {
   const send = (status, type, body, cache = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400') => {
     res.setHeader('Content-Type', type);
     res.setHeader('Cache-Control', cache);
+    // Avant le lancement : rien n'est indexé (voir _vitrine/launch.js).
+    if (!LAUNCHED) {
+      res.setHeader('X-Robots-Tag', CLOSED_ROBOTS);
+      if (typeof body === 'string') body = body.replace(/<meta name="robots" content="[^"]*">/, `<meta name="robots" content="${CLOSED_ROBOTS}">`);
+    }
     return res.status(status).send(body);
   };
   const route = String(q.r ?? '');
+  // Avant le lancement : ni plan du site, ni résumé pour les IA, ni flux marchands.
+  if (!LAUNCHED && route === 'robots') return send(200, 'text/plain; charset=utf-8', 'User-agent: *\nAllow: /\n');
+  if (!LAUNCHED && ['sitemap', 'llms', 'flux-sn', 'flux-monde'].includes(route)) return send(404, 'text/plain; charset=utf-8', 'Not available yet.\n', 'public, max-age=0, s-maxage=60');
   if (route === 'sitemap') return send(200, 'application/xml; charset=utf-8', sitemap(data));
   if (route === 'robots') return send(200, 'text/plain; charset=utf-8', robots(data));
   if (route === 'llms') return send(200, 'text/plain; charset=utf-8', llms(data));

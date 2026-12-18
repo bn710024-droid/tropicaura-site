@@ -4,8 +4,8 @@
 // Deux couches :
 //  - la VITRINE (api/vitrine.js) : les pages publiques, rendues sur le serveur, identiques sur
 //    téléphone et sur ordinateur, sans compte. C'est ce que voient les moteurs de recherche et tout
-//    nouveau visiteur : accueil, produits, rayons, origines, espace pro, pages d'information, en
-//    français, anglais, néerlandais et arabe ;
+//    nouveau visiteur : accueil, produits, rayons, origines, espace pro, pages d'information, dans
+//    les 8 langues ;
 //  - la BOUTIQUE : l'application (téléphone) ou le site (ordinateur), pour acheter et suivre ses
 //    commandes. On y entre par `/boutique` (boutons de la vitrine), qui pose le cookie `tropicaura_vue`.
 //
@@ -39,8 +39,16 @@ const VITRINE_ONLY = /^\/(?:(?:en|es|it|pt|ar|nl|de)(?:\/.*)?|pro(?:\/.*)?|rayon
 /** Adresses partagées : vitrine pour un nouveau visiteur, boutique pour qui y est entré. */
 const SHARED = /^\/(?:|produit\/[a-z0-9-]{1,80}\/?)$/;
 
-const next = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
-const rewrite = (to) => new Response(null, { headers: { 'x-middleware-rewrite': to } });
+/**
+ * Verrou avant lancement (voir api/_vitrine/launch.js) : tant que TROPICAURA_LANCE n'est pas « oui »,
+ * toutes les réponses (boutique, application, fichiers) disent aux moteurs de ne rien indexer.
+ */
+export const launched = () => String((typeof process !== 'undefined' && process.env && process.env.TROPICAURA_LANCE) || '').trim().toLowerCase() === 'oui';
+const CLOSED = { 'X-Robots-Tag': 'noindex, nofollow, noarchive, noimageindex' };
+const closed = () => (launched() ? {} : CLOSED);
+
+const next = () => new Response(null, { headers: { 'x-middleware-next': '1', ...closed() } });
+const rewrite = (to) => new Response(null, { headers: { 'x-middleware-rewrite': to, ...closed() } });
 
 /** Entrée dans la boutique : `vers` = `marche` ou `produit:<id>`, `espace` = particulier | pro. */
 export function boutiqueTarget(params, view) {
